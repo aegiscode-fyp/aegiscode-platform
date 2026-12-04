@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "scan": {
+    "startedAt": "2026-12-04T10:00:00Z",
+    "finishedAt": "2026-12-04T10:01:12Z",
+    "source": "cli",
+    "engines": [
+      "SAST",
+      "DAST",
+      "IAST"
+    ],
+    "scannerVersion": "0.1.0"
+  },
+  "findings": [
+    {
+      "fingerprint": "bb7d0cf1ee44aca0bcc0f739b77b935f13aec2fd537f5c29dedd883dd429ba83",
+      "vulnerabilityType": "sql-injection",
+      "severity": "critical",
+      "reportingEngines": [
+        "SAST",
+        "IAST"
+      ],
+      "confidenceScore": 0.95,
+      "cwe": "CWE-89"
+    },
+    {
+      "fingerprint": "6c9b19cb967b563d9d96b341ad4a89a74444c6f18e9530f4623817fe30d6400c",
+      "vulnerabilityType": "xss",
+      "severity": "high",
+      "reportingEngines": [
+        "SAST",
+        "DAST"
+      ],
+      "confidenceScore": 0.88,
+      "cwe": "CWE-79"
+    },
+    {
+      "fingerprint": "490f6f1d8571696c5a8e174e1bb19c8dad33d6bd74fba894641a14e0887febb6",
+      "vulnerabilityType": "command-injection",
+      "severity": "high",
+      "reportingEngines": [
+        "SAST"
+      ],
+      "confidenceScore": 0.8,
+      "cwe": "CWE-78"
+    },
+    {
+      "fingerprint": "e233383654e134906610ad54248f2f8a662d5357e57a0d47651c2d54ff0c8296",
+      "vulnerabilityType": "path-traversal",
+      "severity": "medium",
+      "reportingEngines": [
+        "DAST"
+      ],
+      "confidenceScore": 0.7,
+      "cwe": "CWE-22"
+    },
+    {
+      "fingerprint": "5622503578e6e2a895d522272d61c2ef17b366e0c17d7497fb280a6f7f8e8ad0",
+      "vulnerabilityType": "hardcoded-secret",
+      "severity": "medium",
+      "reportingEngines": [
+        "SAST"
+      ],
+      "confidenceScore": 0.99,
+      "cwe": "CWE-798"
+    },
+    {
+      "fingerprint": "2b51d4416b9c7973e73c0a1e2effaa9443c42f53253f81c168fb61417360f254",
+      "vulnerabilityType": "weak-crypto",
+      "severity": "low",
+      "reportingEngines": [
+        "SAST"
+      ],
+      "confidenceScore": 0.6,
+      "cwe": "CWE-327"
+    },
+    {
+      "fingerprint": "6328b281d0f4517ed52763969a06d27f04a338971d23a088fbd907807d879431",
+      "vulnerabilityType": "missing-security-headers",
+      "severity": "info",
+      "reportingEngines": [
+        "DAST"
+      ],
+      "confidenceScore": 0.9,
+      "cwe": null
+    }
+  ]
+}
