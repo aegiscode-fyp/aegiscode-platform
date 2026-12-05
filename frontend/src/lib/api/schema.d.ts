@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness check */
+        get: operations["live_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness check (pings MongoDB) */
+        get: operations["ready_api_v1_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -594,6 +628,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/findings/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Findings Status
+         * @description Give up to 100 findings of this project the same status (admins only).
+         */
+        patch: operations["change_findings_status_api_v1_projects__project_id__findings_status_patch"];
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/findings/{finding_id}/status": {
         parameters: {
             query?: never;
@@ -928,6 +982,24 @@ export interface components {
             /** Count */
             count: number;
         };
+        /**
+         * FindingBulkStatusIn
+         * @description The same status for up to 100 findings of one project, e.g. "dismiss these 12".
+         */
+        FindingBulkStatusIn: {
+            status: components["schemas"]["FindingStatus"];
+            /** Note */
+            note?: string | null;
+            /** Ids */
+            ids: components["schemas"]["PydanticObjectId"][];
+        };
+        /** FindingBulkStatusOut */
+        FindingBulkStatusOut: {
+            /** Updated */
+            updated: number;
+            /** Unchanged */
+            unchanged: number;
+        };
         /** FindingDetailOut */
         FindingDetailOut: {
             id: string;
@@ -1045,6 +1117,14 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthOut */
+        HealthOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ready" | "unavailable";
         };
         /** IngestResult */
         IngestResult: {
@@ -1665,6 +1745,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    live_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    ready_api_v1_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description MongoDB is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
     get_csrf_token_api_v1_auth_csrf_get: {
         parameters: {
             query?: never;
@@ -2998,6 +3127,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FindingDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_findings_status_api_v1_projects__project_id__findings_status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingBulkStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingBulkStatusOut"];
                 };
             };
             /** @description Validation Error */
