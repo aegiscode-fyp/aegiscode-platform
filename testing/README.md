@@ -1,0 +1,112 @@
+# Testing: aegiscode-platform
+
+Everything we test, how to run it, and the latest results. Start with
+**[reports/SUMMARY.md](reports/SUMMARY.md)**: one page with every suite, coverage, every check
+and the performance numbers.
+
+Numbers as of 5 Dec 2026 (re-run the script to refresh them):
+
+| | |
+|---|---|
+| Automated tests | **306**: 257 backend + 3 performance/sample + 46 frontend (all passing) |
+| Backend coverage | **92.7%** of `backend/app`, lines and branches |
+| Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
+| Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
+
+## Run everything
+
+```bash
+testing/run-all.sh           # all suites and checks, about 2-3 minutes; refreshes reports/
+testing/run-all.sh --quick   # without the performance and sample suites
+```
+
+Needs a local MongoDB (as the backend tests do), `uv` and Node 24. A failing check makes the
+script exit non-zero, and the summary shows ❌ next to it. Single suites:
+
+```bash
+cd backend  && uv run pytest              # unit, API and security tests
+cd backend  && uv run pytest -m perf -s   # performance against the targets
+cd backend  && uv run pytest -m evidence  # regenerate samples/
+cd frontend && npm test                   # Vitest unit and component tests
+```
+
+The HTML coverage pages (`reports/*/coverage/index.html`) are created locally by the script
+and not committed; the coverage numbers are in the summary.
+
+## Where the tests are
+
+The tests live next to the code they test (the usual layout, and what CI runs). This folder
+holds the runner, the results and the samples.
+
+```
+backend/tests/                      pytest; each test gets a fresh, throwaway MongoDB database
+  test_auth.py                 28   sign-up, login, sessions, refresh rotation, CSRF, cookies, headers
+  test_google_auth.py          16   Google sign-in: state, nonce, PKCE, ID-token checks
+  test_github_auth.py          30   GitHub sign-in, linking/unlinking, account-takeover guard
+  test_email_flows.py          19   verification, password reset, rate limits, escaped e-mails
+  test_invitations.py           8   org invitations: accept, revoke, CSRF
+  test_organizations.py        18   orgs, members, roles, last-admin rule, isolation
+  test_ingest_findings.py      38   ingest API keys, size limits, fixed/reopened lifecycle, filters
+  test_ingest_contract_v11.py  60   the scanner contract field by field (zero-upload rules)
+  test_reports.py              16   summary, trends, OWASP 2021/2025 compliance, scanner-rule mapping
+  test_export.py               24   PDF/JSON export, no partial file, CSRF, escaping, SSRF guard
+  performance/                  2   volume tests (10,000 findings) → reports/performance/
+  evidence/                     1   writes samples/ (demo data only)
+frontend/tests/unit/                Vitest + Testing Library (jsdom)
+  export.test.ts                    download flow: file name, type and %PDF checks, no file on error
+  export-menu.test.tsx              one export at a time, "Generating…", error toast
+  reports-view.test.tsx             recent exports, empty and error states, names shown as text
+  security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
+```
+
+## What the tests prove
+
+**Requirements (SRS v4)**
+
+| Requirement | Covered by |
+|---|---|
+| FR-21–FR-24: accounts, organizations, members, roles | `test_auth`, `test_organizations`, `test_invitations`, `test_google_auth`, `test_github_auth` |
+| FR-10 / FR-12: zero-upload, anonymized findings only | `test_ingest_contract_v11` (unknown fields refused, path rules, hashed paths) |
+| FR-22: history kept across scans | `test_ingest_findings` (new, fixed, reopened; partial scans never mark fixed) |
+| FR-25: trends over time | `test_reports` (daily and per-scan trend, carry-forward, live last point) |
+| FR-26: OWASP Top 10 / CWE mapping | `test_reports` (2021 and 2025 editions, compared with the scanner's 52 rules) |
+| FR-27: export as PDF and JSON | `test_export`, `export.test.ts`, `export-menu.test.tsx` |
+| FR-28 / NFR-08: project API keys, write-only | `test_ingest_findings` (`test_key_is_write_only`, revoked keys) |
+| UC-07 A1: viewers read and export | `test_viewer_*`, `test_viewer_can_export_and_strangers_get_404` |
+| UC-07 E4: backend errors shown, not hidden | `reports-view.test.tsx`, error states |
+| UC-07 E5: failed export gives no file | `test_a_failing_renderer_delivers_no_file`, `test_a_render_that_takes_too_long_delivers_no_file`, `export.test.ts` |
+
+**Security**
+
+| Threat | Tests (examples) |
+|---|---|
+| CSRF | `test_write_without_csrf_token_is_blocked`, `test_write_with_wrong_csrf_token_is_blocked`, `test_write_without_origin_or_referer_is_blocked`, `test_a_plain_link_cannot_export` |
+| Session theft / reuse | `test_refresh_token_reuse_revokes_every_session`, `test_logout_revokes_the_session_server_side`, `test_password_change_signs_out_other_sessions` |
+| Cookie flags | `test_signup_creates_user_and_sets_secure_cookies`, `test_production_cookies_use_secure_prefixes` |
+| NoSQL injection | `test_login_operator_injection_is_rejected`, `test_signup_rejects_operator_injection_and_unknown_fields`, export filter `{"$ne": ""}` case |
+| XSS / HTML injection | `test_pdf_escapes_project_names`, `test_user_supplied_names_are_escaped_in_html`, `test_invitation_email_escapes_names`, `reports-view.test.tsx` |
+| SSRF / local file read (PDF) | `test_pdf_renderer_never_fetches_external_resources` |
+| Open redirect | `test_open_redirect_is_blocked`, `safeNextPath` tests |
+| OAuth attacks | wrong/missing state, cross-provider state, nonce, `test_github_pre_account_takeover_is_defused` |
+| Access control (IDOR) | `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route |
+| Brute force / abuse | login, forgot-password, resend, ingest and export rate limits; body size limits |
+| Header injection | `test_slugify` (file name in Content-Disposition), `test_links_use_the_configured_origin_not_the_host_header` |
+| Security headers | `test_security_headers_present` |
+| Vulnerable dependencies | `pip-audit`, `npm audit` in every run |
+
+## Problems found while testing (and fixed)
+
+| Found by | Problem | Fix |
+|---|---|---|
+| Performance test | A 2,000-row PDF took 57 s, and the render would have frozen the API for everyone | PDF capped at 500 rows (JSON keeps everything), fixed table layout, rendering moved to worker processes; other requests now stay ~1 ms during a render |
+| Component test (`export-menu`) | Clicking the disabled "Generating…" button reopened the export menu | The menu trigger itself is disabled, not just the button |
+| Browser check | Findings page: server and browser rendered different text (hydration mismatch) | Role-based text waits until hydration has finished (`useHydrated`) |
+| Visual check of the PDF | Page header and footer fell back to a serif font | Font set on the page margins |
+| Security review | `?error=constructor` in the URL could reach `Object.prototype` | Allow-list lookup with `Object.hasOwn` |
+| Code review | A linked GitHub user was refused when their GitHub e-mail became unverified | Look up by GitHub id first; e-mail checks only when linking or creating |
+
+## Samples
+
+[samples/](samples/) holds a generated PDF report, its pages as PNG images and the matching JSON
+export, made from demo data (no real project). The JSON follows
+[docs/report-export.schema.json](../docs/report-export.schema.json).
