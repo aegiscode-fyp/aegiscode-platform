@@ -15,7 +15,7 @@ from app.modules.projects.schemas import (
     ProjectOut,
     ProjectUpdateIn,
 )
-from app.shared.enums import Role
+from app.shared.enums import Role, Severity
 
 logger = logging.getLogger(__name__)
 
@@ -52,8 +52,16 @@ class ProjectService:
 
     async def list_for_org(self, ctx: OrgContext) -> list[ProjectOut]:
         projects = await self.projects.list_for_org(ctx.org_id)
-        with_keys = await self.api_keys.projects_with_active_key([p.id for p in projects if p.id])
-        return [self._out(p, ctx.membership.role, has_api_key=p.id in with_keys) for p in projects]
+        ids = [p.id for p in projects if p.id]
+        with_keys = await self.api_keys.projects_with_active_key(ids)
+        counts = await self.projects.open_findings_by_severity(ids)
+        out = []
+        for p in projects:
+            item = self._out(p, ctx.membership.role, has_api_key=p.id in with_keys)
+            found = counts.get(p.id, {}) if p.id else {}
+            item.open_by_severity = {s: found.get(s.value, 0) for s in Severity}
+            out.append(item)
+        return out
 
     async def describe(self, ctx: ProjectContext) -> ProjectOut:
         has_key = await self.api_keys.get_active_for_project(ctx.project_id) is not None

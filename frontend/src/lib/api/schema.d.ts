@@ -1280,6 +1280,10 @@ export interface components {
             /** Hasapikey */
             hasApiKey: boolean;
             myRole: components["schemas"]["Role"];
+            /** Openbyseverity */
+            openBySeverity?: {
+                [key: string]: number;
+            } | null;
         };
         /** ProjectUpdateIn */
         ProjectUpdateIn: {

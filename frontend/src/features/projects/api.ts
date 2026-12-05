@@ -20,6 +20,7 @@ export function useProjects(orgId: string) {
     queryKey: orgKeys.projects(orgId),
     queryFn: () =>
       unwrap(api.GET("/api/v1/orgs/{org_id}/projects", { params: { path: { org_id: orgId } } })),
+    enabled: !!orgId,
   });
 }
 

@@ -9,6 +9,10 @@ from app.modules.api_keys.models import ApiKey
 from app.modules.findings.models import Finding, ScanSubmission
 from app.modules.projects.models import Project
 from app.modules.reports.models import PostureSnapshot, Report
+from app.shared.enums import FindingStatus
+
+OpenCounts = dict[PydanticObjectId, dict[str, int]]
+_OPEN = [FindingStatus.OPEN.value, FindingStatus.CONFIRMED.value]
 
 
 class ProjectRepository:
@@ -17,6 +21,26 @@ class ProjectRepository:
 
     async def list_for_org(self, org_id: PydanticObjectId) -> list[Project]:
         return await Project.find(Project.org_id == org_id).sort("name_key").to_list()
+
+    async def open_findings_by_severity(self, project_ids: list[PydanticObjectId]) -> OpenCounts:
+        """Open and confirmed findings per project and severity, in one aggregation."""
+        if not project_ids:
+            return {}
+        rows = await Finding.get_pymongo_collection().aggregate(
+            [
+                {
+                    "$match": {
+                        "project_id": {"$in": project_ids},
+                        "status": {"$in": _OPEN},
+                    }
+                },
+                {"$group": {"_id": {"p": "$project_id", "s": "$severity"}, "n": {"$sum": 1}}},
+            ]
+        )
+        result: OpenCounts = {}
+        async for row in rows:
+            result.setdefault(row["_id"]["p"], {})[row["_id"]["s"]] = row["n"]
+        return result
 
     async def count_by_org(self, org_ids: list[PydanticObjectId]) -> dict[PydanticObjectId, int]:
         pipeline: list[dict[str, Any]] = [
