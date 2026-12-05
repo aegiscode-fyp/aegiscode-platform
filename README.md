@@ -114,18 +114,36 @@ linked to an existing email/password account only when Google reports the email 
 
 The GitHub button appears automatically once these are set.
 
-1. GitHub → **Settings** → **Developer settings** → **OAuth Apps** → **New OAuth App**
-   (for the team, create it under the `aegiscode-fyp` organization's settings instead).
-   - Homepage URL: `http://localhost:3000`
+1. Create an **OAuth App** (not a *GitHub App*, which this project does not use):
+   - For the team (organization owners): open the `aegiscode-fyp` organization → **Settings** →
+     at the very bottom of the left sidebar expand **Developer settings** → **OAuth Apps** →
+     **New OAuth App**. Direct link:
+     `https://github.com/organizations/aegiscode-fyp/settings/applications/new`
+   - Or for your own account: <https://github.com/settings/developers> → **New OAuth App**.
+2. Fill in the form (it has only these fields):
+   - Application name: `AegisCode (local)`
+   - Homepage URL: `http://localhost:3000` (shown to users only; not used for sign-in)
    - Authorization callback URL: `http://localhost:3000/api/v1/auth/github/callback`
+     (this is the redirect URL; it must match exactly: `localhost`, not `127.0.0.1`, no trailing `/`)
    - Leave *Enable Device Flow* off.
-2. **Generate a new client secret**, then put both values in `.env` and restart the API:
+3. **Register application**, copy the **Client ID**, then **Generate a new client secret** and copy
+   it at once (GitHub shows it only once). Put both in `.env`, never in git or chat:
    ```
    GITHUB_CLIENT_ID=Ov23li...
    GITHUB_CLIENT_SECRET=...
    ```
-3. On the VPS, change both URLs to `https://<domain>/...` (an OAuth App has one callback URL;
-   create a second app for local development).
+   Set both or neither: with only the ID the API refuses to start.
+4. Restart the API (it reads `.env` at start-up). The dashboard needs no restart:
+   `GET /api/v1/auth/providers` now says `"github": true` and the button appears.
+5. On the VPS, create a second OAuth App with `https://<domain>` and
+   `https://<domain>/api/v1/auth/github/callback` (an OAuth App has one callback URL), and keep
+   the local app for development.
+
+| Problem | Cause |
+|---|---|
+| GitHub says *The redirect_uri is not associated with this application* | the callback URL in the OAuth App differs from the one above |
+| No GitHub button | the API was not restarted, or `GITHUB_CLIENT_ID` is empty or misspelled |
+| The API does not start | `GITHUB_CLIENT_ID` is set but `GITHUB_CLIENT_SECRET` is empty |
 
 The app asks only for `read:user` and `user:email` (no repository access) and uses PKCE. A GitHub
 account is matched to an existing account by its **primary, verified** email; signed-in users can
