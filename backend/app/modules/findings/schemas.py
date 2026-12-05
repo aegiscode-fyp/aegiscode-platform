@@ -2,10 +2,22 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
+from fastapi import Query
 from pydantic import StringConstraints
 
 from app.shared.enums import Engine, FindingStatus, ScanScope, ScanSource, Severity
 from app.shared.schemas import ApiModel, InputModel, ObjectIdStr
+
+# Query parameters of the findings filters, shared by the findings list and the export.
+OwaspCategoryParam = Annotated[str, Query(pattern=r"^(A(0[1-9]|10)|unmapped)$")]
+VulnTypeParam = Annotated[str, Query(pattern=r"^[a-z0-9][a-z0-9-]{0,127}$")]
+CweParam = Annotated[str, Query(pattern=r"^(CWE-[1-9][0-9]{0,4}|none)$")]  # none = without a CWE
+SEARCH_MAX_LENGTH = 200
+
+
+def clean_search(q: str | None) -> str | None:
+    return q.strip() or None if q else None
+
 
 Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=280)]
 
@@ -79,3 +91,34 @@ class ScanOut(ApiModel):
     new_findings: int
     fixed_findings: int
     reopened_findings: int
+
+
+class FacetValue(ApiModel):
+    value: str | None  # None = findings without a CWE
+    count: int
+
+
+class FindingFacetsOut(ApiModel):
+    """Values present in the project, so the filters only offer options that match something."""
+
+    types: list[FacetValue]
+    cwes: list[FacetValue]
+
+
+class ScanCompareOut(ApiModel):
+    """What changed between two scans (FR-22, UC-07 step 6). ``older`` is always the earlier one.
+
+    ``fixed`` lists findings the earlier scan reported and the later one did not. They count as
+    fixed only when ``fixed_is_certain``: the later scan was a full scan that ran, without
+    warnings, every engine the earlier one ran. Otherwise they may simply not have been scanned.
+    """
+
+    older: ScanOut
+    newer: ScanOut
+    new: list[FindingOut]
+    fixed: list[FindingOut]
+    new_total: int
+    fixed_total: int
+    unchanged_total: int
+    fixed_is_certain: bool
+    list_limit: int  # the lists hold at most this many findings each (most severe first)

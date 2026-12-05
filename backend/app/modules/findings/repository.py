@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 from beanie import PydanticObjectId
@@ -7,6 +8,11 @@ from app.modules.compliance.owasp import DEFAULT_EDITION, OwaspEdition
 from app.modules.findings.models import Finding, ScanSubmission, StatusChange
 from app.modules.findings.schemas import FindingSort
 from app.shared.enums import Engine, FindingStatus, Severity
+
+# Aliases: inside the repository classes the name `list` is their own list() method.
+type Fingerprints = list[str]
+type FacetRows = dict[str, list[tuple[str | None, int]]]
+type Findings = list[Finding]
 
 ACTIVE_STATUSES = [FindingStatus.OPEN.value, FindingStatus.CONFIRMED.value]
 
@@ -31,6 +37,10 @@ class FindingFilter:
         engines: list[Engine] | None = None,
         owasp_categories: list[str] | None = None,
         owasp_edition: OwaspEdition = DEFAULT_EDITION,
+        types: list[str] | None = None,
+        cwes: list[str] | None = None,
+        search: str | None = None,
+        fingerprints: list[str] | None = None,
     ) -> None:
         self.query: dict[str, Any] = {"project_id": project_id}
         if severities:
@@ -46,6 +56,20 @@ class FindingFilter:
                 values.append(None)
             field = "owasp_category" if owasp_edition == "2021" else "owasp_category_2025"
             self.query[field] = {"$in": values}
+        if types:
+            self.query["vulnerability_type"] = {"$in": types}
+        if cwes:
+            # "none" is a pseudo value for findings the scanner sent without a CWE.
+            cwe_values: list[str | None] = [c for c in cwes if c != "none"]
+            if "none" in cwes:
+                cwe_values.append(None)
+            self.query["cwe"] = {"$in": cwe_values}
+        if search:
+            # The search text is matched literally (re.escape), never as a pattern.
+            literal = {"$regex": re.escape(search), "$options": "i"}
+            self.query["$or"] = [{"location.file": literal}, {"location.endpoint": literal}]
+        if fingerprints is not None:
+            self.query["fingerprint"] = {"$in": fingerprints}
 
 
 class FindingRepository:
@@ -70,6 +94,31 @@ class FindingRepository:
         finding.status_history.append(change)
         await finding.save()
         return finding
+
+    async def by_fingerprints(
+        self, project_id: PydanticObjectId, fingerprints: Fingerprints, limit: int
+    ) -> Findings:
+        return (
+            await Finding.find({"project_id": project_id, "fingerprint": {"$in": fingerprints}})
+            .sort(_SORTS[FindingSort.SEVERITY])
+            .limit(limit)
+            .to_list()
+        )
+
+    async def facets(self, project_id: PydanticObjectId) -> FacetRows:
+        """Distinct vulnerability types and CWEs of a project, with counts, for the filters."""
+        result: FacetRows = {}
+        for name, field in (("types", "$vulnerability_type"), ("cwes", "$cwe")):
+            rows = await Finding.get_pymongo_collection().aggregate(
+                [
+                    {"$match": {"project_id": project_id}},
+                    {"$group": {"_id": field, "count": {"$sum": 1}}},
+                    {"$sort": {"count": -1, "_id": 1}},
+                    {"$limit": 200},
+                ]
+            )
+            result[name] = [(row["_id"], row["count"]) async for row in rows]
+        return result
 
     async def count_scans_containing(self, project_id: PydanticObjectId, fingerprint: str) -> int:
         return await ScanSubmission.find(
@@ -97,6 +146,11 @@ class ScanRepository:
             .sort([("received_at", DESC)])
             .first_or_none()
         )
+
+    async def get_in_project(
+        self, project_id: PydanticObjectId, scan_id: PydanticObjectId
+    ) -> ScanSubmission | None:
+        return await ScanSubmission.find_one({"_id": scan_id, **_completed_scans(project_id)})
 
     async def count(self, project_id: PydanticObjectId) -> int:
         return await ScanSubmission.find(_completed_scans(project_id)).count()
