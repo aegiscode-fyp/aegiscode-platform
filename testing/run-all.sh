@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every automated check of aegiscode-platform and saves the results under testing/reports.
-# Needs: MongoDB on localhost (as for the backend tests), uv, Node 24 / npm.
+# Needs: MongoDB on localhost (as for the backend tests), uv, Node 26 / npm.
 # Usage: testing/run-all.sh            (everything, about 2-3 minutes)
 #        testing/run-all.sh --quick    (skips the performance and sample suites)
 set -uo pipefail
