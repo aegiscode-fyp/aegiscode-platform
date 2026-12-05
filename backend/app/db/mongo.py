@@ -22,6 +22,7 @@ _state = MongoState()
 def document_models() -> list[type[Any]]:
     # Imported here so that modules can import the DB helpers without circular imports.
     from app.modules.api_keys.models import ApiKey
+    from app.modules.audit.models import AuditEvent
     from app.modules.auth.models import EmailToken, Session
     from app.modules.findings.models import Finding, ScanSubmission
     from app.modules.invitations.models import Invitation
@@ -43,6 +44,7 @@ def document_models() -> list[type[Any]]:
         ScanSubmission,
         PostureSnapshot,
         Report,
+        AuditEvent,
     ]
 
 

@@ -4,6 +4,8 @@ from beanie import PydanticObjectId
 
 from app.api.access import ProjectContext
 from app.core.exceptions import NotFoundError, UnprocessableError
+from app.modules.audit.models import AuditAction
+from app.modules.audit.service import record as audit
 from app.modules.compliance.owasp import owasp_label
 from app.modules.findings.models import Finding, ScanSubmission, StatusChange
 from app.modules.findings.repository import (
@@ -120,6 +122,19 @@ class FindingService:
                 "status",
                 fixed=int(status is FindingStatus.FIXED),
                 reopened=int(previous is FindingStatus.FIXED and status is FindingStatus.OPEN),
+            )
+            await audit(
+                AuditAction.FINDING_STATUS_CHANGED,
+                org_id=ctx.project.org_id,
+                actor_id=ctx.org.user_id,
+                project_id=ctx.project_id,
+                project=ctx.project.name,
+                finding_id=str(finding.id),
+                vulnerability_type=finding.vulnerability_type,
+                severity=finding.severity.value,
+                old_status=previous.value,
+                new_status=status.value,
+                note=note or None,
             )
         return await self._detail(ctx, finding)
 

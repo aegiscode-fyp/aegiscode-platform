@@ -9,6 +9,8 @@ from app.core.security import generate_api_key, parse_api_key
 from app.modules.api_keys.models import ApiKey
 from app.modules.api_keys.repository import ApiKeyRepository
 from app.modules.api_keys.schemas import ApiKeyCreatedOut, ApiKeyStatusOut
+from app.modules.audit.models import AuditAction
+from app.modules.audit.service import record as audit
 from app.modules.projects.models import Project
 from app.modules.projects.repository import ProjectRepository
 
@@ -58,6 +60,14 @@ class ApiKeyService:
             )
         )
         logger.info("api key %s generated for project %s", key.id, ctx.project_id)
+        await audit(
+            AuditAction.API_KEY_CREATED,
+            org_id=ctx.project.org_id,
+            actor_id=ctx.org.user_id,
+            project_id=ctx.project_id,
+            project=ctx.project.name,
+            prefix=display_prefix(generated.prefix),  # the public part only, never the key
+        )
         return ApiKeyCreatedOut(
             key=generated.plaintext,
             prefix=display_prefix(generated.prefix),
@@ -68,6 +78,14 @@ class ApiKeyService:
         ctx.org.require_admin()
         revoked = await self.keys.revoke_active_for_project(ctx.project_id, ctx.org.user_id)
         logger.info("%d api key(s) revoked for project %s", revoked, ctx.project_id)
+        if revoked:
+            await audit(
+                AuditAction.API_KEY_REVOKED,
+                org_id=ctx.project.org_id,
+                actor_id=ctx.org.user_id,
+                project_id=ctx.project_id,
+                project=ctx.project.name,
+            )
 
     async def authenticate(self, raw_key: str | None) -> AuthenticatedProject:
         key_hash = parse_api_key(raw_key) if raw_key else None

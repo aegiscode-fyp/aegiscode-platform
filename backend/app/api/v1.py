@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.modules.api_keys.router import router as api_keys_router
+from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.findings.router import router as findings_router
 from app.modules.ingest.router import router as ingest_router
@@ -23,3 +24,4 @@ api_router.include_router(api_keys_router)
 api_router.include_router(ingest_router)
 api_router.include_router(findings_router)
 api_router.include_router(reports_router)
+api_router.include_router(audit_router)
