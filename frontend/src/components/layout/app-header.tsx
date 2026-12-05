@@ -41,7 +41,13 @@ function useCrumbs() {
   if (orgId && projectId) {
     crumbs.push({ label: project.data?.name ?? "…", href: `/orgs/${orgId}/projects/${projectId}` });
   }
-  const last = pathname.split("/").at(-1) ?? "";
+  const parts = pathname.split("/");
+  const last = parts.at(-1) ?? "";
+  if (last === "compare" && parts.at(-2) === "scans") {
+    crumbs.push({ label: "Scans", href: parts.slice(0, -1).join("/") });
+    crumbs.push({ label: "Compare", href: pathname });
+    return crumbs;
+  }
   const section = SECTION_LABELS[last];
   if (section) crumbs.push({ label: section, href: pathname });
   return crumbs;
