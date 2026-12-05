@@ -105,6 +105,25 @@ export function useChangeFindingStatus(projectId: string) {
   });
 }
 
+/** One status for many findings at once (admins; at most 100 per call). */
+export function useChangeFindingsStatus(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, status }: { ids: string[]; status: FindingStatus }) =>
+      unwrap(
+        api.PATCH("/api/v1/projects/{project_id}/findings/status", {
+          params: { path: { project_id: projectId } },
+          body: { ids, status, note: null },
+        }),
+      ),
+    onSettled: () => {
+      // Every list, detail panel and chart of the project may have changed.
+      void queryClient.invalidateQueries({ queryKey: findingKeys.all(projectId) });
+      void queryClient.invalidateQueries({ queryKey: reportKeys.all(projectId) });
+    },
+  });
+}
+
 export function useScans(projectId: string, page: number, pageSize = 20) {
   return useQuery({
     queryKey: findingKeys.scans(projectId, page, pageSize),

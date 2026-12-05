@@ -33,6 +33,7 @@ import {
   formatVulnerabilityType,
   statusLabel,
 } from "@/features/findings/components/badges";
+import { BulkStatusBar } from "@/features/findings/components/bulk-status-bar";
 import { FilterMenu } from "@/features/findings/components/filter-menu";
 import { FindingSheet } from "@/features/findings/components/finding-sheet";
 import { FindingsTable } from "@/features/findings/components/findings-table";
@@ -92,6 +93,17 @@ export function FindingsView({ projectId }: { projectId: string }) {
   // keep the server's (read-only) output until hydration is done to avoid a mismatch.
   const hydrated = useHydrated();
   const canEdit = hydrated && project.data?.myRole === "admin";
+  // Ticked findings (admins only). Changing a filter or page starts a fresh selection.
+  const filtersKey = JSON.stringify(filters);
+  const [ticked, setTicked] = useState<{ key: string; ids: Set<string> }>({
+    key: "",
+    ids: new Set(),
+  });
+  const tickedIds = ticked.key === filtersKey ? ticked.ids : new Set<string>();
+  const visibleTicked = (findings.data?.items ?? [])
+    .map((f) => f.id)
+    .filter((id) => tickedIds.has(id));
+  const setTickedIds = (ids: Set<string>) => setTicked({ key: filtersKey, ids });
 
   const summary = useReportSummary(projectId);
   const statusCounts = summary.data?.status as
@@ -404,13 +416,24 @@ export function FindingsView({ projectId }: { projectId: string }) {
           }
         />
       ) : (
-        <FindingsTable
-          items={findings.data.items}
-          owaspEdition={filters.owaspEdition}
-          onSelect={setSelected}
-          selectedId={selected}
-          dimmed={findings.isPlaceholderData}
-        />
+        <div className="space-y-2">
+          {canEdit && visibleTicked.length > 0 ? (
+            <BulkStatusBar
+              projectId={projectId}
+              ids={visibleTicked}
+              onDone={() => setTickedIds(new Set())}
+            />
+          ) : null}
+          <FindingsTable
+            items={findings.data.items}
+            owaspEdition={filters.owaspEdition}
+            onSelect={setSelected}
+            selectedId={selected}
+            dimmed={findings.isPlaceholderData}
+            checked={canEdit ? new Set(visibleTicked) : undefined}
+            onCheckedChange={canEdit ? setTickedIds : undefined}
+          />
+        </div>
       )}
 
       {findings.data && total > 0 ? (

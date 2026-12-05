@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent } from "react";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -53,6 +54,8 @@ export function FindingsTable({
   onSelect,
   dimmed = false,
   selectedId = null,
+  checked,
+  onCheckedChange,
 }: {
   items: Finding[];
   owaspEdition: OwaspEdition;
@@ -60,12 +63,48 @@ export function FindingsTable({
   dimmed?: boolean;
   /** The finding open in the detail panel, highlighted in the list. */
   selectedId?: string | null;
+  /** Ticked findings for bulk actions; the checkbox column shows only when this is given. */
+  checked?: ReadonlySet<string>;
+  onCheckedChange?: (next: Set<string>) => void;
 }) {
+  const selectable = checked !== undefined && onCheckedChange !== undefined;
+  const tickedOnPage = selectable ? items.filter((f) => checked.has(f.id)).length : 0;
+  const toggle = (id: string, on: boolean) => {
+    if (!selectable) return;
+    const next = new Set(checked);
+    if (on) next.add(id);
+    else next.delete(id);
+    onCheckedChange(next);
+  };
+  const toggleAll = (on: boolean) => {
+    if (!selectable) return;
+    const next = new Set(checked);
+    for (const f of items) {
+      if (on) next.add(f.id);
+      else next.delete(f.id);
+    }
+    onCheckedChange(next);
+  };
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-xs dark:shadow-none">
       <Table>
         <TableHeader>
           <TableRow>
+            {selectable ? (
+              <TableHead className="w-10 pr-0">
+                <Checkbox
+                  aria-label="Select all findings on this page"
+                  checked={
+                    tickedOnPage === 0
+                      ? false
+                      : tickedOnPage === items.length
+                        ? true
+                        : "indeterminate"
+                  }
+                  onCheckedChange={(value) => toggleAll(value === true)}
+                />
+              </TableHead>
+            ) : null}
             <TableHead className="w-28">Severity</TableHead>
             <TableHead>Vulnerability</TableHead>
             <TableHead className="hidden md:table-cell">
@@ -91,6 +130,15 @@ export function FindingsTable({
                 className="cursor-pointer focus-within:bg-muted/50"
                 onClick={() => onSelect(finding.id)}
               >
+                {selectable ? (
+                  <TableCell className="pr-0" onClick={(event) => event.stopPropagation()}>
+                    <Checkbox
+                      aria-label={`Select ${formatVulnerabilityType(finding.vulnerabilityType)}`}
+                      checked={checked.has(finding.id)}
+                      onCheckedChange={(value) => toggle(finding.id, value === true)}
+                    />
+                  </TableCell>
+                ) : null}
                 <TableCell>
                   <SeverityBadge severity={finding.severity} />
                 </TableCell>
