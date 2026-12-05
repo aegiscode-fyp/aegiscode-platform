@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { Fragment } from "react";
 
+import { CommandMenu } from "@/components/layout/command-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
   Breadcrumb,
@@ -57,7 +58,7 @@ function useCrumbs() {
 export function AppHeader() {
   const crumbs = useCrumbs();
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 rounded-t-lg border-b bg-background/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-4">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
       <Breadcrumb className="min-w-0 flex-1">
@@ -80,7 +81,10 @@ export function AppHeader() {
           ))}
         </BreadcrumbList>
       </Breadcrumb>
-      <ThemeToggle />
+      <div className="flex items-center gap-1.5">
+        <CommandMenu />
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

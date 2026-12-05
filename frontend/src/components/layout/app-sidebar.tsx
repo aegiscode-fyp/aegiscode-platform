@@ -46,7 +46,9 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel className="h-7 truncate text-[0.6875rem] font-medium tracking-wide text-sidebar-foreground/50 uppercase">
+        {label}
+      </SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const active = item.exact
@@ -54,7 +56,12 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+              <SidebarMenuButton
+                asChild
+                isActive={active}
+                tooltip={item.title}
+                className="h-8 text-[0.8125rem] text-sidebar-foreground/80 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:text-sidebar-foreground/60 data-[active=true]:[&>svg]:text-sidebar-accent-foreground"
+              >
                 <Link href={item.href} aria-current={active ? "page" : undefined}>
                   <item.icon />
                   <span>{item.title}</span>
@@ -112,12 +119,10 @@ export function AppSidebar() {
       <SidebarHeader>
         <Link
           href="/orgs"
-          className="flex items-center gap-2 px-2 py-1.5 font-semibold tracking-tight group-data-[collapsible=icon]:px-0"
+          className="flex items-center gap-2 px-2 pt-1 pb-2 text-[0.9375rem] font-semibold tracking-tight group-data-[collapsible=icon]:px-0"
         >
           <LogoMark className="size-6" />
-          <span className="group-data-[collapsible=icon]:hidden">
-            Aegis<span className="text-primary">Code</span>
-          </span>
+          <span className="group-data-[collapsible=icon]:hidden">AegisCode</span>
         </Link>
         <OrgSwitcher orgId={orgId} />
       </SidebarHeader>

@@ -13,8 +13,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <AppSidebar />
       <SidebarInset className="min-w-0">
         <AppHeader />
-        <div className="flex-1 p-4 md:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-6xl">
+        <div className="flex-1 px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-7xl">
             <VerifyEmailBanner />
             {children}
           </div>
