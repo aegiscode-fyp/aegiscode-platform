@@ -153,6 +153,13 @@
     "ExportFilters": {
       "description": "Which findings the export lists. Summary and compliance always cover the whole project.",
       "properties": {
+        "cwe": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cwe",
+          "type": "array"
+        },
         "engine": {
           "items": {
             "$ref": "#/$defs/Engine"
@@ -171,6 +178,30 @@
           "title": "Owaspedition",
           "type": "string"
         },
+        "q": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Q"
+        },
+        "scan": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scan"
+        },
         "severity": {
           "items": {
             "$ref": "#/$defs/Severity"
@@ -183,6 +214,13 @@
             "$ref": "#/$defs/FindingStatus"
           },
           "title": "Status",
+          "type": "array"
+        },
+        "type": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Type",
           "type": "array"
         }
       },

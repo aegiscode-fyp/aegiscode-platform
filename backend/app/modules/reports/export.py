@@ -164,7 +164,7 @@ class ExportService:
             generated_by=ctx.org.user_id,
             finding_count=document_count,
             truncated=truncated,
-            filters=filters.model_dump(by_alias=True),
+            filters=filters.model_dump(by_alias=True, exclude_none=True),
         ).insert()
 
 

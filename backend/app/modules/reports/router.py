@@ -1,5 +1,6 @@
 from typing import Annotated
 
+from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 
@@ -9,6 +10,14 @@ from app.core.middleware import require_csrf_header
 from app.core.rate_limit import RateLimiter, get_rate_limiter
 from app.modules.compliance.owasp import DEFAULT_EDITION, OwaspEdition
 from app.modules.findings.repository import ACTIVE_STATUSES, FindingFilter, ScanRepository
+from app.modules.findings.schemas import (
+    SEARCH_MAX_LENGTH,
+    CweParam,
+    OwaspCategoryParam,
+    VulnTypeParam,
+    clean_search,
+)
+from app.modules.findings.service import scan_fingerprints
 from app.modules.reports.export import ExportService, recent_exports
 from app.modules.reports.renderer import PdfRenderer, get_pdf_renderer
 from app.modules.reports.repository import ReportRepository
@@ -43,7 +52,6 @@ def get_export_service(
 
 
 Exports = Annotated[ExportService, Depends(get_export_service)]
-OwaspCategory = Annotated[str, Query(pattern=r"^(A(0[1-9]|10)|unmapped)$")]
 
 
 @router.get("/summary", response_model=SummaryOut)
@@ -94,8 +102,12 @@ async def export_report(
     severity: Annotated[list[Severity] | None, Query(max_length=5)] = None,
     status: Annotated[list[FindingStatus] | None, Query(max_length=4)] = None,
     engine: Annotated[list[Engine] | None, Query(max_length=3)] = None,
-    owasp: Annotated[list[OwaspCategory] | None, Query(max_length=11)] = None,
+    owasp: Annotated[list[OwaspCategoryParam] | None, Query(max_length=11)] = None,
     owasp_edition: Annotated[OwaspEdition, Query(alias="owaspEdition")] = DEFAULT_EDITION,
+    type: Annotated[list[VulnTypeParam] | None, Query(max_length=20)] = None,
+    cwe: Annotated[list[CweParam] | None, Query(max_length=20)] = None,
+    q: Annotated[str | None, Query(max_length=SEARCH_MAX_LENGTH)] = None,
+    scan: PydanticObjectId | None = None,
 ) -> Response:
     """Download the project's report as PDF or JSON (FR-27). Any member may export (UC-07 A1).
 
@@ -107,12 +119,17 @@ async def export_report(
     """
     await limiter.hit(limits.EXPORT_PER_USER, str(ctx.org.user_id))
     statuses = status or [FindingStatus(s) for s in ACTIVE_STATUSES]
+    search = clean_search(q)
     filters = ExportFilters(
         status=statuses,
         severity=severity or [],
         engine=engine or [],
         owasp=owasp or [],
         owasp_edition=owasp_edition,
+        type=type or [],
+        cwe=cwe or [],
+        q=search,
+        scan=str(scan) if scan is not None else None,
     )
     flt = FindingFilter(
         ctx.project_id,
@@ -121,6 +138,12 @@ async def export_report(
         engines=engine,
         owasp_categories=owasp,
         owasp_edition=owasp_edition,
+        types=type,
+        cwes=cwe,
+        search=search,
+        fingerprints=(
+            await scan_fingerprints(ScanRepository(), ctx, scan) if scan is not None else None
+        ),
     )
     file = await exports.build(ctx, format_, standard, flt, filters)
     await exports.record(ctx, format_, file.finding_count, file.truncated, filters)

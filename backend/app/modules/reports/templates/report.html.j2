@@ -129,7 +129,11 @@
   {{ doc.finding_count }} finding{{ '' if doc.finding_count == 1 else 's' }} with status {{ doc.filters.status | join(', ') or 'any' }}
   {%- if doc.filters.severity %}, severity {{ doc.filters.severity | join(', ') }}{% endif %}
   {%- if doc.filters.engine %}, engine {{ doc.filters.engine | join(', ') }}{% endif %}
-  {%- if doc.filters.owasp %}, OWASP {{ doc.filters.owasp | join(', ') }} ({{ doc.filters.owasp_edition }}){% endif %}.
+  {%- if doc.filters.owasp %}, OWASP {{ doc.filters.owasp | join(', ') }} ({{ doc.filters.owasp_edition }}){% endif %}
+  {%- if doc.filters.type %}, type {{ doc.filters.type | map('vuln') | join(', ') }}{% endif %}
+  {%- if doc.filters.cwe %}, CWE {{ doc.filters.cwe | join(', ') }}{% endif %}
+  {%- if doc.filters.q %}, location containing "{{ doc.filters.q }}"{% endif %}
+  {%- if doc.filters.scan %}, reported by one scan ({{ doc.filters.scan }}){% endif %}.
   {% if shown < doc.finding_count %}This PDF lists the first {{ shown }}; the JSON export contains {{ 'up to ' if doc.truncated }}{{ doc.findings | length }}.{% endif %}
 </p>
 {% for level, rows, total in groups %}

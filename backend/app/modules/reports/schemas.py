@@ -2,6 +2,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
+from pydantic import Field
+
 from app.modules.findings.schemas import FindingOut, ScanOut
 from app.shared.enums import Engine, FindingStatus, Severity
 from app.shared.schemas import ApiModel, ObjectIdStr
@@ -99,6 +101,10 @@ class ExportFilters(ApiModel):
     engine: list[Engine]
     owasp: list[str]
     owasp_edition: str
+    type: list[str] = Field(default_factory=list)  # vulnerability types
+    cwe: list[str] = Field(default_factory=list)  # "none" = findings without a CWE
+    q: str | None = None  # text searched in the file path and endpoint
+    scan: str | None = None  # only the findings this scan (id) reported
 
 
 class ExportDocument(ApiModel):
