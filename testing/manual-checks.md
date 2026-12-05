@@ -4,6 +4,19 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: plan gaps (B0 readiness, B4 route matrix, B6/F5 bulk status, F2 tabs)
+
+Run against the live stack (Next.js proxy → API → MongoDB) with a throwaway account and five demo findings.
+
+| Check | Result |
+|---|---|
+| `GET /api/v1/health/ready` through the dashboard answers `{"status":"ready"}` | ✅ |
+| Bulk "dismiss" of 3 findings: `updated 3`; the same call again: `updated 0, unchanged 3` | ✅ |
+| Overview counts follow (open 2, dismissed 3) | ✅ |
+| Bulk call without the CSRF header: 403; with an id from nowhere: 404; signed out: 401 | ✅ |
+| Sidebar hide button, header show button and Ctrl+B | ✅ |
+| Sign-in page: animated logo panel, form on the left | ✅ |
+
 ## 5 Dec 2026: UI redesign, part 2 (findings, settings, sign-in, mobile)
 
 | Check | Result |

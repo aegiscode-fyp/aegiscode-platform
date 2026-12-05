@@ -8,8 +8,8 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **379**: 302 backend + 3 performance/sample + 74 frontend (all passing) |
-| Backend coverage | **92.7%** of `backend/app`, lines and branches |
+| Automated tests | **393**: 312 backend + 3 performance/sample + 78 frontend (all passing) |
+| Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
 
@@ -54,6 +54,10 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
   test_project_delete_audit_logging.py
                                16   project delete with all data, audit log, request ids, JSON logs
   test_project_list_counts.py    2   project list: open findings per severity, never across organizations
+  test_route_access_matrix.py    5   EVERY route: outsiders 404, viewers 403 on admin actions, no session 401,
+                                    API key only for ingest; a new route fails until it is classified
+  test_findings_bulk_status.py   3   change many findings at once: all or nothing, limits, history and audit
+  test_health.py                 2   liveness, readiness follows MongoDB, no hosts or errors leaked
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
@@ -65,6 +69,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   delete-project-card.test.tsx      delete only after typing the name, errors shown
   activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
   redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
+  plan-gaps.test.tsx                bulk selection and status bar, sign-out reaching every open tab
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
 
@@ -86,6 +91,10 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Plan B6: audit log of admin actions | `test_admin_actions_are_recorded`, `test_project_deletion_is_recorded_and_older_entries_stay`, `activity-view.test.tsx` |
 | NFR-11 / plan B9: errors reported with a reference, structured logs | `test_unexpected_errors_show_a_reference`, `test_access_lines_are_json_without_ids_or_secrets` |
 | FR-28 / NFR-08: project API keys, write-only | `test_ingest_findings` (`test_key_is_write_only`, revoked keys) |
+| NFR-06 / plan B4: tenant isolation on every route | `test_route_access_matrix` (route list read from the app) |
+| UC-07 / plans B6, F5: change many findings at once | `test_findings_bulk_status`, `plan-gaps.test.tsx` |
+| Plan B0: readiness follows the database | `test_health` |
+| Plan F2: signing out in one tab signs out the others | `plan-gaps.test.tsx` (`sign-out across tabs`) |
 | UC-07 A1: viewers read and export | `test_viewer_*`, `test_viewer_can_export_and_strangers_get_404` |
 | UC-07 E4: backend errors shown, not hidden | `reports-view.test.tsx`, error states |
 | UC-07 E5: failed export gives no file | `test_a_failing_renderer_delivers_no_file`, `test_a_render_that_takes_too_long_delivers_no_file`, `export.test.ts` |
@@ -102,7 +111,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | SSRF / local file read (PDF) | `test_pdf_renderer_never_fetches_external_resources` |
 | Open redirect | `test_open_redirect_is_blocked`, `safeNextPath` tests |
 | OAuth attacks | wrong/missing state, cross-provider state, nonce, `test_github_pre_account_takeover_is_defused` |
-| Access control (IDOR) | `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route, `test_compare_rejects_bad_scan_ids` (a scan of another project is not found) |
+| Access control (IDOR) | `test_route_access_matrix` (every route), `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route, `test_compare_rejects_bad_scan_ids` (a scan of another project is not found) |
 | Brute force / abuse | login, forgot-password, resend, ingest and export rate limits; body size limits |
 | Header injection | `test_slugify` (file name in Content-Disposition), `test_links_use_the_configured_origin_not_the_host_header` |
 | Security headers | `test_security_headers_present` |
