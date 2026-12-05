@@ -36,7 +36,7 @@ export function AccountView() {
   const user = me.data;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <PageHeader title="Account" description="Your profile and sign-in methods." />
       <LinkResultToast />
       <ProfileCard user={user} />

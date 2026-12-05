@@ -60,7 +60,7 @@ export function OAuthButtons({
           );
         })}
       </div>
-      {separator ? <FieldSeparator>{separator}</FieldSeparator> : null}
+      {separator ? <FieldSeparator className="my-2 text-xs">{separator}</FieldSeparator> : null}
     </>
   );
 }

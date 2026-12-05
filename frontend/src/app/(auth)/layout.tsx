@@ -7,7 +7,7 @@ const POINTS = [
   {
     icon: ShieldCheckIcon,
     title: "Zero-upload by design",
-    text: "Your source code never leaves your machine. Only findings and where they are get sent.",
+    text: "Your source code never leaves your machine. Only findings and their locations are sent.",
   },
   {
     icon: FingerprintIcon,

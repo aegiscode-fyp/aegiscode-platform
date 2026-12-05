@@ -27,7 +27,7 @@ export function ProjectSettingsView({ projectId }: { projectId: string }) {
   const isAdmin = project.data?.myRole === "admin";
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Project settings"
         description="Connect the scanner with a project API key and manage project details."
@@ -65,9 +65,9 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
       - run: npx -y @aegiscode/cli scan --report   # CLI name to be confirmed by the scanner team
         env:
           AEGISCODE_URL: ${origin}
@@ -82,11 +82,12 @@ jobs:
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <TerminalIcon className="size-4 text-primary" /> Connect your scanner
+          <TerminalIcon className="size-4 text-muted-foreground" /> Connect your scanner
         </CardTitle>
         <CardDescription>
-          The scanner runs on your machine or CI and sends only anonymized findings (no code, file
-          paths or snippets). See the ingest contract for the exact payload.
+          The scanner runs on your machine or CI and sends only findings: type, severity, rule and a
+          project-relative location. No source code or snippets. See the ingest contract for the
+          exact payload.
         </CardDescription>
       </CardHeader>
       <CardContent>

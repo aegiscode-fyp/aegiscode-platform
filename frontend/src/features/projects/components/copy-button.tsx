@@ -29,7 +29,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
         }
       }}
     >
-      {copied ? <CheckIcon className="text-primary" /> : <CopyIcon />}
+      {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
     </Button>
   );
 }

@@ -185,11 +185,11 @@ export function CommandMenu() {
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="h-8 w-full max-w-64 justify-start gap-2 px-2.5 font-normal text-muted-foreground sm:w-56"
+        className="h-8 w-8 justify-center gap-2 px-0 font-normal text-muted-foreground sm:w-56 sm:justify-start sm:px-2.5"
         aria-label="Search and jump to (Ctrl+K)"
       >
         <SearchIcon />
-        <span className="flex-1 text-left">Search or jump to…</span>
+        <span className="hidden flex-1 text-left sm:inline">Search or jump to…</span>
         <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 font-mono text-[0.625rem] font-medium sm:inline-block">
           Ctrl K
         </kbd>

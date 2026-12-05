@@ -16,16 +16,29 @@ import {
   StatusBadge,
   formatVulnerabilityType,
 } from "@/features/findings/components/badges";
-import { formatLocation, owaspOf, type OwaspEdition } from "@/features/findings/owasp";
+import {
+  formatLocation,
+  owaspOf,
+  type OwaspEdition,
+} from "@/features/findings/owasp";
 import type { Finding } from "@/lib/api/types";
 import { timeAgo } from "@/lib/format";
 
 /** Arrow keys (or j/k) move between findings; Enter opens the focused one. */
 function moveFocus(event: KeyboardEvent<HTMLTableSectionElement>) {
-  const keys: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 };
+  const keys: Record<string, number> = {
+    ArrowDown: 1,
+    j: 1,
+    ArrowUp: -1,
+    k: -1,
+  };
   const step = keys[event.key];
   if (!step || !(event.target instanceof HTMLButtonElement)) return;
-  const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-finding-button]"));
+  const buttons = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>(
+      "[data-finding-button]",
+    ),
+  );
   const next = buttons[buttons.indexOf(event.target) + step];
   if (next) {
     event.preventDefault();
@@ -39,11 +52,14 @@ export function FindingsTable({
   owaspEdition,
   onSelect,
   dimmed = false,
+  selectedId = null,
 }: {
   items: Finding[];
   owaspEdition: OwaspEdition;
   onSelect: (findingId: string) => void;
   dimmed?: boolean;
+  /** The finding open in the detail panel, highlighted in the list. */
+  selectedId?: string | null;
 }) {
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-xs dark:shadow-none">
@@ -52,18 +68,26 @@ export function FindingsTable({
           <TableRow>
             <TableHead className="w-28">Severity</TableHead>
             <TableHead>Vulnerability</TableHead>
-            <TableHead className="hidden md:table-cell">OWASP {owaspEdition}</TableHead>
+            <TableHead className="hidden md:table-cell">
+              OWASP {owaspEdition}
+            </TableHead>
             <TableHead className="hidden lg:table-cell">Engines</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="hidden text-right sm:table-cell">Last seen</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">
+              Last seen
+            </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className={dimmed ? "opacity-60" : undefined} onKeyDown={moveFocus}>
+        <TableBody
+          className={dimmed ? "opacity-60" : undefined}
+          onKeyDown={moveFocus}
+        >
           {items.map((finding) => {
             const location = formatLocation(finding.location);
             return (
               <TableRow
                 key={finding.id}
+                data-state={finding.id === selectedId ? "selected" : undefined}
                 className="cursor-pointer focus-within:bg-muted/50"
                 onClick={() => onSelect(finding.id)}
               >
@@ -87,7 +111,8 @@ export function FindingsTable({
                     className="max-w-md truncate font-mono text-xs text-muted-foreground"
                     title={location ?? finding.fingerprint}
                   >
-                    {finding.cwe ?? "No CWE"} · {location ?? finding.fingerprint.slice(0, 12)}
+                    {finding.cwe ?? "No CWE"} ·{" "}
+                    {location ?? finding.fingerprint.slice(0, 12)}
                   </p>
                 </TableCell>
                 <TableCell className="hidden max-w-56 truncate text-sm text-muted-foreground md:table-cell">

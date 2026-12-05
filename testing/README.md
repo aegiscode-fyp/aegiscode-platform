@@ -129,6 +129,8 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Browser check (UI redesign) | Opening the Ctrl+K menu crashed the page: the new shadcn `CommandDialog` no longer adds the `<Command>` root | Root added; covered by `redesign.test.tsx` |
 | Browser check (UI redesign) | Enter in the Ctrl+K menu did nothing: item values changed while data loaded, so cmdk dropped the selection | Values no longer include the changing group name |
 | Contrast review (UI redesign) | Yellow/orange severity text on white failed contrast | Severity colour moved to the dot, tint and ring; label text stays near the foreground colour |
+| Browser check (UI redesign) | On a phone-width screen the header's theme button was pushed off screen, causing sideways scrolling | Search button becomes icon-only below 640 px |
+| Browser check (UI redesign) | Project setup card said file paths are never sent, but the contract sends project-relative locations | Text corrected to match the ingest contract |
 
 ## Samples
 

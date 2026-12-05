@@ -75,7 +75,7 @@ export function MembersView({ orgId }: { orgId: string }) {
   const isAdmin = org.data?.myRole === "admin";
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-5xl space-y-6">
       <PageHeader
         title="Members"
         description="Admins manage the organization. Viewers can see projects and findings but cannot change anything."
@@ -168,7 +168,7 @@ function AddMemberCard({ orgId }: { orgId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <UserPlusIcon className="size-4 text-primary" /> Add a member
+          <UserPlusIcon className="size-4 text-muted-foreground" /> Add a member
         </CardTitle>
         <CardDescription>
           Add teammates by the email of their AegisCode account, or invite them by email if they
@@ -216,7 +216,7 @@ function AddMemberCard({ orgId }: { orgId: string }) {
             role="status"
             className="mt-3 flex flex-col gap-3 rounded-lg border bg-muted/40 p-3 text-sm sm:flex-row sm:items-center"
           >
-            <MailIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <MailIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p className="flex-1">
               No AegisCode account uses <span className="font-medium">{offerInvite.email}</span> yet.
               Send an invitation to join as {offerInvite.role}? It expires in 7 days.

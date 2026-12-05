@@ -36,7 +36,7 @@ export function OrgSettingsView({ orgId }: { orgId: string }) {
   if (!org.data) return <Skeleton className="h-64 rounded-xl" />;
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       <PageHeader title="Organization settings" description={org.data.name} />
       {org.data.myRole === "admin" ? <RenameCard org={org.data} /> : null}
       <LeaveCard org={org.data} />

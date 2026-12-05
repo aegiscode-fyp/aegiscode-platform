@@ -4,6 +4,20 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: UI redesign, part 2 (findings, settings, sign-in, mobile)
+
+| Check | Result |
+|---|---|
+| Findings: status tabs with counts (Active 25, Open 22, Confirmed 3, Fixed 8, Dismissed 1, All 34) match the overview | ✅ |
+| Findings: active filters shown as chips; removing a chip removes only that filter | ✅ |
+| Finding panel: property list, copy fingerprint/location, CWE link opens MITRE in a new tab | ✅ |
+| Finding panel: j / k and the arrow buttons step through the list ("3 of 13"); the open row is highlighted | ✅ |
+| Finding panel: one-click status choice; current status marked; button says what will happen | ✅ after fix ("(now)" label overflowed) |
+| Dialog and panel backdrop is a plain dim, no blur | ✅ |
+| Settings pages: readable width, actions on the right of card footers | ✅ |
+| Sign-in / sign-up: divider no longer overlaps the first label | ✅ after fix |
+| Phone width (400 px): no sideways scrolling; search becomes an icon; project list and landing page readable | ✅ after fix (theme button was pushed off screen) |
+
 ## 5 Dec 2026: UI redesign (calm security console)
 
 Throwaway account with 3 projects, 5 scans, 34 findings. Checked in light and dark mode.

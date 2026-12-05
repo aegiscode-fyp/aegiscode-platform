@@ -28,7 +28,7 @@ export function UserAvatar({ name, src, className }: { name: string; src?: strin
     <Avatar className={className}>
       {/* Only https images from Google or GitHub are stored by the backend; CSP allows those hosts. */}
       {src ? <AvatarImage src={src} alt="" referrerPolicy="no-referrer" /> : null}
-      <AvatarFallback className="bg-primary/15 text-xs text-primary">{initials(name)}</AvatarFallback>
+      <AvatarFallback className="bg-muted text-xs font-medium text-foreground">{initials(name)}</AvatarFallback>
     </Avatar>
   );
 }

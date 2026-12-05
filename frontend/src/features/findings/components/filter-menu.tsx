@@ -29,7 +29,9 @@ export function FilterMenu<T extends string>({
   renderOption?: (value: T) => React.ReactNode;
 }) {
   const toggle = (value: T, checked: boolean) =>
-    onChange(checked ? [...selected, value] : selected.filter((v) => v !== value));
+    onChange(
+      checked ? [...selected, value] : selected.filter((v) => v !== value),
+    );
 
   return (
     <DropdownMenu>
@@ -37,7 +39,10 @@ export function FilterMenu<T extends string>({
         <Button variant="outline" size="sm" className="border-dashed">
           {label}
           {selected.length ? (
-            <Badge variant="secondary" className="h-4 rounded-sm px-1 text-[0.7rem]">
+            <Badge
+              variant="secondary"
+              className="h-4 rounded-sm px-1 text-[0.7rem]"
+            >
               {selected.length}
             </Badge>
           ) : null}
@@ -45,7 +50,9 @@ export function FilterMenu<T extends string>({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-48">
-        <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          {label}
+        </DropdownMenuLabel>
         {options.map((option) => (
           <DropdownMenuCheckboxItem
             key={option}
@@ -59,7 +66,10 @@ export function FilterMenu<T extends string>({
         {selected.length ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onChange([])} className="justify-center text-xs">
+            <DropdownMenuItem
+              onSelect={() => onChange([])}
+              className="justify-center text-xs"
+            >
               Clear
             </DropdownMenuItem>
           </>
