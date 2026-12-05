@@ -1,0 +1,127 @@
+# Development:   docker compose --profile dev up -d   (MongoDB + Mailpit; then run backend +
+#                frontend on the host; emails land in the Mailpit inbox at http://localhost:8025)
+# Full stack:    docker compose --profile app up --build   -> http://localhost:3000
+#
+# Request path:  browser -> edge (Caddy) -> frontend (Next.js) -> backend (FastAPI) -> mongo
+# Each hop is on its own network, so e.g. the edge cannot reach the API or the database.
+name: aegiscode-platform
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?set MONGO_ROOT_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      MONGO_APP_DB: ${MONGO_APP_DB:-aegiscode}
+      MONGO_APP_USER: ${MONGO_APP_USER:?set MONGO_APP_USER in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in .env}
+    # Published on loopback only: never reachable from other machines.
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27018}:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./docker/mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [data]
+
+  # Development only: catches every email the backend sends and shows it in a web inbox.
+  mailpit:
+    image: axllent/mailpit:v1.34
+    profiles: [dev]
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 500
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP (loopback only)
+      - "127.0.0.1:8025:8025" # web inbox
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      MONGO_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/?authSource=${MONGO_APP_DB:-aegiscode}
+      MONGO_DB: ${MONGO_APP_DB:-aegiscode}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      MAIL_FROM: ${MAIL_FROM:-}
+      # Trust X-Forwarded-For only from the Next.js container (fixed address below).
+      FORWARDED_ALLOW_IPS: 172.30.0.10
+    # Not published: only the frontend container can reach the API.
+    expose: ["8010"]
+    networks: [data, web]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    profiles: [app]
+    build:
+      context: ./frontend
+      args:
+        # Next.js resolves rewrites at build time, so the API address is a build argument.
+        BACKEND_URL: http://backend:8010
+    restart: unless-stopped
+    depends_on: [backend]
+    expose: ["3000"]
+    networks:
+      edge:
+      web:
+        ipv4_address: 172.30.0.10
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  edge:
+    profiles: [app]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [frontend]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:3000}
+    # Local: loopback only. For production publish "80:80" and "443:443" and set SITE_ADDRESS.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  mongo-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  edge:
+  data:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
