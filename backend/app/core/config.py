@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     # Worker processes for PDF export (WeasyPrint is CPU-bound); also the most renders at once.
     pdf_workers: int = Field(default=2, ge=1, le=16)
 
+    # --- Logging ---
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["json", "text", "auto"] = "auto"  # auto: json in production
+
     @field_validator("frontend_origin")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
@@ -108,6 +112,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def effective_log_format(self) -> Literal["json", "text"]:
+        if self.log_format == "auto":
+            return "json" if self.is_production else "text"
+        return self.log_format
 
     @property
     def allowed_origins(self) -> list[str]:

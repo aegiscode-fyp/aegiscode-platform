@@ -26,4 +26,5 @@ HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,sys
 # Next.js appends to a client-supplied X-Forwarded-For, so trusting everyone would let a
 # client pick its own IP and bypass the per-IP rate limits.
 ENV FORWARDED_ALLOW_IPS=127.0.0.1
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010", "--proxy-headers", "--no-server-header"]
+# The app writes its own JSON access line per request (app/core/request_context.py).
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010", "--proxy-headers", "--no-server-header", "--no-access-log"]

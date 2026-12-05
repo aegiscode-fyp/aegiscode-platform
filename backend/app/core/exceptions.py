@@ -12,6 +12,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.request_context import REQUEST_ID_HEADER, SCOPE_KEY
+
 logger = logging.getLogger("aegiscode.errors")
 
 
@@ -148,8 +150,20 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         # Full details go to the server log only; the client gets a generic message.
-        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        rid = request.scope.get(SCOPE_KEY)
+        logger.exception(
+            "Unhandled error on %s %s",
+            request.method,
+            request.url.path,
+            extra={"request_id": rid},
+        )
         return JSONResponse(
             status_code=500,
-            content=error_body("internal_error", "Something went wrong on our side."),
+            headers={REQUEST_ID_HEADER: rid} if rid else None,
+            content=error_body(
+                "internal_error",
+                "Something went wrong on our side."
+                + (f" Quote this reference if you report it: {rid}." if rid else ""),
+                {"requestId": rid} if rid else None,
+            ),
         )

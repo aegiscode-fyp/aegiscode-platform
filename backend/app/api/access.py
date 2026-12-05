@@ -13,6 +13,7 @@ from beanie import PydanticObjectId
 from fastapi import Depends
 
 from app.core.exceptions import ForbiddenError, NotFoundError
+from app.core.request_context import bind
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.organizations.models import Membership, Organization
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
@@ -77,6 +78,7 @@ async def load_project_context(project_id: PydanticObjectId, user: User) -> Proj
         org = await load_org_context(project.org_id, user)
     except NotFoundError as exc:  # same answer as a missing project: nothing is revealed
         raise NotFoundError("Project not found.") from exc
+    bind(project_id=project.id)
     return ProjectContext(org=org, project=project)
 
 
