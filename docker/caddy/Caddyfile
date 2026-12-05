@@ -1,0 +1,19 @@
+# Edge proxy for the AegisCode dashboard.
+# - Local (default): plain HTTP on :3000.
+# - Production: set SITE_ADDRESS=dashboard.example.com in .env and publish 80/443;
+#   Caddy then obtains and renews a TLS certificate automatically.
+{
+	admin off
+}
+
+{$SITE_ADDRESS::3000} {
+	# Clients are untrusted: Caddy discards any X-Forwarded-For they send and sets the real
+	# peer address, which the API (trusting only the Next.js container) uses for rate limits.
+	reverse_proxy frontend:3000
+
+	request_body {
+		max_size 6MB
+	}
+	header -Server
+	encode zstd gzip
+}
