@@ -5,7 +5,10 @@ from beanie import PydanticObjectId
 from pymongo.errors import DuplicateKeyError
 
 from app.core.exceptions import ConflictError
+from app.modules.api_keys.models import ApiKey
+from app.modules.findings.models import Finding, ScanSubmission
 from app.modules.projects.models import Project
+from app.modules.reports.models import PostureSnapshot, Report
 
 
 class ProjectRepository:
@@ -42,6 +45,26 @@ class ProjectRepository:
                 code="project_name_taken",
             ) from exc
         return project
+
+    async def delete_with_data(self, project_id: PydanticObjectId) -> dict[str, int]:
+        """Delete a project and everything stored for it; returns how many of each were removed.
+
+        The API key goes first, so no new scan can arrive while the rest is deleted. The audit
+        log is kept: it belongs to the organization and records this deletion too.
+        """
+        match = {"project_id": project_id}
+        counts = {
+            "api_keys": (await ApiKey.get_pymongo_collection().delete_many(match)).deleted_count
+        }
+        await Project.get_pymongo_collection().delete_one({"_id": project_id})
+        for name, model in (
+            ("findings", Finding),
+            ("scans", ScanSubmission),
+            ("snapshots", PostureSnapshot),
+            ("reports", Report),
+        ):
+            counts[name] = (await model.get_pymongo_collection().delete_many(match)).deleted_count
+        return counts
 
     async def touch_last_scan(self, project_id: PydanticObjectId, at: datetime) -> None:
         await Project.get_pymongo_collection().update_one(

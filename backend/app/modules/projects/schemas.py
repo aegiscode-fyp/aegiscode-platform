@@ -19,6 +19,12 @@ class ProjectUpdateIn(InputModel):
     description: Description | None = None
 
 
+class ProjectDeleteIn(InputModel):
+    """The project's name typed again, so a project is never deleted by a slip."""
+
+    confirm_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+
+
 class ProjectOut(ApiModel):
     id: ObjectIdStr
     org_id: ObjectIdStr
