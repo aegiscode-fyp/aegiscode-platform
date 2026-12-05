@@ -8,7 +8,7 @@ admins or viewers, connect projects with write-only API keys and triage findings
 
 | Part | Stack |
 |---|---|
-| API | Python 3.14, FastAPI, Pydantic 2, Beanie + PyMongo async, PyJWT, Argon2 (pwdlib) |
+| API | Python 3.15, FastAPI, Pydantic 2, Beanie + PyMongo async, PyJWT, Argon2 (pwdlib) |
 | Database | MongoDB 8 (auth on, least-privilege app user) |
 | Dashboard | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui + Magic UI, TanStack Query, react-hook-form + zod |
 | Edge | Caddy 2 (TLS, real client IP) |

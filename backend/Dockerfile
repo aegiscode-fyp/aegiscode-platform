@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # ---- build: install locked dependencies with uv ----
-FROM python:3.14-slim AS build
-COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
+FROM python:3.15-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
@@ -9,7 +9,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY app ./app
 
 # ---- runtime: slim image, no build tools, non-root user ----
-FROM python:3.14-slim
+FROM python:3.15-slim
 # WeasyPrint (PDF export) needs Pango and HarfBuzz, plus one font family for the report.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
