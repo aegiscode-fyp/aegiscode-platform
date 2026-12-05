@@ -1,11 +1,16 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.api.access import OrgAdmin, OrgMember, ProjectAdmin, ProjectMember
 from app.modules.api_keys.repository import ApiKeyRepository
 from app.modules.projects.repository import ProjectRepository
-from app.modules.projects.schemas import ProjectCreateIn, ProjectOut, ProjectUpdateIn
+from app.modules.projects.schemas import (
+    ProjectCreateIn,
+    ProjectDeleteIn,
+    ProjectOut,
+    ProjectUpdateIn,
+)
 from app.modules.projects.service import ProjectService
 
 router = APIRouter(tags=["projects"])
@@ -38,3 +43,10 @@ async def get_project(ctx: ProjectMember, service: Service) -> ProjectOut:
 @router.patch("/projects/{project_id}", response_model=ProjectOut)
 async def update_project(body: ProjectUpdateIn, ctx: ProjectAdmin, service: Service) -> ProjectOut:
     return await service.update(ctx, body)
+
+
+@router.delete("/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_project(body: ProjectDeleteIn, ctx: ProjectAdmin, service: Service) -> Response:
+    """Delete the project and all its data. The body repeats the project's name."""
+    await service.delete(ctx, body)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

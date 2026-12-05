@@ -9,6 +9,8 @@ from app.modules.findings.repository import FindingFilter, FindingRepository, Sc
 from app.modules.findings.schemas import (
     SEARCH_MAX_LENGTH,
     CweParam,
+    FindingBulkStatusIn,
+    FindingBulkStatusOut,
     FindingDetailOut,
     FindingFacetsOut,
     FindingOut,
@@ -80,6 +82,14 @@ async def get_finding(
     finding_id: PydanticObjectId, ctx: ProjectMember, service: Service
 ) -> FindingDetailOut:
     return await service.get(ctx, finding_id)
+
+
+@router.patch("/findings/status", response_model=FindingBulkStatusOut)
+async def change_findings_status(
+    body: FindingBulkStatusIn, ctx: ProjectAdmin, service: Service
+) -> FindingBulkStatusOut:
+    """Give up to 100 findings of this project the same status (admins only)."""
+    return await service.change_status_bulk(ctx, body.ids, body.status, body.note)
 
 
 @router.patch("/findings/{finding_id}/status", response_model=FindingDetailOut)

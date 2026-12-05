@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ActivityIcon,
-  AlertOctagonIcon,
-  BugIcon,
-  CheckCircle2Icon,
-  KeyRoundIcon,
-  RadarIcon,
-} from "lucide-react";
+import { BugIcon, KeyRoundIcon, RadarIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -18,9 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EngineBadges, formatVulnerabilityType } from "@/features/findings/components/badges";
 import { useProject } from "@/features/projects/api";
-import { KpiCard } from "@/features/projects/components/kpi-card";
+import { Metric, MetricGroup, SeverityBar } from "@/features/projects/components/kpi-card";
 import { type ReportSummary, type TrendRange, useReportSummary, useTrends } from "@/features/reports/api";
-import { SeverityChart } from "@/features/reports/components/severity-chart";
 import { TrendChart } from "@/features/reports/components/trend-chart";
 import { ExportMenu } from "@/features/reports/components/export-menu";
 import { errorMessage } from "@/lib/api/errors";
@@ -95,59 +87,57 @@ function Dashboard({ data, base, projectId }: { data: ReportSummary; base: strin
   const [range, setRange] = useState<TrendRange>("30d");
   const trends = useTrends(projectId, range);
   const open = SEVERITIES.reduce((sum, s) => sum + (data.severity[s] ?? 0), 0);
+  const criticalHigh = (data.severity.critical ?? 0) + (data.severity.high ?? 0);
   const topMax = Math.max(1, ...data.topTypes.map((t) => t.count));
+  const findings = `${base}/findings`;
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
+      <MetricGroup>
+        <Metric
           label="Open findings"
           value={open}
-          icon={BugIcon}
-          accentClassName="bg-sev-high"
-          hint={`${data.status.confirmed ?? 0} confirmed by your team`}
+          href={findings}
+          hint={`${data.status.confirmed ?? 0} confirmed, ${data.status.open ?? 0} awaiting triage`}
         />
-        <KpiCard
-          label="Critical & high"
-          value={(data.severity.critical ?? 0) + (data.severity.high ?? 0)}
-          icon={AlertOctagonIcon}
-          accentClassName="bg-sev-critical"
-          hint="Open, fix these first"
+        <Metric
+          label="Critical and high"
+          value={criticalHigh}
+          tone="critical"
+          href={`${findings}?severity=critical&severity=high`}
+          hint={criticalHigh ? "Fix these first" : "Nothing urgent open"}
         />
-        <KpiCard
+        <Metric
           label="Fixed in 30 days"
           value={data.fixedLast30Days}
-          icon={CheckCircle2Icon}
-          accentClassName="bg-primary"
-          hint={`${data.status.fixed ?? 0} fixed in total`}
+          tone="success"
+          href={`${findings}?status=fixed`}
+          hint={`${data.status.fixed ?? 0} fixed since the first scan`}
         />
-        <KpiCard
+        <Metric
           label="Scans"
           value={data.totalScans}
-          icon={ActivityIcon}
-          accentClassName="bg-chart-2"
+          href={`${base}/scans`}
           hint={
             data.lastScan
               ? `Latest ${timeAgo(data.lastScan.receivedAt)} via ${SOURCE_LABEL[data.lastScan.source] ?? data.lastScan.source}`
               : undefined
           }
         />
-      </div>
+      </MetricGroup>
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <Card size="sm" className="gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold">Open findings by severity</h2>
+          <span className="text-xs text-muted-foreground">Open and confirmed. Select a severity to see them.</span>
+        </div>
+        <SeverityBar counts={data.severity} findingsHref={findings} />
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Severity breakdown</CardTitle>
-            <CardDescription>Open and confirmed findings. Select a bar to see them.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SeverityChart counts={data.severity} findingsHref={`${base}/findings`} />
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-base">Trend</CardTitle>
+            <CardTitle>Trend</CardTitle>
             <CardDescription>Open findings over time, by severity.</CardDescription>
             <CardAction>
               <Tabs value={range} onValueChange={(v) => setRange(v as TrendRange)}>
@@ -169,80 +159,109 @@ function Dashboard({ data, base, projectId }: { data: ReportSummary; base: strin
                 <TrendChart points={trends.data.points} />
               </div>
             ) : (
-              <Skeleton className="h-56 w-full rounded-lg" />
+              <Skeleton className="h-56 w-full rounded-md" />
             )}
           </CardContent>
         </Card>
+
+        <LatestScanCard scan={data.lastScan} scansHref={`${base}/scans`} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-base">Top vulnerability types</CardTitle>
-            <CardDescription>Open findings, most frequent first.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {data.topTypes.length ? (
-              <ol className="space-y-2.5">
-                {data.topTypes.map((t) => (
-                  <li key={t.vulnerabilityType} className="flex items-center gap-3 text-sm">
-                    <span className="w-44 truncate" title={formatVulnerabilityType(t.vulnerabilityType)}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Most frequent vulnerability types</CardTitle>
+          <CardDescription>Open findings. Select a type to see its findings.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {data.topTypes.length ? (
+            <ol className="divide-y">
+              {data.topTypes.map((t) => (
+                <li key={t.vulnerabilityType}>
+                  <Link
+                    href={`${findings}?type=${encodeURIComponent(t.vulnerabilityType)}`}
+                    className="group flex items-center gap-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span
+                      className="w-56 truncate group-hover:underline group-hover:underline-offset-4"
+                      title={formatVulnerabilityType(t.vulnerabilityType)}
+                    >
                       {formatVulnerabilityType(t.vulnerabilityType)}
                     </span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${(t.count / topMax) * 100}%` }} />
+                      <div
+                        className="h-full rounded-full bg-foreground/35"
+                        style={{ width: `${(t.count / topMax) * 100}%` }}
+                      />
                     </div>
-                    <span className="w-8 text-right tabular-nums text-muted-foreground">{t.count}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-muted-foreground">No open findings. Nice work.</p>
-            )}
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4 text-sm">
-              <span className="text-muted-foreground">By engine</span>
-              {ENGINES.map((engine) => (
-                <span key={engine} className="flex items-center gap-2">
-                  <EngineBadges engines={[engine as Engine]} />
-                  <span className="tabular-nums">{data.engines[engine] ?? 0}</span>
-                </span>
+                    <span className="w-10 text-right font-medium tabular-nums">{t.count}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <LatestScanCard scan={data.lastScan} />
-      </div>
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">No open findings.</p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4 text-sm">
+            <span className="text-muted-foreground">Reported by engine</span>
+            {ENGINES.map((engine) => (
+              <span key={engine} className="flex items-center gap-2">
+                <EngineBadges engines={[engine as Engine]} />
+                <span className="tabular-nums">{data.engines[engine] ?? 0}</span>
+              </span>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </>
   );
 }
 
-function LatestScanCard({ scan }: { scan: ReportSummary["lastScan"] }) {
+function seconds(ms: number): string {
+  return ms >= 60_000 ? `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s` : `${(ms / 1000).toFixed(1)}s`;
+}
+
+function LatestScanCard({ scan, scansHref }: { scan: ReportSummary["lastScan"]; scansHref: string }) {
+  const durations = Object.entries(scan?.durationsMs ?? {});
   return (
-    <Card className="lg:col-span-2">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-base">Latest scan</CardTitle>
+        <CardTitle>Latest scan</CardTitle>
         <CardDescription>{scan ? formatDateTime(scan.receivedAt) : "No scans yet"}</CardDescription>
+        <CardAction>
+          <Button asChild variant="ghost" size="sm">
+            <Link href={scansHref}>History</Link>
+          </Button>
+        </CardAction>
       </CardHeader>
       {scan ? (
         <CardContent className="space-y-4 text-sm">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <Stat label="New" value={scan.newFindings} className="text-sev-high" />
-            <Stat label="Fixed" value={scan.fixedFindings} className="text-primary" />
-            <Stat label="Reopened" value={scan.reopenedFindings} className="text-sev-medium" />
+          <div className="grid grid-cols-3 divide-x rounded-md border">
+            <Stat label="New" value={scan.newFindings} className={scan.newFindings ? "text-sev-high" : undefined} />
+            <Stat label="Fixed" value={scan.fixedFindings} className={scan.fixedFindings ? "text-success" : undefined} />
+            <Stat label="Reopened" value={scan.reopenedFindings} />
           </div>
-          <dl className="space-y-2">
+          <dl className="space-y-2.5">
             <Row label="Engines">
-              <EngineBadges engines={scan.engines as Engine[]} />
+              <EngineBadges engines={scan.engines as Engine[]} incomplete={scan.incompleteEngines as Engine[]} />
             </Row>
-            <Row label="Scope">{scan.scope === "partial" ? "Partial (nothing marked fixed)" : "Full"}</Row>
+            <Row label="Scope">{scan.scope === "partial" ? "Partial" : "Full"}</Row>
+            {scan.commit ? (
+              <Row label="Commit">
+                <span className="font-mono text-xs">{scan.commit.slice(0, 7)}</span>
+              </Row>
+            ) : null}
+            {durations.length ? (
+              <Row label="Duration">
+                <span className="font-mono text-xs">
+                  {durations.map(([engine, ms]) => `${engine} ${seconds(ms)}`).join(" · ")}
+                </span>
+              </Row>
+            ) : null}
             <Row label="Source">
-              <span className="font-mono text-xs">{SOURCE_LABEL[scan.source] ?? scan.source}</span>
+              {SOURCE_LABEL[scan.source] ?? scan.source}
+              <span className="ml-1.5 font-mono text-xs text-muted-foreground">v{scan.scannerVersion}</span>
             </Row>
-            <Row label="Scanner">
-              <span className="font-mono text-xs">v{scan.scannerVersion}</span>
-            </Row>
-            <Row label="Findings">{scan.totalFindings}</Row>
+            <Row label="Findings reported">{scan.totalFindings}</Row>
           </dl>
         </CardContent>
       ) : null}
@@ -254,14 +273,11 @@ function OverviewSkeleton() {
   // Same sizes as the real cards, so the layout does not jump when data arrives.
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading overview">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32 rounded-xl" />
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Skeleton className="h-80 rounded-xl lg:col-span-2" />
-        <Skeleton className="h-80 rounded-xl lg:col-span-3" />
+      <Skeleton className="h-28 rounded-lg" />
+      <Skeleton className="h-20 rounded-lg" />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Skeleton className="h-80 rounded-lg lg:col-span-2" />
+        <Skeleton className="h-80 rounded-lg" />
       </div>
     </div>
   );
@@ -269,8 +285,8 @@ function OverviewSkeleton() {
 
 function Stat({ label, value, className }: { label: string; value: number; className?: string }) {
   return (
-    <div className="rounded-lg border bg-muted/30 py-2.5">
-      <p className={cn("text-xl font-semibold tabular-nums", className)}>{value}</p>
+    <div className="px-3 py-2.5 text-center">
+      <p className={cn("text-lg font-semibold tabular-nums", className)}>{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );
@@ -279,8 +295,8 @@ function Stat({ label, value, className }: { label: string; value: number; class
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate text-right">{children}</dd>
     </div>
   );
 }

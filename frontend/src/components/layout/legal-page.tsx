@@ -23,7 +23,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: Re
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Legal</p>
+        <p className="text-sm font-medium text-muted-foreground">Legal</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {SITE.legalUpdated}</p>
         <div className="mt-6 text-[15px] leading-7 text-muted-foreground">{intro}</div>

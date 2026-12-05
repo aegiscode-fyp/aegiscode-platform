@@ -3,18 +3,18 @@
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.ts took 48ms
+✓ Running next.config.ts took 36ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 754ms
+✓ Compiled successfully in 766ms
   Running TypeScript ...
-  Finished TypeScript in 2.5s ...
+  Finished TypeScript in 2.3s ...
   Collecting page data using 7 workers ...
   Generating static pages using 7 workers (0/15) ...
   Generating static pages using 7 workers (3/15) 
   Generating static pages using 7 workers (7/15) 
   Generating static pages using 7 workers (11/15) 
-✓ Generating static pages using 7 workers (15/15) in 305ms
+✓ Generating static pages using 7 workers (15/15) in 277ms
   Finalizing page optimization ...
 
 Route (app)
@@ -28,6 +28,7 @@ Route (app)
 ├ ƒ /login
 ├ ƒ /orgs
 ├ ƒ /orgs/[orgId]
+├ ƒ /orgs/[orgId]/activity
 ├ ƒ /orgs/[orgId]/members
 ├ ƒ /orgs/[orgId]/projects/[projectId]
 ├ ƒ /orgs/[orgId]/projects/[projectId]/compliance

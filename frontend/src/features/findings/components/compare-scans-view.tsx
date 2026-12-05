@@ -35,7 +35,13 @@ function scanLabel(scan: Scan): string {
 }
 
 /** Two scans side by side: what is new, what went away and how much stayed (FR-22, UC-07 step 6). */
-export function CompareScansView({ orgId, projectId }: { orgId: string; projectId: string }) {
+export function CompareScansView({
+  orgId,
+  projectId,
+}: {
+  orgId: string;
+  projectId: string;
+}) {
   const base = `/orgs/${orgId}/projects/${projectId}`;
   const params = useSearchParams();
   const router = useRouter();
@@ -63,16 +69,27 @@ export function CompareScansView({ orgId, projectId }: { orgId: string; projectI
   // A scan chosen by link may be older than the newest 100: keep it in the list.
   const options = (id: string | null) =>
     id && !items.some((s) => s.id === id) && comparison.data
-      ? [comparison.data.older, comparison.data.newer].filter((s) => s.id === id).concat(items)
+      ? [comparison.data.older, comparison.data.newer]
+          .filter((s) => s.id === id)
+          .concat(items)
       : items;
 
   const picker = (key: "from" | "to", value: string | null, label: string) => (
     <div className="grid gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground" id={`compare-${key}`}>
+      <span
+        className="text-xs font-medium text-muted-foreground"
+        id={`compare-${key}`}
+      >
         {label}
       </span>
-      <Select value={value ?? undefined} onValueChange={(id) => choose(key, id)}>
-        <SelectTrigger className="w-full sm:w-80" aria-labelledby={`compare-${key}`}>
+      <Select
+        value={value ?? undefined}
+        onValueChange={(id) => choose(key, id)}
+      >
+        <SelectTrigger
+          className="w-full sm:w-80"
+          aria-labelledby={`compare-${key}`}
+        >
           <SelectValue placeholder="Choose a scan" />
         </SelectTrigger>
         <SelectContent>
@@ -99,7 +116,10 @@ export function CompareScansView({ orgId, projectId }: { orgId: string; projectI
       />
 
       {scans.isError ? (
-        <ErrorState message={errorMessage(scans.error)} onRetry={() => void scans.refetch()} />
+        <ErrorState
+          message={errorMessage(scans.error)}
+          onRetry={() => void scans.refetch()}
+        />
       ) : scans.isPending ? (
         <Skeleton className="h-16" />
       ) : items.length < 2 ? (
@@ -112,7 +132,10 @@ export function CompareScansView({ orgId, projectId }: { orgId: string; projectI
         <>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             {picker("from", from, "Earlier scan")}
-            <ArrowRightIcon className="hidden size-4 shrink-0 text-muted-foreground sm:mb-2.5 sm:block" aria-hidden="true" />
+            <ArrowRightIcon
+              className="hidden size-4 shrink-0 text-muted-foreground sm:mb-2.5 sm:block"
+              aria-hidden="true"
+            />
             {picker("to", to, "Later scan")}
           </div>
 
@@ -122,7 +145,10 @@ export function CompareScansView({ orgId, projectId }: { orgId: string; projectI
               <AlertTitle>Pick two different scans</AlertTitle>
             </Alert>
           ) : comparison.isError ? (
-            <ErrorState message={errorMessage(comparison.error)} onRetry={() => void comparison.refetch()} />
+            <ErrorState
+              message={errorMessage(comparison.error)}
+              onRetry={() => void comparison.refetch()}
+            />
           ) : comparison.isPending ? (
             <div className="space-y-2">
               {Array.from({ length: 4 }, (_, i) => (
@@ -164,10 +190,17 @@ function ComparisonResult({
   const goneLabel = data.fixedIsCertain ? "Fixed" : "Not reported";
   const list = (items: Finding[], total: number, empty: string) =>
     total === 0 ? (
-      <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{empty}</p>
+      <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        {empty}
+      </p>
     ) : (
       <div className="space-y-2">
-        <FindingsTable items={items} owaspEdition="2025" onSelect={onSelect} dimmed={dimmed} />
+        <FindingsTable
+          items={items}
+          owaspEdition="2025"
+          onSelect={onSelect}
+          dimmed={dimmed}
+        />
         {total > items.length ? (
           <p className="text-xs text-muted-foreground">
             Showing the {items.length} most severe of {total}.
@@ -181,10 +214,13 @@ function ComparisonResult({
       {data.older.id !== data.newer.id && !data.fixedIsCertain ? (
         <Alert>
           <InfoIcon />
-          <AlertTitle>&ldquo;Not reported&rdquo; does not mean fixed</AlertTitle>
+          <AlertTitle>
+            &ldquo;Not reported&rdquo; does not mean fixed
+          </AlertTitle>
           <AlertDescription>
-            The later scan was partial, or did not run every engine of the earlier one without warnings, so
-            some findings may simply not have been scanned.
+            The later scan was partial, or did not run every engine of the
+            earlier one without warnings, so some findings may simply not have
+            been scanned.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -195,13 +231,19 @@ function ComparisonResult({
           <TabsTrigger value="fixed">
             {goneLabel} ({data.fixedTotal})
           </TabsTrigger>
-          <TabsTrigger value="unchanged">Unchanged ({data.unchangedTotal})</TabsTrigger>
+          <TabsTrigger value="unchanged">
+            Unchanged ({data.unchangedTotal})
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="new" className="mt-4">
           {list(data.new, data.newTotal, "No new findings in the later scan.")}
         </TabsContent>
         <TabsContent value="fixed" className="mt-4">
-          {list(data.fixed, data.fixedTotal, "Every finding of the earlier scan is still reported.")}
+          {list(
+            data.fixed,
+            data.fixedTotal,
+            "Every finding of the earlier scan is still reported.",
+          )}
         </TabsContent>
         <TabsContent value="unchanged" className="mt-4">
           <p className="rounded-xl border p-6 text-sm">

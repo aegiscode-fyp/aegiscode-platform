@@ -55,7 +55,7 @@ export function AuthStatus({
       <div
         className={cn(
           "mx-auto flex size-12 items-center justify-center rounded-full border bg-card",
-          tone === "success" && "text-primary",
+          tone === "success" && "text-success",
           tone === "error" && "text-destructive",
           tone === "default" && "text-muted-foreground",
         )}

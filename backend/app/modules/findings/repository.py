@@ -1,4 +1,5 @@
 import re
+from collections.abc import Sequence
 from typing import Any
 
 from beanie import PydanticObjectId
@@ -86,6 +87,13 @@ class FindingRepository:
     ) -> Finding | None:
         # Always scoped by project: a finding id from another project is simply "not found".
         return await Finding.find_one(Finding.id == finding_id, Finding.project_id == project_id)
+
+    async def many_in_project(
+        self, project_id: PydanticObjectId, finding_ids: Sequence[PydanticObjectId]
+    ) -> Sequence[Finding]:
+        # Scoped by project like get_in_project: ids from other projects are never matched.
+        query = {"_id": {"$in": list(finding_ids)}, "project_id": project_id}
+        return await Finding.find(query).to_list()
 
     async def change_status(
         self, finding: Finding, status: FindingStatus, change: StatusChange

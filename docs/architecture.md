@@ -75,6 +75,21 @@ backend/app/
   (schema: `docs/report-export.schema.json`). The endpoint needs the CSRF header like a write, so
   a plain link from another site cannot trigger it; 20 exports per user per 10 minutes. Each
   export is recorded in `reports` (SRS class Report); the file is never stored.
+- **Scan comparison and filters (plan B6/F6).** `GET /projects/{id}/scans/compare?from=&to=`
+  compares the fingerprint sets of two scans: new, fixed (only certain when the later scan was full
+  and ran every engine of the earlier one without warnings) and unchanged. The findings list also
+  filters by `type`, `cwe`, `q` (literal, case-insensitive search in file path and endpoint) and
+  `scan`; `/findings/facets` feeds the filter menus. Export accepts the same filters.
+- **Project delete (plan B4).** `DELETE /projects/{id}` (admins, body repeats the project name)
+  removes the API key first, then the project, its findings, scans, snapshots and export records.
+- **Audit log (plan B6).** `modules/audit` appends an entry to `audit_log` after every admin action
+  (members, invitations, projects, API keys, finding status, organization name). Entries keep short
+  labels captured at the time, never secrets; admins read them at `GET /orgs/{id}/audit-log` and on
+  the Activity page. MongoDB removes entries after a year (TTL index).
+- **Request logging (plan B9).** `core/request_context.py` gives every request an id (`X-Request-ID`,
+  echoed or generated), writes one access line per request with the route template (no ids or query
+  strings), status, duration, user and project, and shows the id in 500 errors. `LOG_FORMAT=json`
+  (default in production) prints one JSON object per line.
 - **Contract-first frontend.** The OpenAPI document is exported (`backend/scripts/export_openapi.py`)
   and turned into TypeScript types (`frontend/src/lib/api/schema.d.ts`); CI fails if they drift.
 
@@ -94,6 +109,7 @@ backend/app/
 | `scan_submissions` | project_id, client_submission_id, payload_hash, scope, commit, engines, durations_ms, counts, new/fixed/reopened, fingerprints | (project_id, received_at); unique (project_id, client_submission_id) |
 | `posture_snapshots` | project_id, at, cause (scan \| status), open_by_severity, new/fixed/reopened | (project_id, at) |
 | `reports` | project_id, org_id, format, generated_by, generated_at, finding_count, truncated, filters | (project_id, generated_at) |
+| `audit_log` | org_id, project_id?, actor_id?, action, details (labels only), at | (org_id, at); (org_id, project_id, at); TTL 365 days |
 | `rate_limits` | key, window, count | TTL |
 
 Every query on tenant data is filtered by `project_id`/`org_id` inside the repository (NFR-06).
@@ -105,7 +121,7 @@ frontend/src/
 ├── proxy.ts               per-request CSP nonce, security headers, optimistic auth redirects
 ├── app/                   routes: (public) landing · (auth) login/signup · (app) dashboard
 ├── features/<feature>/    api.ts (TanStack Query hooks), components/, hooks/, schemas.ts (zod)
-├── components/ui/         shadcn/ui + Magic UI copies (owned locally, see THIRD_PARTY_NOTICES.md)
+├── components/ui/         shadcn/ui copies, restyled (owned locally, see THIRD_PARTY_NOTICES.md)
 ├── components/layout/     sidebar, header, org switcher, user menu, page scaffolding
 └── lib/api/               typed client (openapi-fetch), errors, generated schema types
 ```

@@ -18,12 +18,14 @@ export function VerifyEmailBanner() {
   return (
     <div
       role="status"
-      className="mb-6 flex flex-col gap-3 rounded-lg border border-sev-medium/40 bg-sev-medium/10 px-4 py-3 text-sm sm:flex-row sm:items-center"
+      className="mb-6 flex flex-col gap-3 rounded-lg border border-l-[3px] border-l-sev-medium bg-card px-4 py-2.5 text-sm shadow-xs sm:flex-row sm:items-center dark:shadow-none"
     >
       <MailWarningIcon className="size-4 shrink-0 text-sev-medium" aria-hidden="true" />
       <p className="flex-1">
-        Your email address <span className="font-medium">{me.data.email}</span> is not verified
-        yet. Until it is, this account can only be a viewer in other organizations.
+        <span className="font-medium">Verify {me.data.email}.</span>{" "}
+        <span className="text-muted-foreground">
+          Until then, this account can only be a viewer in other organizations.
+        </span>
       </p>
       <Button
         size="sm"

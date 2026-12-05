@@ -19,6 +19,8 @@ from app.api.access import OrgContext
 from app.core.config import Settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, UnprocessableError
 from app.core.security import generate_token, sha256_hex
+from app.modules.audit.models import AuditAction
+from app.modules.audit.service import record as audit
 from app.modules.email import templates
 from app.modules.email.mailer import OutgoingEmail
 from app.modules.invitations.models import Invitation
@@ -107,6 +109,13 @@ class InvitationService:
             )
         )
         logger.info("invitation %s created in org %s", invitation.id, ctx.org_id)
+        await audit(
+            AuditAction.INVITATION_CREATED,
+            org_id=ctx.org_id,
+            actor_id=ctx.user_id,
+            email=email,
+            role=role.value,
+        )
         message = templates.invitation(
             self.settings,
             to=email,
@@ -131,6 +140,13 @@ class InvitationService:
             raise NotFoundError("Invitation not found.")
         await self.invitations.delete(invitation)
         logger.info("invitation %s revoked in org %s", invitation_id, ctx.org_id)
+        await audit(
+            AuditAction.INVITATION_REVOKED,
+            org_id=ctx.org_id,
+            actor_id=ctx.user_id,
+            email=invitation.email,
+            role=invitation.role.value,
+        )
 
     # ------------------------------------------------------------ invited person
     async def preview(self, token: str) -> InvitationPreviewOut:
@@ -180,6 +196,14 @@ class InvitationService:
             )
         )
         logger.info("user %s joined org %s by invitation", user.id, org.id)
+        await audit(
+            AuditAction.INVITATION_ACCEPTED,
+            org_id=org.id,
+            actor_id=user_id,
+            member=user.name,
+            member_email=user.email,
+            role=invitation.role.value,
+        )
         return InvitationAcceptOut(
             org_id=org.id, org_name=org.name, role=invitation.role, already_member=False
         )

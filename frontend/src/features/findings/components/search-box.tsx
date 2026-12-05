@@ -30,9 +30,12 @@ export function SearchBox({
     if (value !== text.trim()) setText(value);
   }
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const commit = (next: string, wait: number) => {
     if (timer.current) clearTimeout(timer.current);

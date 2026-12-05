@@ -20,6 +20,7 @@ export function useProjects(orgId: string) {
     queryKey: orgKeys.projects(orgId),
     queryFn: () =>
       unwrap(api.GET("/api/v1/orgs/{org_id}/projects", { params: { path: { org_id: orgId } } })),
+    enabled: !!orgId,
   });
 }
 
@@ -49,6 +50,21 @@ export function useUpdateProject(projectId: string) {
       unwrap(api.PATCH("/api/v1/projects/{project_id}", { ...path(projectId), body })),
     onSuccess: (project) => {
       queryClient.setQueryData(projectKeys.detail(projectId), project);
+      void queryClient.invalidateQueries({ queryKey: orgKeys.all });
+    },
+  });
+}
+
+/** Deletes the project and all its data; the server checks the typed name too. */
+export function useDeleteProject(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (confirmName: string) =>
+      unwrap(api.DELETE("/api/v1/projects/{project_id}", { ...path(projectId), body: { confirmName } })),
+    onSuccess: () => {
+      // The page navigates away; stop in-flight requests for a project that no longer exists.
+      // Its cached data expires on its own (a later visit gets "not found" from the API).
+      void queryClient.cancelQueries({ queryKey: projectKeys.detail(projectId) });
       void queryClient.invalidateQueries({ queryKey: orgKeys.all });
     },
   });

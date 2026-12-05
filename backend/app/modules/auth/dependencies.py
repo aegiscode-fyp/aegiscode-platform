@@ -4,6 +4,7 @@ from fastapi import Depends, Request
 
 from app.core.config import Settings, settings_from_request
 from app.core.cookies import SessionCookies
+from app.core.request_context import bind
 from app.modules.auth.email_flows import AccountEmailService
 from app.modules.auth.github import GitHubOAuthClient
 from app.modules.auth.google import GoogleOAuthClient
@@ -69,6 +70,7 @@ CurrentAuth = Annotated[AuthenticatedUser, Depends(get_current_auth)]
 
 
 async def get_current_user(auth: CurrentAuth) -> User:
+    bind(user_id=auth.user.id)
     return auth.user
 
 

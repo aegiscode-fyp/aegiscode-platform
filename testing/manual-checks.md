@@ -4,6 +4,60 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: plan gaps (B0 readiness, B4 route matrix, B6/F5 bulk status, F2 tabs)
+
+Run against the live stack (Next.js proxy → API → MongoDB) with a throwaway account and five demo findings.
+
+| Check | Result |
+|---|---|
+| `GET /api/v1/health/ready` through the dashboard answers `{"status":"ready"}` | ✅ |
+| Bulk "dismiss" of 3 findings: `updated 3`; the same call again: `updated 0, unchanged 3` | ✅ |
+| Overview counts follow (open 2, dismissed 3) | ✅ |
+| Bulk call without the CSRF header: 403; with an id from nowhere: 404; signed out: 401 | ✅ |
+| Sidebar hide button, header show button and Ctrl+B | ✅ |
+| Sign-in page: animated logo panel, form on the left | ✅ |
+
+## 5 Dec 2026: UI redesign, part 2 (findings, settings, sign-in, mobile)
+
+| Check | Result |
+|---|---|
+| Findings: status tabs with counts (Active 25, Open 22, Confirmed 3, Fixed 8, Dismissed 1, All 34) match the overview | ✅ |
+| Findings: active filters shown as chips; removing a chip removes only that filter | ✅ |
+| Finding panel: property list, copy fingerprint/location, CWE link opens MITRE in a new tab | ✅ |
+| Finding panel: j / k and the arrow buttons step through the list ("3 of 13"); the open row is highlighted | ✅ |
+| Finding panel: one-click status choice; current status marked; button says what will happen | ✅ after fix ("(now)" label overflowed) |
+| Dialog and panel backdrop is a plain dim, no blur | ✅ |
+| Settings pages: readable width, actions on the right of card footers | ✅ |
+| Sign-in / sign-up: divider no longer overlaps the first label | ✅ after fix |
+| Phone width (400 px): no sideways scrolling; search becomes an icon; project list and landing page readable | ✅ after fix (theme button was pushed off screen) |
+
+## 5 Dec 2026: UI redesign (calm security console)
+
+Throwaway account with 3 projects, 5 scans, 34 findings. Checked in light and dark mode.
+
+| Check | Result |
+|---|---|
+| Landing page: no animated grid, shimmer or gradient text; product preview built from real components | ✅ |
+| Overview: figures correct at first paint (25 open, 13 critical/high, 8 fixed, 5 scans), each figure opens the matching filtered list | ✅ after fix (counting animation removed) |
+| Severity bar and legend; legend entries filter the findings list | ✅ |
+| Latest scan card shows commit, per-engine duration, scanner version | ✅ |
+| Project list shows open findings by severity, "Not scanned yet", key status | ✅ after API restart |
+| Ctrl+K menu: opens, filters, Enter navigates, theme switch | ✅ after two fixes (see problems found) |
+| Findings table: arrow keys / j k move between findings | ✅ |
+| Scans, compliance, reports, members pages pick up the new styles; no console errors | ✅ |
+
+## 5 Dec 2026: project delete (B4), Activity / audit log (B6), JSON logs (B9)
+
+Throwaway account with one project, one scan and one status change.
+
+| Check | Result |
+|---|---|
+| Sidebar shows "Activity" for the admin; page lists project created, key created (prefix only), status change with its note | ✅ |
+| Project settings: "Delete project" button disabled until the name is typed | ✅ |
+| Delete: toast, back to the organization, project list empty, no console errors | ✅ |
+| Activity then shows "deleted project … with 2 findings and 1 scan" | ✅ after fix (plural) |
+| API with `LOG_FORMAT=json`: one JSON line per request with request id, route template, status and duration; `X-Request-ID` reaches the browser through the Next.js proxy | ✅ |
+
 ## 5 Dec 2026: compare scans (F6) and new findings filters (B6)
 
 Demo project with three scans: full (SAST+DAST), full (SAST+DAST), partial (SAST only).

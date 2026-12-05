@@ -29,7 +29,7 @@ export function OrgSwitcher({ orgId }: { orgId?: string }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-md border bg-card text-muted-foreground">
                 <Building2Icon className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">

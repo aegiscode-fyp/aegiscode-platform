@@ -5,10 +5,190 @@ configfile: pyproject.toml
 testpaths: tests
 plugins: html-4.2.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.14.9, metadata-3.1.1, cov-7.1.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
-collected 287 items / 284 deselected / 3 selected
+collected 305 items / 302 deselected / 3 selected
 
-tests/evidence/test_generate_samples.py .
-tests/performance/test_performance.py ..
+tests/evidence/test_generate_samples.py 2026-12-05 12:48:36,980 INFO aegiscode.access [64a2273e49ff4792a68982aa55843008]: GET /api/v1/auth/csrf 200
+2026-12-05 12:48:36,980 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/auth/csrf "HTTP/1.1 200 OK"
+2026-12-05 12:48:37,057 INFO aegiscode.auth [b1797231b73b404998dde30d133f87b0]: user signed up: 6b13c1d5f24f0f4249a53339
+2026-12-05 12:48:37,060 INFO aegiscode.email [b1797231b73b404998dde30d133f87b0]: email sent (verify_email)
+2026-12-05 12:48:37,060 INFO aegiscode.access [b1797231b73b404998dde30d133f87b0]: POST /api/v1/auth/signup 201
+2026-12-05 12:48:37,061 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/auth/signup "HTTP/1.1 201 Created"
+2026-12-05 12:48:37,078 INFO aegiscode.orgs [fb3d5b89660a4e51a3a6e750fcde1088]: organization 6b13c1d5f24f0f4249a5333c created by 6b13c1d5f24f0f4249a53339
+2026-12-05 12:48:37,079 INFO aegiscode.access [fb3d5b89660a4e51a3a6e750fcde1088]: POST /api/v1/orgs 201
+2026-12-05 12:48:37,079 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs "HTTP/1.1 201 Created"
+2026-12-05 12:48:37,097 INFO aegiscode.access [fcbae069e3884a928faca9bd9ff284d7]: POST /api/v1/orgs/{org_id}/projects 201
+2026-12-05 12:48:37,097 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs/6b13c1d5f24f0f4249a5333c/projects "HTTP/1.1 201 Created"
+2026-12-05 12:48:37,107 INFO aegiscode.api_keys [21f89d065e9c47f88843b25cc6e3e938]: api key 6b13c1d5f24f0f4249a53340 generated for project 6b13c1d5f24f0f4249a5333e
+2026-12-05 12:48:37,108 INFO aegiscode.access [21f89d065e9c47f88843b25cc6e3e938]: POST /api/v1/projects/{project_id}/api-key 201
+2026-12-05 12:48:37,108 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/projects/6b13c1d5f24f0f4249a5333e/api-key "HTTP/1.1 201 Created"
+2026-12-05 12:48:37,124 INFO aegiscode.ingest [a53cdddc1ce1400a9f7416df33e8d81b]: ingest project=6b13c1d5f24f0f4249a5333e submission=6b13c1d5f24f0f4249a53342 scope=full received=8 new=8 fixed=0 reopened=0
+2026-12-05 12:48:37,124 INFO aegiscode.access [a53cdddc1ce1400a9f7416df33e8d81b]: POST /api/v1/ingest 201
+2026-12-05 12:48:37,125 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/ingest "HTTP/1.1 201 Created"
+2026-12-05 12:48:38,278 INFO aegiscode.access [84c435610082478fb1826aaa35dc081a]: GET /api/v1/projects/{project_id}/reports/export 200
+2026-12-05 12:48:38,279 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d5f24f0f4249a5333e/reports/export?format=pdf "HTTP/1.1 200 OK"
+2026-12-05 12:48:38,296 INFO aegiscode.access [c96b0025db3244d0ac1fe6bdcf5e9976]: GET /api/v1/projects/{project_id}/reports/export 200
+2026-12-05 12:48:38,296 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d5f24f0f4249a5333e/reports/export?format=json "HTTP/1.1 200 OK"
+.
+tests/performance/test_performance.py 2026-12-05 12:48:38,579 INFO aegiscode.access [2f5e272d540246a4b0a54da9607fafab]: GET /api/v1/auth/csrf 200
+2026-12-05 12:48:38,580 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/auth/csrf "HTTP/1.1 200 OK"
+2026-12-05 12:48:38,634 INFO aegiscode.auth [ebd0f18f1b164733835a36a697462305]: user signed up: 6b13c1d6f24f0f4249a53346
+2026-12-05 12:48:38,637 INFO aegiscode.email [ebd0f18f1b164733835a36a697462305]: email sent (verify_email)
+2026-12-05 12:48:38,637 INFO aegiscode.access [ebd0f18f1b164733835a36a697462305]: POST /api/v1/auth/signup 201
+2026-12-05 12:48:38,637 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/auth/signup "HTTP/1.1 201 Created"
+2026-12-05 12:48:38,643 INFO aegiscode.orgs [9073e2faefc04e1291bea9e181a41c1c]: organization 6b13c1d6f24f0f4249a53349 created by 6b13c1d6f24f0f4249a53346
+2026-12-05 12:48:38,643 INFO aegiscode.access [9073e2faefc04e1291bea9e181a41c1c]: POST /api/v1/orgs 201
+2026-12-05 12:48:38,644 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs "HTTP/1.1 201 Created"
+2026-12-05 12:48:38,650 INFO aegiscode.access [110f6df24b1247f0ad2a0a95380e3a96]: POST /api/v1/orgs/{org_id}/projects 201
+2026-12-05 12:48:38,650 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs/6b13c1d6f24f0f4249a53349/projects "HTTP/1.1 201 Created"
+2026-12-05 12:48:38,657 INFO aegiscode.api_keys [696cc149e78d4004b3d2944173afbd35]: api key 6b13c1d6f24f0f4249a5334d generated for project 6b13c1d6f24f0f4249a5334b
+2026-12-05 12:48:38,657 INFO aegiscode.access [696cc149e78d4004b3d2944173afbd35]: POST /api/v1/projects/{project_id}/api-key 201
+2026-12-05 12:48:38,658 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/api-key "HTTP/1.1 201 Created"
+2026-12-05 12:48:42,626 INFO aegiscode.ingest [112e5c259175407ca599ac156b99138b]: ingest project=6b13c1d6f24f0f4249a5334b submission=6b13c1d6f24f0f4249a5334f scope=full received=10000 new=10000 fixed=0 reopened=0
+2026-12-05 12:48:42,669 INFO aegiscode.access [112e5c259175407ca599ac156b99138b]: POST /api/v1/ingest 201
+2026-12-05 12:48:42,669 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/ingest "HTTP/1.1 201 Created"
+2026-12-05 12:48:42,748 INFO aegiscode.access [618989638e734d19b8276f5a520461e6]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:42,749 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:42,816 INFO aegiscode.access [f16c40046b9144e5a0ba42b6d5dda25d]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:42,816 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:42,882 INFO aegiscode.access [6b4b1d9656ac4d7682de293bee37187e]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:42,882 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:42,955 INFO aegiscode.access [f5df510dff7040638209b6b39f20e158]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:42,956 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,029 INFO aegiscode.access [8c96bbad62d44eeebb0c2b18a516b60f]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:43,029 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,097 INFO aegiscode.access [74d7bf30a71f45849c9fca0e7cc2b6aa]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:43,097 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,164 INFO aegiscode.access [6f3afcbeba6c4336aa72421e48671a5d]: GET /api/v1/projects/{project_id}/reports/summary 200
+2026-12-05 12:48:43,164 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/summary "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,183 INFO aegiscode.access [f757bf5532754f60ad405ee19b663d72]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,183 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,212 INFO aegiscode.access [1bbcbcfef6e940f3b6145f0f319a98f0]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,213 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,232 INFO aegiscode.access [d606fbc7a8ed49f090f02c46fab87dd5]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,232 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,256 INFO aegiscode.access [46a9294544ac4604ab03f68c62971772]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,256 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,283 INFO aegiscode.access [a98feff7f2e14bf18e4c8b60861fa6bf]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,284 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,323 INFO aegiscode.access [cf685352db5e43bcafdf43b03386b00e]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,324 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,372 INFO aegiscode.access [7fa5a16ae187463a85aab997c9373ea4]: GET /api/v1/projects/{project_id}/reports/trends 200
+2026-12-05 12:48:43,373 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/trends?range=90d "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,425 INFO aegiscode.access [04b5d153a50e498f924f508cd5f5bccd]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,426 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,467 INFO aegiscode.access [6a4326e82cb746d7a9db15f7f3dbaab7]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,467 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,509 INFO aegiscode.access [18f14fdcc52f477bae8262699452351f]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,510 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,549 INFO aegiscode.access [237ec8e17f2e42119547dba23411ca4c]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,550 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,591 INFO aegiscode.access [1f5dbee6b54e494fa8843cf6d8f68f8a]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,591 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,631 INFO aegiscode.access [6d0f32e413be480382de95d2538dbe77]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,632 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,672 INFO aegiscode.access [f213b0bd867e41d2acc85dd060830abc]: GET /api/v1/projects/{project_id}/reports/compliance 200
+2026-12-05 12:48:43,672 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/reports/compliance "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,747 INFO aegiscode.access [0f5991bc70614ca188944d82964e5cfa]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,747 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,793 INFO aegiscode.access [16f1c2f4cab344a5b2a0ca406551622d]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,793 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,839 INFO aegiscode.access [2bb6fff107254c9799ffcf03ad3c2b23]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,839 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,885 INFO aegiscode.access [0e8687a62749466cb149b714aa9a4d12]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,885 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,931 INFO aegiscode.access [3059ba3e7ea645f597f0d04147b6a12f]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,931 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:43,977 INFO aegiscode.access [d804f372370047759d618ab2accfaf03]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:43,977 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+2026-12-05 12:48:44,023 INFO aegiscode.access [561eaff4d5a74eb59cddbf11cec76cdf]: GET /api/v1/projects/{project_id}/findings 200
+2026-12-05 12:48:44,024 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1d6f24f0f4249a5334b/findings?pageSize=25 "HTTP/1.1 200 OK"
+.2026-12-05 12:48:44,186 INFO aegiscode.access [523450fec6bd41c3b6109d521fca8725]: GET /api/v1/auth/csrf 200
+2026-12-05 12:48:44,186 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/auth/csrf "HTTP/1.1 200 OK"
+2026-12-05 12:48:44,244 INFO aegiscode.auth [79dd7bf1a049443ba3e7e0d51c2122fc]: user signed up: 6b13c1dcf24f0f4249a53351
+2026-12-05 12:48:44,247 INFO aegiscode.email [79dd7bf1a049443ba3e7e0d51c2122fc]: email sent (verify_email)
+2026-12-05 12:48:44,247 INFO aegiscode.access [79dd7bf1a049443ba3e7e0d51c2122fc]: POST /api/v1/auth/signup 201
+2026-12-05 12:48:44,248 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/auth/signup "HTTP/1.1 201 Created"
+2026-12-05 12:48:44,253 INFO aegiscode.orgs [ae5520a8b7924d0cae2cf278a3965e0b]: organization 6b13c1dcf24f0f4249a53354 created by 6b13c1dcf24f0f4249a53351
+2026-12-05 12:48:44,254 INFO aegiscode.access [ae5520a8b7924d0cae2cf278a3965e0b]: POST /api/v1/orgs 201
+2026-12-05 12:48:44,254 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs "HTTP/1.1 201 Created"
+2026-12-05 12:48:44,260 INFO aegiscode.access [94329d00ae844a5c81b3c17b684c2353]: POST /api/v1/orgs/{org_id}/projects 201
+2026-12-05 12:48:44,261 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/orgs/6b13c1dcf24f0f4249a53354/projects "HTTP/1.1 201 Created"
+2026-12-05 12:48:44,267 INFO aegiscode.api_keys [468cdc77f329446cb856dd6f9c1e927b]: api key 6b13c1dcf24f0f4249a53358 generated for project 6b13c1dcf24f0f4249a53356
+2026-12-05 12:48:44,268 INFO aegiscode.access [468cdc77f329446cb856dd6f9c1e927b]: POST /api/v1/projects/{project_id}/api-key 201
+2026-12-05 12:48:44,268 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/projects/6b13c1dcf24f0f4249a53356/api-key "HTTP/1.1 201 Created"
+2026-12-05 12:48:47,603 INFO aegiscode.ingest [4b459b5fbd0049c2b78171f331ebbd2c]: ingest project=6b13c1dcf24f0f4249a53356 submission=6b13c1dcf24f0f4249a5335a scope=full received=10000 new=10000 fixed=0 reopened=0
+2026-12-05 12:48:47,644 INFO aegiscode.access [4b459b5fbd0049c2b78171f331ebbd2c]: POST /api/v1/ingest 201
+2026-12-05 12:48:47,644 INFO httpx [-]: HTTP Request: POST http://testserver/api/v1/ingest "HTTP/1.1 201 Created"
+2026-12-05 12:48:48,547 INFO aegiscode.access [92f26b5dee4a4720b336968f67ff8932]: GET /api/v1/projects/{project_id}/reports/export 200
+2026-12-05 12:48:48,547 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1dcf24f0f4249a53356/reports/export?format=json "HTTP/1.1 200 OK"
+2026-12-05 12:48:48,551 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:48,604 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:48,656 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,081 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,133 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,185 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,237 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,556 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,608 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,660 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,711 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,762 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,814 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,866 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,917 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:49,968 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,020 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,071 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,123 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,174 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,226 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,277 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,328 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,380 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,431 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,482 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,534 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,585 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,636 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,688 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,739 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,790 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,842 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,893 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,944 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:50,996 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,047 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,098 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,150 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,201 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,252 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,304 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,355 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,406 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,458 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,509 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,560 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,612 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,663 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,714 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,766 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,818 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,869 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,921 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:51,972 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,024 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,076 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,127 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,179 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,230 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,281 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,333 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,384 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,435 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,487 INFO httpx [-]: HTTP Request: GET http://testserver/healthz "HTTP/1.1 200 OK"
+2026-12-05 12:48:52,527 INFO aegiscode.access [c921974707484d4c91e9be6e20f91692]: GET /api/v1/projects/{project_id}/reports/export 200
+2026-12-05 12:48:52,527 INFO httpx [-]: HTTP Request: GET http://testserver/api/v1/projects/6b13c1dcf24f0f4249a53356/reports/export?format=pdf "HTTP/1.1 200 OK"
+.
 
 - generated xml file: testing/reports/backend/junit-perf.xml -
-====================== 3 passed, 284 deselected in 15.85s ======================
+====================== 3 passed, 302 deselected in 15.99s ======================

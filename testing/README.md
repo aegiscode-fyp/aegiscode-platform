@@ -8,8 +8,8 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **347**: 284 backend + 3 performance/sample + 60 frontend (all passing) |
-| Backend coverage | **92.7%** of `backend/app`, lines and branches |
+| Automated tests | **393**: 312 backend + 3 performance/sample + 78 frontend (all passing) |
+| Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
 
@@ -51,6 +51,13 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
   test_reports.py              16   summary, trends, OWASP 2021/2025 compliance, scanner-rule mapping
   test_export.py               24   PDF/JSON export, no partial file, CSRF, escaping, SSRF guard
   test_scan_compare_filters.py 27   compare two scans (new/fixed/unchanged), type/CWE/path/scan filters
+  test_project_delete_audit_logging.py
+                               16   project delete with all data, audit log, request ids, JSON logs
+  test_project_list_counts.py    2   project list: open findings per severity, never across organizations
+  test_route_access_matrix.py    5   EVERY route: outsiders 404, viewers 403 on admin actions, no session 401,
+                                    API key only for ingest; a new route fails until it is classified
+  test_findings_bulk_status.py   3   change many findings at once: all or nothing, limits, history and audit
+  test_health.py                 2   liveness, readiness follows MongoDB, no hosts or errors leaked
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
@@ -59,6 +66,10 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   reports-view.test.tsx             recent exports, empty and error states, names shown as text
   compare-scans-view.test.tsx       compare tabs, honest "Not reported", invalid ids ignored
   finding-filters.test.tsx          URL filters validated, search box delay, export query
+  delete-project-card.test.tsx      delete only after typing the name, errors shown
+  activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
+  redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
+  plan-gaps.test.tsx                bulk selection and status bar, sign-out reaching every open tab
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
 
@@ -76,7 +87,14 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | FR-25: trends over time | `test_reports` (daily and per-scan trend, carry-forward, live last point) |
 | FR-26: OWASP Top 10 / CWE mapping | `test_reports` (2021 and 2025 editions, compared with the scanner's 52 rules) |
 | FR-27: export as PDF and JSON | `test_export`, `export.test.ts`, `export-menu.test.tsx` |
+| FR-21 / plan B4: delete a project with all its data | `test_delete_removes_the_project_and_all_its_data`, `test_delete_needs_the_exact_name`, `delete-project-card.test.tsx` |
+| Plan B6: audit log of admin actions | `test_admin_actions_are_recorded`, `test_project_deletion_is_recorded_and_older_entries_stay`, `activity-view.test.tsx` |
+| NFR-11 / plan B9: errors reported with a reference, structured logs | `test_unexpected_errors_show_a_reference`, `test_access_lines_are_json_without_ids_or_secrets` |
 | FR-28 / NFR-08: project API keys, write-only | `test_ingest_findings` (`test_key_is_write_only`, revoked keys) |
+| NFR-06 / plan B4: tenant isolation on every route | `test_route_access_matrix` (route list read from the app) |
+| UC-07 / plans B6, F5: change many findings at once | `test_findings_bulk_status`, `plan-gaps.test.tsx` |
+| Plan B0: readiness follows the database | `test_health` |
+| Plan F2: signing out in one tab signs out the others | `plan-gaps.test.tsx` (`sign-out across tabs`) |
 | UC-07 A1: viewers read and export | `test_viewer_*`, `test_viewer_can_export_and_strangers_get_404` |
 | UC-07 E4: backend errors shown, not hidden | `reports-view.test.tsx`, error states |
 | UC-07 E5: failed export gives no file | `test_a_failing_renderer_delivers_no_file`, `test_a_render_that_takes_too_long_delivers_no_file`, `export.test.ts` |
@@ -93,10 +111,12 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | SSRF / local file read (PDF) | `test_pdf_renderer_never_fetches_external_resources` |
 | Open redirect | `test_open_redirect_is_blocked`, `safeNextPath` tests |
 | OAuth attacks | wrong/missing state, cross-provider state, nonce, `test_github_pre_account_takeover_is_defused` |
-| Access control (IDOR) | `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route, `test_compare_rejects_bad_scan_ids` (a scan of another project is not found) |
+| Access control (IDOR) | `test_route_access_matrix` (every route), `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route, `test_compare_rejects_bad_scan_ids` (a scan of another project is not found) |
 | Brute force / abuse | login, forgot-password, resend, ingest and export rate limits; body size limits |
 | Header injection | `test_slugify` (file name in Content-Disposition), `test_links_use_the_configured_origin_not_the_host_header` |
 | Security headers | `test_security_headers_present` |
+| Secrets in logs / audit | `test_access_lines_are_json_without_ids_or_secrets` (no API key, cookie or query string), `test_admin_actions_are_recorded` (key never in the audit log) |
+| Destructive actions | project delete needs admin + CSRF + the typed name (`test_only_admins_delete_and_csrf_is_required`) |
 | Vulnerable dependencies | `pip-audit`, `npm audit` in every run |
 
 ## Problems found while testing (and fixed)
@@ -111,6 +131,15 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Code review | A linked GitHub user was refused when their GitHub e-mail became unverified | Look up by GitHub id first; e-mail checks only when linking or creating |
 | Code review | With the new type/CWE/path filters, Export would have listed more findings than the screen shows | Export accepts the same filters and names them in the PDF |
 | Browser check | The compare page breadcrumb stopped at the project name | Breadcrumb shows Scans › Compare |
+| Test (`test_unexpected_errors_show_a_reference`) | 500 errors had no request id: Starlette's error handler runs outside the logging middleware | The id is also kept on the request scope and read there |
+| Test (full suite) | The text log filter overwrote a request id already on the log record | It only fills in a missing id |
+| Browser check | Activity said "1 scans" and "Sql injection" | Plural helper and the findings page's name formatter |
+| Browser check (UI redesign) | Overview figures read wrong for a second (6 open instead of 25) because of a counting animation | Animation removed; figures render their real value at once (test in `redesign.test.tsx`) |
+| Browser check (UI redesign) | Opening the Ctrl+K menu crashed the page: the new shadcn `CommandDialog` no longer adds the `<Command>` root | Root added; covered by `redesign.test.tsx` |
+| Browser check (UI redesign) | Enter in the Ctrl+K menu did nothing: item values changed while data loaded, so cmdk dropped the selection | Values no longer include the changing group name |
+| Contrast review (UI redesign) | Yellow/orange severity text on white failed contrast | Severity colour moved to the dot, tint and ring; label text stays near the foreground colour |
+| Browser check (UI redesign) | On a phone-width screen the header's theme button was pushed off screen, causing sideways scrolling | Search button becomes icon-only below 640 px |
+| Browser check (UI redesign) | Project setup card said file paths are never sent, but the contract sends project-relative locations | Text corrected to match the ingest contract |
 
 ## Samples
 

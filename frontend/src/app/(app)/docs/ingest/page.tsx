@@ -74,7 +74,7 @@ export default function IngestContractPage() {
           <dl className="divide-y rounded-lg border text-sm">
             {FIELDS.map(([name, text]) => (
               <div key={name} className="grid gap-1 p-3 sm:grid-cols-[12rem_1fr]">
-                <dt className="font-mono text-xs text-primary">{name}</dt>
+                <dt className="font-mono text-xs font-medium text-foreground">{name}</dt>
                 <dd className="text-muted-foreground">{text}</dd>
               </div>
             ))}

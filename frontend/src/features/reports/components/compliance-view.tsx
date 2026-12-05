@@ -124,7 +124,7 @@ function CategoryGrid({
                   empty && "opacity-60",
                 )}
               >
-                <span className="font-mono text-xs text-primary">{c.id}</span>
+                <span className="font-mono text-xs text-muted-foreground">{c.id}</span>
                 <span className="line-clamp-2 min-h-10 text-sm font-medium leading-5">{c.name}</span>
                 <span className="mt-auto flex items-center justify-between gap-2">
                   <span className="text-2xl font-semibold tabular-nums">{c.count}</span>

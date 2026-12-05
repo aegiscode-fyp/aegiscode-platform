@@ -1,9 +1,13 @@
 """Findings list, detail, status changes and scan history (FR-22, FR-23, UC-07)."""
 
+from collections.abc import Sequence
+
 from beanie import PydanticObjectId
 
 from app.api.access import ProjectContext
 from app.core.exceptions import NotFoundError, UnprocessableError
+from app.modules.audit.models import AuditAction
+from app.modules.audit.service import record as audit
 from app.modules.compliance.owasp import owasp_label
 from app.modules.findings.models import Finding, ScanSubmission, StatusChange
 from app.modules.findings.repository import (
@@ -14,6 +18,7 @@ from app.modules.findings.repository import (
 )
 from app.modules.findings.schemas import (
     FacetValue,
+    FindingBulkStatusOut,
     FindingDetailOut,
     FindingFacetsOut,
     FindingOut,
@@ -105,23 +110,74 @@ class FindingService:
     ) -> FindingDetailOut:
         ctx.org.require_admin()  # Viewers cannot change finding status (UC-07 A1)
         finding = await self._get(ctx, finding_id)
-        if finding.status != status:
-            change = StatusChange(
-                from_status=finding.status,
-                to_status=status,
-                changed_by=ctx.org.user_id,
-                note=note or None,
-            )
-            previous = finding.status
-            finding = await self.findings.change_status(finding, status, change)
-            await record_snapshot(
-                ctx.project_id,
-                ctx.project.org_id,
-                "status",
-                fixed=int(status is FindingStatus.FIXED),
-                reopened=int(previous is FindingStatus.FIXED and status is FindingStatus.OPEN),
-            )
+        previous = await self._apply_status(ctx, finding, status, note)
+        if previous is not None:
+            await self._snapshot(ctx, status, [previous])
         return await self._detail(ctx, finding)
+
+    async def change_status_bulk(
+        self,
+        ctx: ProjectContext,
+        finding_ids: Sequence[PydanticObjectId],
+        status: FindingStatus,
+        note: str | None,
+    ) -> FindingBulkStatusOut:
+        ctx.org.require_admin()
+        wanted = list(dict.fromkeys(finding_ids))  # drop repeats, keep order
+        findings = await self.findings.many_in_project(ctx.project_id, wanted)
+        if len(findings) != len(wanted):
+            # All or nothing, and the same answer as one unknown finding: nothing is revealed
+            # about ids from other projects.
+            raise NotFoundError("Finding not found.")
+        previous = [
+            old
+            for finding in findings
+            if (old := await self._apply_status(ctx, finding, status, note)) is not None
+        ]
+        if previous:
+            await self._snapshot(ctx, status, previous)
+        return FindingBulkStatusOut(updated=len(previous), unchanged=len(findings) - len(previous))
+
+    async def _apply_status(
+        self, ctx: ProjectContext, finding: Finding, status: FindingStatus, note: str | None
+    ) -> FindingStatus | None:
+        """Change one finding's status with history and audit; return the old status if changed."""
+        if finding.status == status:
+            return None
+        previous = finding.status
+        change = StatusChange(
+            from_status=previous, to_status=status, changed_by=ctx.org.user_id, note=note or None
+        )
+        await self.findings.change_status(finding, status, change)
+        await audit(
+            AuditAction.FINDING_STATUS_CHANGED,
+            org_id=ctx.project.org_id,
+            actor_id=ctx.org.user_id,
+            project_id=ctx.project_id,
+            project=ctx.project.name,
+            finding_id=str(finding.id),
+            vulnerability_type=finding.vulnerability_type,
+            severity=finding.severity.value,
+            old_status=previous.value,
+            new_status=status.value,
+            note=note or None,
+        )
+        return previous
+
+    async def _snapshot(
+        self, ctx: ProjectContext, status: FindingStatus, previous: Sequence[FindingStatus]
+    ) -> None:
+        await record_snapshot(
+            ctx.project_id,
+            ctx.project.org_id,
+            "status",
+            fixed=len(previous) if status is FindingStatus.FIXED else 0,
+            reopened=(
+                sum(old is FindingStatus.FIXED for old in previous)
+                if status is FindingStatus.OPEN
+                else 0
+            ),
+        )
 
     async def list_scans(self, ctx: ProjectContext, page: int, page_size: int) -> Page[ScanOut]:
         items, total = await self.scans.list(ctx.project_id, (page - 1) * page_size, page_size)

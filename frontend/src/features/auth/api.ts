@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "@/lib/api/client";
+import { announceSignedOut } from "@/lib/auth-channel";
 import type { components } from "@/lib/api/schema";
 
 type S = components["schemas"];
@@ -59,6 +60,7 @@ export function useLogout(redirectTo = "/login") {
     },
     onSettled: () => {
       queryClient.clear();
+      announceSignedOut(); // other open tabs leave too
       // Deliberate full page load (not router.push): nothing from the previous session,
       // in any component or module, survives in memory after signing out.
       window.location.assign(redirectTo.startsWith("/login") ? redirectTo : "/login");

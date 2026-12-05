@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness check */
+        get: operations["live_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness check (pings MongoDB) */
+        get: operations["ready_api_v1_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -496,7 +530,11 @@ export interface paths {
         get: operations["get_project_api_v1_projects__project_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Project
+         * @description Delete the project and all its data. The body repeats the project's name.
+         */
+        delete: operations["delete_project_api_v1_projects__project_id__delete"];
         options?: never;
         head?: never;
         /** Update Project */
@@ -588,6 +626,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/findings/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Findings Status
+         * @description Give up to 100 findings of this project the same status (admins only).
+         */
+        patch: operations["change_findings_status_api_v1_projects__project_id__findings_status_patch"];
         trace?: never;
     };
     "/api/v1/projects/{project_id}/findings/{finding_id}/status": {
@@ -747,6 +805,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Log
+         * @description Organization admins only: who changed what, newest first (kept for one year).
+         */
+        get: operations["list_audit_log_api_v1_orgs__org_id__audit_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -776,6 +854,37 @@ export interface components {
             createdAt?: string | null;
             /** Lastusedat */
             lastUsedAt?: string | null;
+        };
+        /**
+         * AuditAction
+         * @enum {string}
+         */
+        AuditAction: "org.renamed" | "member.added" | "member.role_changed" | "member.removed" | "member.left" | "invitation.created" | "invitation.revoked" | "invitation.accepted" | "project.created" | "project.updated" | "project.deleted" | "api_key.created" | "api_key.revoked" | "finding.status_changed";
+        /** AuditActorOut */
+        AuditActorOut: {
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** AuditEventOut */
+        AuditEventOut: {
+            id: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            action: components["schemas"]["AuditAction"];
+            actor: components["schemas"]["AuditActorOut"] | null;
+            /** Actorremoved */
+            actorRemoved: boolean;
+            projectId: string | null;
+            /** Projectname */
+            projectName: string | null;
+            /** Details */
+            details: {
+                [key: string]: components["schemas"]["DetailValue"];
+            };
         };
         /** AuthOut */
         AuthOut: {
@@ -831,6 +940,7 @@ export interface components {
             count: number;
             highestSeverity: components["schemas"]["Severity"];
         };
+        DetailValue: string | number | boolean | null;
         /**
          * Engine
          * @enum {string}
@@ -871,6 +981,24 @@ export interface components {
             value: string | null;
             /** Count */
             count: number;
+        };
+        /**
+         * FindingBulkStatusIn
+         * @description The same status for up to 100 findings of one project, e.g. "dismiss these 12".
+         */
+        FindingBulkStatusIn: {
+            status: components["schemas"]["FindingStatus"];
+            /** Note */
+            note?: string | null;
+            /** Ids */
+            ids: components["schemas"]["PydanticObjectId"][];
+        };
+        /** FindingBulkStatusOut */
+        FindingBulkStatusOut: {
+            /** Updated */
+            updated: number;
+            /** Unchanged */
+            unchanged: number;
         };
         /** FindingDetailOut */
         FindingDetailOut: {
@@ -989,6 +1117,14 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthOut */
+        HealthOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ready" | "unavailable";
         };
         /** IngestResult */
         IngestResult: {
@@ -1146,6 +1282,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Page[AuditEventOut] */
+        Page_AuditEventOut_: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+        };
         /** Page[FindingOut] */
         Page_FindingOut_: {
             /** Items */
@@ -1187,6 +1334,14 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /**
+         * ProjectDeleteIn
+         * @description The project's name typed again, so a project is never deleted by a slip.
+         */
+        ProjectDeleteIn: {
+            /** Confirmname */
+            confirmName: string;
+        };
         /** ProjectOut */
         ProjectOut: {
             id: string;
@@ -1205,6 +1360,10 @@ export interface components {
             /** Hasapikey */
             hasApiKey: boolean;
             myRole: components["schemas"]["Role"];
+            /** Openbyseverity */
+            openBySeverity?: {
+                [key: string]: number;
+            } | null;
         };
         /** ProjectUpdateIn */
         ProjectUpdateIn: {
@@ -1586,6 +1745,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    live_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    ready_api_v1_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description MongoDB is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
     get_csrf_token_api_v1_auth_csrf_get: {
         parameters: {
             query?: never;
@@ -2631,6 +2839,39 @@ export interface operations {
             };
         };
     };
+    delete_project_api_v1_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_project_api_v1_projects__project_id__patch: {
         parameters: {
             query?: never;
@@ -2886,6 +3127,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FindingDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_findings_status_api_v1_projects__project_id__findings_status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingBulkStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingBulkStatusOut"];
                 };
             };
             /** @description Validation Error */
@@ -3170,6 +3446,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportRecordOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_log_api_v1_orgs__org_id__audit_log_get: {
+        parameters: {
+            query?: {
+                project?: components["schemas"]["PydanticObjectId"] | null;
+                action?: components["schemas"]["AuditAction"][] | null;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                org_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditEventOut_"];
                 };
             };
             /** @description Validation Error */

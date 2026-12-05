@@ -42,7 +42,7 @@ export function PasswordStrength({ value }: { value: string }) {
         {RULES.map((rule, index) => (
           <li
             key={rule.label}
-            className={cn("flex items-center gap-1.5", passed[index] ? "text-primary" : "text-muted-foreground")}
+            className={cn("flex items-center gap-1.5", passed[index] ? "text-success" : "text-muted-foreground")}
           >
             {passed[index] ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}
             <span className="sr-only">{passed[index] ? "Met:" : "Not met:"}</span>

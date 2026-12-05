@@ -68,7 +68,7 @@ export function ApiKeyCard({ projectId, isAdmin }: { projectId: string; isAdmin:
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <KeyRoundIcon className="size-4 text-primary" /> Project API key
+          <KeyRoundIcon className="size-4 text-muted-foreground" /> Project API key
         </CardTitle>
         <CardDescription>
           Used by the scanner (CLI, CI, VS Code, MCP) to submit findings. It can only <em>write</em>{" "}

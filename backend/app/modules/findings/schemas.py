@@ -2,8 +2,9 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
+from beanie import PydanticObjectId
 from fastapi import Query
-from pydantic import StringConstraints
+from pydantic import Field, StringConstraints
 
 from app.shared.enums import Engine, FindingStatus, ScanScope, ScanSource, Severity
 from app.shared.schemas import ApiModel, InputModel, ObjectIdStr
@@ -72,6 +73,20 @@ class FindingDetailOut(FindingOut):
 class FindingStatusIn(InputModel):
     status: FindingStatus
     note: Note | None = None
+
+
+BULK_STATUS_MAX = 100
+
+
+class FindingBulkStatusIn(FindingStatusIn):
+    """The same status for up to 100 findings of one project, e.g. "dismiss these 12"."""
+
+    ids: Annotated[list[PydanticObjectId], Field(min_length=1, max_length=BULK_STATUS_MAX)]
+
+
+class FindingBulkStatusOut(ApiModel):
+    updated: int  # findings whose status changed
+    unchanged: int  # already had that status
 
 
 class ScanOut(ApiModel):

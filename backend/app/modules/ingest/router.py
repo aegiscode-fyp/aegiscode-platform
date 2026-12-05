@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from app.core import rate_limit as limits
 from app.core.exceptions import UnsupportedMediaTypeError
 from app.core.rate_limit import RateLimiter, get_rate_limiter
+from app.core.request_context import bind
 from app.modules.api_keys.repository import ApiKeyRepository
 from app.modules.api_keys.service import ApiKeyService, AuthenticatedProject
 from app.modules.ingest.schemas import IngestPayload, IngestResult
@@ -29,7 +30,11 @@ async def get_ingest_project(
 ) -> AuthenticatedProject:
     scheme, _, token = (authorization or "").partition(" ")
     service = ApiKeyService(ApiKeyRepository(), ProjectRepository())
-    return await service.authenticate(token.strip() if scheme.lower() == "bearer" else None)
+    authenticated = await service.authenticate(
+        token.strip() if scheme.lower() == "bearer" else None
+    )
+    bind(project_id=authenticated.project.id)
+    return authenticated
 
 
 @router.post(

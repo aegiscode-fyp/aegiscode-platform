@@ -1,36 +1,36 @@
 {
-  "measured_at": "2026-12-05T06:57:23+00:00",
+  "measured_at": "2026-12-05T07:48:52+00:00",
   "python": "3.15.2",
   "machine": "Linux x86_64",
   "note": "In-process ASGI client and a local MongoDB; no network hop.",
   "results": {
-    "ingest_10000_findings_s": 3.94,
+    "ingest_10000_findings_s": 4.01,
     "endpoints_with_10000_open_findings": {
       "reports/summary": {
-        "median_ms": 65.7,
-        "max_ms": 89.5
+        "median_ms": 67.8,
+        "max_ms": 77.9
       },
       "reports/trends (90d)": {
-        "median_ms": 18.2,
-        "max_ms": 19.3
+        "median_ms": 27.8,
+        "max_ms": 49.1
       },
       "reports/compliance (2025)": {
-        "median_ms": 40.9,
-        "max_ms": 43.0
+        "median_ms": 41.4,
+        "max_ms": 52.5
       },
       "findings list (page 1, 25 rows)": {
-        "median_ms": 46.0,
-        "max_ms": 64.7
+        "median_ms": 46.1,
+        "max_ms": 74.5
       }
     },
     "json_export_10000_findings": {
-      "seconds": 0.92,
+      "seconds": 0.9,
       "megabytes": 7.81
     },
     "pdf_export_10000_findings_500_rows": {
-      "seconds_including_worker_start": 3.93,
+      "seconds_including_worker_start": 3.99,
       "megabytes": 0.1,
-      "worst_other_request_ms_during_render": 1.4
+      "worst_other_request_ms_during_render": 3.1
     }
   }
 }

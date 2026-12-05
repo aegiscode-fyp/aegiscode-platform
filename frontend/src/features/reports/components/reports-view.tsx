@@ -56,7 +56,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
           <Card key={title}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Icon className="size-4 text-primary" aria-hidden="true" /> {title}
+                <Icon className="size-4 text-muted-foreground" aria-hidden="true" /> {title}
               </CardTitle>
               <CardDescription>{text}</CardDescription>
             </CardHeader>

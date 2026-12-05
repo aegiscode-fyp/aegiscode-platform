@@ -22,6 +22,7 @@ from app.core.middleware import (
     CsrfMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.request_context import RequestContextMiddleware
 from app.db import mongo
 from app.modules.email.mailer import build_mailer
 from app.modules.ingest.schemas import IngestPayload
@@ -30,7 +31,7 @@ from app.modules.reports.renderer import PdfRenderer
 
 def create_app(settings: Settings | None = None, *, database_name: str | None = None) -> FastAPI:
     settings = settings or get_settings()
-    configure_logging()
+    configure_logging(settings.log_level, settings.effective_log_format)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -86,4 +87,5 @@ def create_app(settings: Settings | None = None, *, database_name: str | None = 
         max_age=600,
     )
     app.add_middleware(SecurityHeadersMiddleware, settings=settings)
+    app.add_middleware(RequestContextMiddleware)  # outermost: every response gets an id
     return app

@@ -6,6 +6,8 @@ from beanie import PydanticObjectId
 
 from app.api.access import OrgContext
 from app.core.exceptions import ConflictError, NotFoundError, UnprocessableError
+from app.modules.audit.models import AuditAction
+from app.modules.audit.service import record as audit
 from app.modules.organizations.models import Membership, Organization
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
 from app.modules.organizations.schemas import MemberOut, OrganizationOut
@@ -98,8 +100,17 @@ class OrganizationService:
 
     async def rename(self, ctx: OrgContext, name: str) -> OrganizationOut:
         ctx.require_admin()
+        previous = ctx.org.name
         ctx.org.name = name
         await self.orgs.save(ctx.org)
+        if previous != name:
+            await audit(
+                AuditAction.ORG_RENAMED,
+                org_id=ctx.org_id,
+                actor_id=ctx.user_id,
+                old_name=previous,
+                new_name=name,
+            )
         return await self.describe(ctx)
 
     # ------------------------------------------------------------ members
@@ -127,6 +138,14 @@ class OrganizationService:
             Membership(org_id=ctx.org_id, user_id=user.id, role=role, added_by=ctx.user_id)
         )
         logger.info("user %s added to org %s as %s", user.id, ctx.org_id, role)
+        await audit(
+            AuditAction.MEMBER_ADDED,
+            org_id=ctx.org_id,
+            actor_id=ctx.user_id,
+            member=user.name,
+            member_email=user.email,
+            role=role.value,
+        )
         return self._member_out(membership, user, ctx.user_id)
 
     async def change_role(
@@ -147,6 +166,15 @@ class OrganizationService:
             # Re-check after the write so two admins demoting each other at once still leaves one.
             await self.memberships.set_role(membership, Role.ADMIN)
             raise ConflictError("An organization needs at least one admin.", code="last_admin")
+        await audit(
+            AuditAction.MEMBER_ROLE_CHANGED,
+            org_id=ctx.org_id,
+            actor_id=ctx.user_id,
+            member=user.name,
+            member_email=user.email,
+            old_role=previous.value,
+            new_role=role.value,
+        )
         return self._member_out(membership, user, ctx.user_id)
 
     async def remove_member(self, ctx: OrgContext, member_user_id: PydanticObjectId) -> None:
@@ -173,6 +201,15 @@ class OrganizationService:
             )
             raise ConflictError("An organization needs at least one admin.", code="last_admin")
         logger.info("user %s removed from org %s", member_user_id, ctx.org_id)
+        removed = await self.users.get(member_user_id)
+        await audit(
+            AuditAction.MEMBER_LEFT if leaving_self else AuditAction.MEMBER_REMOVED,
+            org_id=ctx.org_id,
+            actor_id=ctx.user_id,
+            member=removed.name if removed else None,
+            member_email=removed.email if removed else None,
+            role=membership.role.value,
+        )
 
     async def _get_member(self, ctx: OrgContext, user_id: PydanticObjectId) -> Membership:
         membership = await self.memberships.get(ctx.org_id, user_id)

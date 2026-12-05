@@ -7,7 +7,9 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { authKeys } from "@/features/auth/api";
 import { ApiError, onSessionExpired } from "@/lib/api/client";
+import { onSignedOutElsewhere } from "@/lib/auth-channel";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -37,13 +39,25 @@ function SessionWatcher({ client }: { client: QueryClient }) {
       }),
     [client, router],
   );
+  useEffect(
+    () =>
+      onSignedOutElsewhere(() => {
+        // Only a tab that is signed in has anything to leave; sign-in pages stay as they are.
+        if (client.getQueryData(authKeys.me) === undefined) return;
+        client.clear();
+        // A full page load on purpose, as in useLogout: nothing of the session stays in memory.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/login");
+      }),
+    [client],
+  );
   return null;
 }
 
 export function Providers({ children, nonce }: { children: ReactNode; nonce?: string }) {
   const [queryClient] = useState(makeQueryClient);
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange nonce={nonce}>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={200}>
           <SessionWatcher client={queryClient} />

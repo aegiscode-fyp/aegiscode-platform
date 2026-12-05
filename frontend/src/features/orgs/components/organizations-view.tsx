@@ -1,14 +1,12 @@
 "use client";
 
-import { ArrowRightIcon, Building2Icon, FolderGit2Icon, PlusIcon, UsersIcon } from "lucide-react";
+import { Building2Icon, ChevronRightIcon, FolderGit2Icon, PlusIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
-import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/auth/api";
 import { useOrganizations } from "@/features/orgs/api";
@@ -25,8 +23,12 @@ export function OrganizationsView() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title={firstName ? `Welcome, ${firstName}` : "Organizations"}
-        description="Pick an organization to see its projects, or create a new one for your team."
+        title="Organizations"
+        description={
+          firstName
+            ? `Signed in as ${firstName}. Pick an organization to see its projects, or create one for your team.`
+            : "Pick an organization to see its projects, or create one for your team."
+        }
         actions={
           orgs.data?.length ? (
             <Button onClick={() => setCreating(true)}>
@@ -37,16 +39,11 @@ export function OrganizationsView() {
       />
 
       {orgs.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-36 rounded-xl" />
-          ))}
-        </div>
+        <Skeleton className="h-32 rounded-lg" />
       ) : orgs.isError ? (
         <ErrorState message={errorMessage(orgs.error)} onRetry={() => void orgs.refetch()} />
       ) : orgs.data.length === 0 ? (
-        <div className="relative overflow-hidden rounded-xl">
-          <EmptyState
+        <EmptyState
             icon={Building2Icon}
             title="Create your first organization"
             description="Organizations group your projects and team. You become the admin and can add teammates as admins or viewers by email."
@@ -56,38 +53,39 @@ export function OrganizationsView() {
               </Button>
             }
           />
-          <BorderBeam size={120} duration={9} colorFrom="var(--primary)" colorTo="var(--chart-2)" />
-        </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {orgs.data.map((org) => (
-            <Link key={org.id} href={`/orgs/${org.id}`} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Card className="h-full transition-colors group-hover:border-primary/40">
-                <CardHeader className="flex flex-row items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                      <Building2Icon className="size-4" />
-                    </div>
-                    <CardTitle className="truncate text-base">{org.name}</CardTitle>
-                  </div>
-                  <Badge variant={org.myRole === "admin" ? "default" : "secondary"} className="capitalize">
+        <div className="overflow-hidden rounded-lg border bg-card shadow-xs dark:shadow-none">
+          <ul className="divide-y">
+            {orgs.data.map((org) => (
+              <li key={org.id}>
+                <Link
+                  href={`/orgs/${org.id}`}
+                  className="group flex items-center gap-4 px-4 py-3.5 outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/50"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted/50 text-sm font-semibold text-muted-foreground">
+                    {org.name.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium group-hover:underline group-hover:underline-offset-4">
+                      {org.name}
+                    </span>
+                    <span className="flex gap-4 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <FolderGit2Icon className="size-3.5" aria-hidden="true" /> {plural(org.projectCount, "project")}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <UsersIcon className="size-3.5" aria-hidden="true" /> {plural(org.memberCount, "member")}
+                      </span>
+                    </span>
+                  </span>
+                  <Badge variant="outline" className="capitalize text-muted-foreground">
                     {org.myRole}
                   </Badge>
-                </CardHeader>
-                <CardContent className="flex items-center justify-between text-sm text-muted-foreground">
-                  <div className="flex gap-4">
-                    <span className="inline-flex items-center gap-1.5">
-                      <FolderGit2Icon className="size-3.5" /> {plural(org.projectCount, "project")}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <UsersIcon className="size-3.5" /> {plural(org.memberCount, "member")}
-                    </span>
-                  </div>
-                  <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                  <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
