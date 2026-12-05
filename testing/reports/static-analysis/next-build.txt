@@ -1,0 +1,50 @@
+
+> frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 69ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.3s
+  Running TypeScript ...
+  Finished TypeScript in 6.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/15) ...
+  Generating static pages using 7 workers (3/15) 
+  Generating static pages using 7 workers (7/15) 
+  Generating static pages using 7 workers (11/15) 
+✓ Generating static pages using 7 workers (15/15) in 336ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /account
+├ ƒ /docs/ingest
+├ ƒ /forgot-password
+├ ○ /icon.svg
+├ ƒ /invite
+├ ƒ /login
+├ ƒ /orgs
+├ ƒ /orgs/[orgId]
+├ ƒ /orgs/[orgId]/members
+├ ƒ /orgs/[orgId]/projects/[projectId]
+├ ƒ /orgs/[orgId]/projects/[projectId]/compliance
+├ ƒ /orgs/[orgId]/projects/[projectId]/findings
+├ ƒ /orgs/[orgId]/projects/[projectId]/reports
+├ ƒ /orgs/[orgId]/projects/[projectId]/scans
+├ ƒ /orgs/[orgId]/projects/[projectId]/settings
+├ ƒ /orgs/[orgId]/settings
+├ ƒ /privacy
+├ ƒ /reset-password
+├ ƒ /signup
+├ ƒ /terms
+└ ƒ /verify-email
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
