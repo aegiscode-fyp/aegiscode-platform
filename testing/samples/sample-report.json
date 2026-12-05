@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-05T07:27:28.211413Z",
+  "generatedAt": "2026-12-05T07:48:38.288911Z",
   "project": {
-    "id": "6b13bcdfc862e305864ce280",
+    "id": "6b13c1d5f24f0f4249a5333e",
     "name": "vulnerable-shop",
     "organization": "FAST FYP"
   },
@@ -66,8 +66,8 @@
     "fixedLast30Days": 0,
     "totalScans": 1,
     "lastScan": {
-      "id": "6b13bcdfc862e305864ce284",
-      "receivedAt": "2026-12-05T07:27:27.055000Z",
+      "id": "6b13c1d5f24f0f4249a53342",
+      "receivedAt": "2026-12-05T07:48:37.114000Z",
       "source": "cli",
       "scope": "full",
       "commit": null,
@@ -78,8 +78,8 @@
       ],
       "incompleteEngines": [],
       "scannerVersion": "0.1.0",
-      "scanStartedAt": "2026-12-05T07:25:27.049000Z",
-      "scanFinishedAt": "2026-12-05T07:27:27.049000Z",
+      "scanStartedAt": "2026-12-05T07:46:37.109000Z",
+      "scanFinishedAt": "2026-12-05T07:48:37.109000Z",
       "totalFindings": 8,
       "severityCounts": {
         "info": 1,
@@ -373,7 +373,7 @@
   "truncated": false,
   "findings": [
     {
-      "id": "6b13bcdfcbc374168575319f",
+      "id": "6b13c1d5cbc37416857580ed",
       "fingerprint": "6b01c344dbe5827bec3e711f9debb1e0cf4bf98478461b140c813fb873f88591",
       "vulnerabilityType": "hardcoded-secret",
       "severity": "critical",
@@ -394,11 +394,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc374168575319e",
+      "id": "6b13c1d5cbc37416857580ec",
       "fingerprint": "1d7c350f170a9aa03b2607f2aec938e0b723e29ad568991b18713cfc223a60c4",
       "vulnerabilityType": "sql-injection",
       "severity": "critical",
@@ -420,11 +420,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a1",
+      "id": "6b13c1d5cbc37416857580ef",
       "fingerprint": "85961c6be2cfc730781518508f58b9cdcf0d9e177de0fb2910a31c3c73e4d0ef",
       "vulnerabilityType": "path-traversal",
       "severity": "high",
@@ -445,11 +445,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a0",
+      "id": "6b13c1d5cbc37416857580ee",
       "fingerprint": "c4b887415867511379218b2aeb2e7daf360eb7adb33f74608f348288aa9eb18a",
       "vulnerabilityType": "xss",
       "severity": "high",
@@ -471,11 +471,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a3",
+      "id": "6b13c1d5cbc37416857580f1",
       "fingerprint": "0a5d8bcc49c89b9d638b3dd0e026fdafefa07cab7605a0d9ed366912c816bfa4",
       "vulnerabilityType": "csp",
       "severity": "medium",
@@ -496,11 +496,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a2",
+      "id": "6b13c1d5cbc37416857580f0",
       "fingerprint": "9c10e84ca14bf15c2d6765040f20719d1615aa685557e63dea4b766825ecd0ef",
       "vulnerabilityType": "ssrf",
       "severity": "medium",
@@ -521,11 +521,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a4",
+      "id": "6b13c1d5cbc37416857580f2",
       "fingerprint": "a386c9fec40607079cf40c0275b2672133df71a4ff6a5bf0da0862b0fa883ef2",
       "vulnerabilityType": "weak-hash",
       "severity": "low",
@@ -546,11 +546,11 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     },
     {
-      "id": "6b13bcdfcbc37416857531a5",
+      "id": "6b13c1d5cbc37416857580f3",
       "fingerprint": "bc560a5eacc6a061a51a2d00a6b55dd0afbad4f6cb222e2af69608a0067b7c6c",
       "vulnerabilityType": "x-powered-by-header",
       "severity": "info",
@@ -571,8 +571,8 @@
       ],
       "confidenceScore": 0.9,
       "status": "open",
-      "firstSeenAt": "2026-12-05T07:27:27.055000Z",
-      "lastSeenAt": "2026-12-05T07:27:27.055000Z"
+      "firstSeenAt": "2026-12-05T07:48:37.114000Z",
+      "lastSeenAt": "2026-12-05T07:48:37.114000Z"
     }
   ]
 }

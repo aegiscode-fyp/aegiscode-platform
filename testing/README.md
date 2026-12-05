@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **369**: 300 backend + 3 performance/sample + 66 frontend (all passing) |
+| Automated tests | **379**: 302 backend + 3 performance/sample + 74 frontend (all passing) |
 | Backend coverage | **92.7%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -53,6 +53,7 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
   test_scan_compare_filters.py 27   compare two scans (new/fixed/unchanged), type/CWE/path/scan filters
   test_project_delete_audit_logging.py
                                16   project delete with all data, audit log, request ids, JSON logs
+  test_project_list_counts.py    2   project list: open findings per severity, never across organizations
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
@@ -63,6 +64,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   finding-filters.test.tsx          URL filters validated, search box delay, export query
   delete-project-card.test.tsx      delete only after typing the name, errors shown
   activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
+  redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
 
@@ -123,6 +125,10 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Test (`test_unexpected_errors_show_a_reference`) | 500 errors had no request id: Starlette's error handler runs outside the logging middleware | The id is also kept on the request scope and read there |
 | Test (full suite) | The text log filter overwrote a request id already on the log record | It only fills in a missing id |
 | Browser check | Activity said "1 scans" and "Sql injection" | Plural helper and the findings page's name formatter |
+| Browser check (UI redesign) | Overview figures read wrong for a second (6 open instead of 25) because of a counting animation | Animation removed; figures render their real value at once (test in `redesign.test.tsx`) |
+| Browser check (UI redesign) | Opening the Ctrl+K menu crashed the page: the new shadcn `CommandDialog` no longer adds the `<Command>` root | Root added; covered by `redesign.test.tsx` |
+| Browser check (UI redesign) | Enter in the Ctrl+K menu did nothing: item values changed while data loaded, so cmdk dropped the selection | Values no longer include the changing group name |
+| Contrast review (UI redesign) | Yellow/orange severity text on white failed contrast | Severity colour moved to the dot, tint and ring; label text stays near the foreground colour |
 
 ## Samples
 

@@ -5,19 +5,20 @@ configfile: pyproject.toml
 testpaths: tests
 plugins: html-4.2.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.14.9, metadata-3.1.1, cov-7.1.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
-collected 303 items / 3 deselected / 300 selected
+collected 305 items / 3 deselected / 302 selected
 
 tests/test_auth.py ............................                          [  9%]
 tests/test_email_flows.py ...................                            [ 15%]
 tests/test_export.py ........................                            [ 23%]
 tests/test_github_auth.py ..............................                 [ 33%]
-tests/test_google_auth.py ................                               [ 39%]
+tests/test_google_auth.py ................                               [ 38%]
 tests/test_ingest_contract_v11.py ...................................... [ 51%]
-......................                                                   [ 59%]
+......................                                                   [ 58%]
 tests/test_ingest_findings.py ......................................     [ 71%]
-tests/test_invitations.py ........                                       [ 74%]
-tests/test_organizations.py ..................                           [ 80%]
+tests/test_invitations.py ........                                       [ 73%]
+tests/test_organizations.py ..................                           [ 79%]
 tests/test_project_delete_audit_logging.py ................              [ 85%]
+tests/test_project_list_counts.py ..                                     [ 85%]
 tests/test_reports.py ................                                   [ 91%]
 tests/test_scan_compare_filters.py ...........................           [100%]
 
@@ -97,10 +98,10 @@ app/modules/organizations/schemas.py         13      0      0      0   100%
 app/modules/organizations/service.py        123     12     26      7    87%
 app/modules/projects/__init__.py              0      0      0      0   100%
 app/modules/projects/models.py               12      0      0      0   100%
-app/modules/projects/repository.py           39      2      2      0    95%
+app/modules/projects/repository.py           50      3      6      1    93%
 app/modules/projects/router.py               27      0      0      0   100%
-app/modules/projects/schemas.py              13      0      0      0   100%
-app/modules/projects/service.py              55      1     10      2    95%
+app/modules/projects/schemas.py              14      0      0      0   100%
+app/modules/projects/service.py              63      1     12      2    96%
 app/modules/reports/__init__.py               0      0      0      0   100%
 app/modules/reports/export.py                87      1     10      1    98%
 app/modules/reports/models.py                22      0      0      0   100%
@@ -119,8 +120,8 @@ app/shared/enums.py                          33      0      0      0   100%
 app/shared/schemas.py                        14      0      0      0   100%
 app/shared/time.py                            3      0      0      0   100%
 ---------------------------------------------------------------------------
-TOTAL                                      3354    158    456     65    94%
+TOTAL                                      3374    159    462     66    94%
 Coverage HTML written to dir testing/reports/backend/coverage
 Coverage JSON written to file testing/reports/backend/coverage.json
 - Generated html report: file://testing/reports/backend/report.html -
-====================== 300 passed, 3 deselected in 38.80s ======================
+====================== 302 passed, 3 deselected in 38.06s ======================

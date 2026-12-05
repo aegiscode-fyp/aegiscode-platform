@@ -4,6 +4,21 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: UI redesign (calm security console)
+
+Throwaway account with 3 projects, 5 scans, 34 findings. Checked in light and dark mode.
+
+| Check | Result |
+|---|---|
+| Landing page: no animated grid, shimmer or gradient text; product preview built from real components | ✅ |
+| Overview: figures correct at first paint (25 open, 13 critical/high, 8 fixed, 5 scans), each figure opens the matching filtered list | ✅ after fix (counting animation removed) |
+| Severity bar and legend; legend entries filter the findings list | ✅ |
+| Latest scan card shows commit, per-engine duration, scanner version | ✅ |
+| Project list shows open findings by severity, "Not scanned yet", key status | ✅ after API restart |
+| Ctrl+K menu: opens, filters, Enter navigates, theme switch | ✅ after two fixes (see problems found) |
+| Findings table: arrow keys / j k move between findings | ✅ |
+| Scans, compliance, reports, members pages pick up the new styles; no console errors | ✅ |
+
 ## 5 Dec 2026: project delete (B4), Activity / audit log (B6), JSON logs (B9)
 
 Throwaway account with one project, one scan and one status change.
