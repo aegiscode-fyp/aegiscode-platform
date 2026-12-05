@@ -20,8 +20,8 @@ const nextConfig: NextConfig = {
   // A strict nonce-based CSP needs every page rendered per request, so Cache Components /
   // partial prerendering (static shells without a nonce) are intentionally not enabled.
   poweredByHeader: false,
-  // Development-only badge; keep it away from the sidebar toggle in the top-left corner.
-  devIndicators: { position: "bottom-right" },
+  // The development-only route badge covered the sidebar toggle and avatar; error overlays stay.
+  devIndicators: false,
   reactStrictMode: true,
   output: "standalone",
   turbopack: {

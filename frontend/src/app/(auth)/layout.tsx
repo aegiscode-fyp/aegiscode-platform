@@ -2,9 +2,7 @@ import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { ProductPreview } from "@/features/marketing/product-preview";
-
-const FACTS = ["Code stays on your machine", "OWASP Top 10 mapping", "Write-only scanner keys"];
+import { LogoHero } from "@/features/marketing/logo-hero";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -30,24 +28,18 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </p>
       </main>
 
-      <aside className="relative hidden overflow-hidden border-l bg-sidebar lg:flex lg:flex-col lg:justify-center lg:gap-10 lg:px-12 xl:px-16">
-        <div className="space-y-3">
-          <h2 className="max-w-lg text-[1.75rem] leading-tight font-semibold tracking-tight text-balance">
-            Security findings, without sharing your source code.
-          </h2>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
-            {FACTS.map((fact) => (
-              <li key={fact} className="flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* Bleeds off the right edge, like a window peeking in. */}
-        <div className="-mr-24 xl:-mr-32">
-          <ProductPreview />
-        </div>
+      {/* Always dark, whatever the theme: the logo is the only thing on it. */}
+      <aside className="relative hidden overflow-hidden border-l border-white/5 bg-[#0b0c0f] lg:flex lg:flex-col lg:items-center lg:justify-center">
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(91_140_255/0.14),transparent_60%)]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
+          aria-hidden="true"
+        />
+        <LogoHero />
+        <p className="relative mt-2 text-sm font-medium tracking-[0.2em] text-white/45 uppercase">AegisCode</p>
       </aside>
     </div>
   );
