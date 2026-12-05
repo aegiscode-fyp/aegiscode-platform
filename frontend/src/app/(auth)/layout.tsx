@@ -1,66 +1,54 @@
-import { FingerprintIcon, KeyRoundIcon, ShieldCheckIcon } from "lucide-react";
+import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ProductPreview } from "@/features/marketing/product-preview";
 
-const POINTS = [
-  {
-    icon: ShieldCheckIcon,
-    title: "Zero-upload by design",
-    text: "Your source code never leaves your machine. Only findings and their locations are sent.",
-  },
-  {
-    icon: FingerprintIcon,
-    title: "Fingerprinted findings",
-    text: "Track each issue across scans: new, fixed and reopened, mapped to OWASP Top 10.",
-  },
-  {
-    icon: KeyRoundIcon,
-    title: "Write-only project keys",
-    text: "Scanner keys can submit results and nothing else. Your team sees them by role.",
-  },
-];
+const FACTS = ["Code stays on your machine", "OWASP Top 10 mapping", "Write-only scanner keys"];
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="grid min-h-svh flex-1 lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden border-r bg-sidebar lg:flex lg:flex-col lg:justify-between lg:p-10">
-        <Logo className="relative z-10" />
-        <div className="relative z-10 max-w-md space-y-8">
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-muted-foreground">Application security console</p>
-            <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance">
-              See every vulnerability in your JavaScript apps, without sharing a line of code.
-            </h2>
-          </div>
-          <ul className="space-y-5">
-            {POINTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border bg-card text-muted-foreground shadow-xs">
-                  <Icon className="size-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{title}</p>
-                  <p className="text-sm text-muted-foreground">{text}</p>
-                </div>
+    <div className="grid min-h-svh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <main className="flex flex-col px-6 py-6 sm:px-10">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <ThemeToggle />
+        </div>
+        <div className="flex flex-1 items-center justify-center py-12">
+          <div className="w-full max-w-[22rem] [&_[data-slot=button]]:h-10 [&_input]:h-10">{children}</div>
+        </div>
+        <p className="text-center text-xs text-muted-foreground">
+          By continuing you agree to the{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+            Privacy policy
+          </Link>
+          .
+        </p>
+      </main>
+
+      <aside className="relative hidden overflow-hidden border-l bg-sidebar lg:flex lg:flex-col lg:justify-center lg:gap-10 lg:px-12 xl:px-16">
+        <div className="space-y-3">
+          <h2 className="max-w-lg text-[1.75rem] leading-tight font-semibold tracking-tight text-balance">
+            Security findings, without sharing your source code.
+          </h2>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+            {FACTS.map((fact) => (
+              <li key={fact} className="flex items-center gap-1.5">
+                <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+                {fact}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative z-10 text-xs text-muted-foreground">
-          SAST, DAST and IAST for JavaScript and TypeScript
-        </p>
+        {/* Bleeds off the right edge, like a window peeking in. */}
+        <div className="-mr-24 xl:-mr-32">
+          <ProductPreview />
+        </div>
       </aside>
-
-      <main className="flex flex-col">
-        <div className="flex items-center justify-between p-4 lg:justify-end">
-          <Logo className="lg:hidden" />
-          <ThemeToggle />
-        </div>
-        <div className="flex flex-1 items-center justify-center px-4 pb-16">
-          <div className="w-full max-w-sm">{children}</div>
-        </div>
-      </main>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   FolderGit2Icon,
   HistoryIcon,
   LayoutDashboardIcon,
+  PanelLeftCloseIcon,
   ScrollTextIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -19,6 +20,8 @@ import { useParams, usePathname } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
 import { OrgSwitcher } from "@/components/layout/org-switcher";
 import { UserMenu } from "@/components/layout/user-menu";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Sidebar,
   SidebarContent,
@@ -30,6 +33,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useOrganization } from "@/features/orgs/api";
 import { useProject } from "@/features/projects/api";
@@ -110,20 +114,47 @@ function ProjectNav({ orgId, projectId }: { orgId: string; projectId: string }) 
   );
 }
 
+function HideSidebarButton() {
+  const { toggleSidebar, isMobile } = useSidebar();
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={toggleSidebar}
+          aria-label="Hide sidebar"
+          className="text-sidebar-foreground/60 hover:text-sidebar-foreground"
+        >
+          <PanelLeftCloseIcon />
+        </Button>
+      </TooltipTrigger>
+      {isMobile ? null : (
+        <TooltipContent side="right">
+          Hide sidebar <kbd className="ml-1 font-mono text-[0.625rem] opacity-70">Ctrl B</kbd>
+        </TooltipContent>
+      )}
+    </Tooltip>
+  );
+}
+
 export function AppSidebar() {
   const params = useParams<{ orgId?: string; projectId?: string }>();
   const { orgId, projectId } = params;
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="offcanvas" variant="inset">
       <SidebarHeader>
-        <Link
-          href="/orgs"
-          className="flex items-center gap-2 px-2 pt-1 pb-2 text-[0.9375rem] font-semibold tracking-tight group-data-[collapsible=icon]:px-0"
-        >
-          <LogoMark className="size-6" />
-          <span className="group-data-[collapsible=icon]:hidden">AegisCode</span>
-        </Link>
+        <div className="flex items-center justify-between gap-2 pt-1 pb-2">
+          <Link
+            href="/orgs"
+            className="flex items-center gap-2 px-2 text-[0.9375rem] font-semibold tracking-tight"
+          >
+            <LogoMark className="size-6" />
+            <span>AegisCode</span>
+          </Link>
+          <HideSidebarButton />
+        </div>
         <OrgSwitcher orgId={orgId} />
       </SidebarHeader>
       <SidebarContent>

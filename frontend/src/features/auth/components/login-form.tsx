@@ -43,8 +43,8 @@ export function LoginForm() {
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">Sign in to your AegisCode dashboard.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+        <p className="text-sm text-muted-foreground">Welcome back. Use your work account to continue.</p>
       </div>
 
       {notice ? (
@@ -118,7 +118,7 @@ export function LoginForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         New to AegisCode?{" "}
-        <Link href={`/signup${next !== "/orgs" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-primary hover:underline">
+        <Link href={`/signup${next !== "/orgs" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-foreground underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>
