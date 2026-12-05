@@ -20,7 +20,7 @@ testing/run-all.sh           # all suites and checks, about 2-3 minutes; refresh
 testing/run-all.sh --quick   # without the performance and sample suites
 ```
 
-Needs a local MongoDB (as the backend tests do), `uv` and Node 24. A failing check makes the
+Needs a local MongoDB (as the backend tests do), `uv` and Node 26. A failing check makes the
 script exit non-zero, and the summary shows ❌ next to it. Single suites:
 
 ```bash

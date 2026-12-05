@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 # ---- deps: exact versions from the lockfile ----
-FROM node:24-slim AS deps
+FROM node:26-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 # ---- build: standalone Next.js output ----
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 # Rewrites (/api/* -> FastAPI) are resolved at build time.
 ARG BACKEND_URL=http://backend:8010
@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # ---- runtime: only the standalone server, non-root ----
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin aegis
