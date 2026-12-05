@@ -48,6 +48,7 @@ export interface IngestPayload {
     incompleteEngines: EngineType[];
     scannerVersion: string;
     commit?: string;
+    durationsMs?: Partial<Record<EngineType, number>>;
   };
   findings: IngestFinding[];
 }
@@ -210,6 +211,7 @@ export function toIngestPayload(results: readonly ScanResult[], options: Payload
     engines,
     incompleteEngines: engines.filter((engine) => incomplete.has(engine)),
     scannerVersion: options.scannerVersion,
+    durationsMs: Object.fromEntries(results.map((r) => [r.engine, Math.max(0, Math.round(r.durationMs))])),
   };
   if (options.commit !== undefined) scan.commit = options.commit;
   return { schemaVersion: "1.0", submissionId: randomUUID(), scan, findings };
