@@ -19,6 +19,8 @@ from typing import Any
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 REQUEST_ID_HEADER = "X-Request-ID"
+# Polled by Docker and uptime monitors; logging every probe would drown the access log.
+QUIET_PATHS = frozenset({"/healthz", "/api/v1/health", "/api/v1/health/ready"})
 SCOPE_KEY = "aegiscode.request_id"
 _VALID_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
@@ -91,7 +93,7 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send_with_id)
         finally:
             path = route_template(scope)
-            if path != "/healthz":
+            if path not in QUIET_PATHS:
                 access_logger.info(
                     "%s %s %s",
                     scope["method"],

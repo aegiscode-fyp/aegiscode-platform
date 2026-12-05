@@ -20,7 +20,7 @@ COPY --from=build --chown=root:root /srv /srv
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER 10001
 EXPOSE 8010
-HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8010/healthz').status==200 else 1)"
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8010/api/v1/health/ready').status==200 else 1)"
 # X-Forwarded-For is trusted ONLY from the addresses in FORWARDED_ALLOW_IPS (read by uvicorn):
 # set it to the Next.js container (and any TLS reverse proxy in front of it). Never use "*":
 # Next.js appends to a client-supplied X-Forwarded-For, so trusting everyone would let a
