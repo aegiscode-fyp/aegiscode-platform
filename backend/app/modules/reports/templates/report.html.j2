@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+{# AegisCode security report (FR-27). Rendered by WeasyPrint with external fetching disabled:
+   no images, fonts or stylesheets are loaded from anywhere. Every value is autoescaped. #}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ doc.project.name }}: Security Report</title>
+<style>
+  @page {
+    size: A4; margin: 18mm 15mm 18mm 15mm;
+    font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    @top-left { content: "AegisCode · " string(project); font-size: 8pt; color: #64748b; }
+    @top-right { content: string(generated); font-size: 8pt; color: #64748b; }
+    @bottom-left { content: "Zero-upload: built from anonymized findings only, never source code."; font-size: 7.5pt; color: #94a3b8; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #64748b; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 9pt; color: #0f172a; line-height: 1.4; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; string-set: project content(); }
+  .generated { string-set: generated content(); }
+  h2 { font-size: 13pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 10.5pt; margin: 12pt 0 4pt; }
+  .muted { color: #64748b; }
+  .cover { border-left: 4pt solid #0d9488; padding: 6pt 0 6pt 12pt; margin-bottom: 14pt; }
+  .brand { color: #0d9488; font-weight: bold; letter-spacing: 0.5pt; font-size: 10pt; }
+  .kpis { width: 100%; border-collapse: separate; border-spacing: 6pt 0; margin: 0 -6pt; }
+  .kpis td { border: 1px solid #e2e8f0; border-radius: 4pt; padding: 7pt 9pt; width: 25%; }
+  .kpis .v { font-size: 18pt; font-weight: bold; }
+  table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.data th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.3pt; color: #475569; border-bottom: 1px solid #cbd5e1; padding: 4pt 5pt; }
+  table.data td { border-bottom: 1px solid #f1f5f9; padding: 3.5pt 5pt; vertical-align: top; }
+  table.data tr { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; word-break: break-all; }
+  .sev { display: inline-block; padding: 1pt 5pt; border-radius: 3pt; color: #fff; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; }
+  .sev-critical { background: #b91c1c; } .sev-high { background: #c2410c; } .sev-medium { background: #a16207; }
+  .sev-low { background: #1d4ed8; } .sev-info { background: #475569; }
+  .zero { color: #94a3b8; }
+  .note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4pt; padding: 6pt 8pt; margin-top: 8pt; }
+  .two { width: 100%; } .two > tbody > tr > td { width: 50%; vertical-align: top; padding-right: 10pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand">AEGISCODE · SECURITY REPORT</div>
+  <h1>{{ doc.project.name }}</h1>
+  <div class="muted">
+    {{ doc.project.organization }} · generated <span class="generated">{{ doc.generated_at | dt }}</span>
+    {% if doc.summary.last_scan %} · last scan {{ doc.summary.last_scan.received_at | dt }} ({{ doc.summary.last_scan.source | upper }}){% endif %}
+  </div>
+</div>
+
+<table class="kpis"><tr>
+  <td><div class="muted">Open findings</div><div class="v">{{ open_total }}</div></td>
+  <td><div class="muted">Critical &amp; high</div><div class="v">{{ doc.summary.severity.critical + doc.summary.severity.high }}</div></td>
+  <td><div class="muted">Fixed in 30 days</div><div class="v">{{ doc.summary.fixed_last_30_days }}</div></td>
+  <td><div class="muted">Scans</div><div class="v">{{ doc.summary.total_scans }}</div></td>
+</tr></table>
+
+<h2>Summary</h2>
+<table class="two"><tbody><tr>
+<td>
+  <h3>Open findings by severity</h3>
+  <svg width="420" height="130" viewBox="0 0 420 130" role="img" aria-label="Open findings by severity">
+    {% for level in levels %}
+    <text x="0" y="{{ loop.index0 * 25 + 15 }}" font-size="9" fill="#334155">{{ level | title }}</text>
+    <rect x="62" y="{{ loop.index0 * 25 + 4 }}" width="{{ [bars[level], 1.5] | max }}" height="15" rx="2" class="bar-{{ level }}"
+      fill="{{ {'critical': '#b91c1c', 'high': '#c2410c', 'medium': '#a16207', 'low': '#1d4ed8', 'info': '#475569'}[level] }}"/>
+    <text x="{{ 68 + bars[level] }}" y="{{ loop.index0 * 25 + 15 }}" font-size="9" fill="#0f172a">{{ doc.summary.severity[level] }}</text>
+    {% endfor %}
+  </svg>
+</td>
+<td>
+  <h3>Status and engines</h3>
+  <table class="data">
+    <tbody>
+    {% for status, n in doc.summary.status.items() %}
+      <tr><td>{{ status | title }}</td><td class="num">{{ n }}</td></tr>
+    {% endfor %}
+    {% for engine, n in doc.summary.engines.items() %}
+      <tr><td>Reported by {{ engine }} (open)</td><td class="num">{{ n }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</td>
+</tr></tbody></table>
+
+{% if doc.summary.top_types %}
+<h3>Top vulnerability types (open)</h3>
+<table class="data">
+  <tbody>
+  {% for t in doc.summary.top_types %}
+    <tr><td>{{ t.vulnerability_type | vuln }}</td><td class="num">{{ t.count }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>OWASP Top 10:{{ compliance.edition }}</h2>
+<table class="data">
+  <thead><tr><th>Category</th><th>Name</th><th class="num">Open findings</th><th>Highest severity</th></tr></thead>
+  <tbody>
+  {% for c in compliance.categories %}
+    <tr class="{{ 'zero' if not c.count }}">
+      <td class="mono">{{ c.id }}</td><td>{{ c.name }}</td><td class="num">{{ c.count }}</td>
+      <td>{% if c.highest_severity %}<span class="sev sev-{{ c.highest_severity.value }}">{{ c.highest_severity.value }}</span>{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+    <tr><td class="mono">—</td><td>Unmapped (no CWE / OWASP classification)</td><td class="num">{{ compliance.unmapped }}</td><td></td></tr>
+  </tbody>
+</table>
+{% if compliance.cwes %}
+<h3>CWE breakdown</h3>
+<table class="data">
+  <thead><tr><th>CWE</th><th>Name</th><th>OWASP</th><th class="num">Findings</th></tr></thead>
+  <tbody>
+  {% for r in compliance.cwes %}
+    <tr><td class="mono">{{ r.id }}</td><td>{{ r.name or "—" }}</td><td class="mono">{{ r.category or "unmapped" }}</td><td class="num">{{ r.count }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2 style="page-break-before: always">Findings</h2>
+<p class="muted">
+  {{ doc.finding_count }} finding{{ '' if doc.finding_count == 1 else 's' }} with status {{ doc.filters.status | join(', ') or 'any' }}
+  {%- if doc.filters.severity %}, severity {{ doc.filters.severity | join(', ') }}{% endif %}
+  {%- if doc.filters.engine %}, engine {{ doc.filters.engine | join(', ') }}{% endif %}
+  {%- if doc.filters.owasp %}, OWASP {{ doc.filters.owasp | join(', ') }} ({{ doc.filters.owasp_edition }}){% endif %}.
+  {% if shown < doc.finding_count %}This PDF lists the first {{ shown }}; the JSON export contains {{ 'up to ' if doc.truncated }}{{ doc.findings | length }}.{% endif %}
+</p>
+{% for level, rows, total in groups %}
+<h3><span class="sev sev-{{ level }}">{{ level }}</span> &nbsp;{{ total }}</h3>
+<table class="data">
+  <thead><tr><th style="width:22%">Vulnerability</th><th style="width:9%">CWE</th><th style="width:9%">OWASP {{ compliance.edition }}</th><th>Location</th><th style="width:11%">Engines</th><th style="width:9%">Status</th><th style="width:10%">Last seen</th></tr></thead>
+  <tbody>
+  {% for f in rows %}
+    {% set owasp = f.owasp_category_2025 if compliance.edition == '2025' else f.owasp_category %}
+    <tr>
+      <td>{{ f.vulnerability_type | vuln }}</td>
+      <td class="mono">{{ f.cwe or "—" }}</td>
+      <td class="mono">{{ owasp or "—" }}</td>
+      <td class="mono">
+        {% if f.location %}
+          {% if f.location.file %}{{ f.location.file }}{% if f.location.line %}:{{ f.location.line }}{% endif %}{% endif %}
+          {% if f.location.file and f.location.endpoint %}<br>{% endif %}
+          {% if f.location.endpoint %}{{ f.location.endpoint }}{% if f.location.param %} ({{ f.location.param }}){% endif %}{% endif %}
+        {% else %}—{% endif %}
+      </td>
+      <td>{{ f.reporting_engines | map(attribute='value') | join(' + ') }}</td>
+      <td>{{ f.status.value | title }}</td>
+      <td>{{ f.last_seen_at.strftime('%d %b %Y') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No findings match these filters.</p>
+{% endfor %}
+
+<p class="note muted">
+  Only anonymized metadata reaches AegisCode: type, severity, CWE, the engines that reported it and
+  where it is (a project-relative path and line, or an endpoint path; hashed in strict mode). Open
+  the file in VS Code to see the code. Fingerprints identify a finding across scans.
+</p>
+</body>
+</html>

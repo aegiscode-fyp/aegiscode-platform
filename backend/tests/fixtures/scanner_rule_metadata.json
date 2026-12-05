@@ -1,0 +1,421 @@
+{
+ "source": "aegiscode-fyp/aegiscode@821c42b6b693 (feat/correlation-engine), packages/*/rules/*.yaml",
+ "rules": [
+  {
+   "id": "aegiscode.javascript.code-injection.tainted-eval",
+   "cwe": "CWE-95",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.code-injection.tainted-vm-code",
+   "cwe": "CWE-94",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.code-injection.tainted-dynamic-require",
+   "cwe": "CWE-94",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.command-injection.tainted-exec",
+   "cwe": "CWE-78",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.command-injection.exec-non-literal",
+   "cwe": "CWE-78",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.command-injection.spawn-shell-true",
+   "cwe": "CWE-78",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.command-injection.tainted-shell-library",
+   "cwe": "CWE-78",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.credential-assignment",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.jwt-literal-key",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.session-literal-secret",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.connection-string-password",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.aws-access-key",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.github-token",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.private-key-block",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.hardcoded-secret.provider-token",
+   "cwe": "CWE-798",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.insecure-auth-config.jwt-insecure-options",
+   "cwe": "CWE-347",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.insecure-auth-config.jwt-decode-without-verify",
+   "cwe": "CWE-347",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.insecure-auth-config.insecure-cookie-flags",
+   "cwe": "CWE-614",
+   "owasp": [
+    "A05:2021",
+    "A02:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.insecure-auth-config.permissive-cors",
+   "cwe": "CWE-942",
+   "owasp": [
+    "A05:2021",
+    "A02:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.nosql-injection.tainted-query-filter",
+   "cwe": "CWE-943",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.nosql-injection.tainted-where-operator",
+   "cwe": "CWE-943",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.nosql-injection.tainted-regex-query",
+   "cwe": "CWE-943",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.open-redirect.tainted-redirect",
+   "cwe": "CWE-601",
+   "owasp": [
+    "A01:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.path-traversal.tainted-fs-path",
+   "cwe": "CWE-22",
+   "owasp": [
+    "A01:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.path-traversal.tainted-send-file",
+   "cwe": "CWE-22",
+   "owasp": [
+    "A01:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.path-traversal.zip-slip",
+   "cwe": "CWE-22",
+   "owasp": [
+    "A01:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.prototype-pollution.tainted-key-assignment",
+   "cwe": "CWE-1321",
+   "owasp": [
+    "A08:2021",
+    "A08:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.prototype-pollution.unsafe-recursive-merge",
+   "cwe": "CWE-1321",
+   "owasp": [
+    "A08:2021",
+    "A08:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.prototype-pollution.tainted-deep-merge",
+   "cwe": "CWE-1321",
+   "owasp": [
+    "A08:2021",
+    "A08:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.prototype-pollution.tainted-set-by-path",
+   "cwe": "CWE-1321",
+   "owasp": [
+    "A08:2021",
+    "A08:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.tainted-query",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.string-built-query",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.sequelize-literal",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.knex-raw",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.query-builder-string",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.sql-injection.prisma-unsafe-raw",
+   "cwe": "CWE-89",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.ssrf.tainted-request-url",
+   "cwe": "CWE-918",
+   "owasp": [
+    "A10:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.ssrf.tainted-request-host",
+   "cwe": "CWE-918",
+   "owasp": [
+    "A10:2021",
+    "A01:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.weak-hash",
+   "cwe": "CWE-328",
+   "owasp": [
+    "A02:2021",
+    "A04:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.weak-cipher",
+   "cwe": "CWE-327",
+   "owasp": [
+    "A02:2021",
+    "A04:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.static-or-missing-iv",
+   "cwe": "CWE-1204",
+   "owasp": [
+    "A02:2021",
+    "A04:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.insecure-random",
+   "cwe": "CWE-338",
+   "owasp": [
+    "A02:2021",
+    "A04:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.weak-rsa-key",
+   "cwe": "CWE-326",
+   "owasp": [
+    "A02:2021",
+    "A04:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.weak-crypto.tls-verification-disabled",
+   "cwe": "CWE-295",
+   "owasp": [
+    "A07:2021",
+    "A07:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.template-unescaped-output",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.tainted-response",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.inner-html",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.insert-adjacent-html",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.document-write",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.react-dangerously-set-inner-html",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.jquery-html",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  },
+  {
+   "id": "aegiscode.javascript.xss.template-escaping-disabled",
+   "cwe": "CWE-79",
+   "owasp": [
+    "A03:2021",
+    "A05:2025"
+   ]
+  }
+ ]
+}
