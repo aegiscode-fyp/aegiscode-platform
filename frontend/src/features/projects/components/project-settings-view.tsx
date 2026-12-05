@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useProject, useUpdateProject } from "@/features/projects/api";
 import { ApiKeyCard } from "@/features/projects/components/api-key-card";
+import { DeleteProjectCard } from "@/features/projects/components/delete-project-card";
 import { CodeBlock } from "@/features/projects/components/copy-button";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import type { Project } from "@/lib/api/types";
@@ -36,6 +37,7 @@ export function ProjectSettingsView({ projectId }: { projectId: string }) {
           <ApiKeyCard projectId={projectId} isAdmin={isAdmin} />
           <SetupCard />
           {isAdmin ? <GeneralCard project={project.data} /> : null}
+          {isAdmin ? <DeleteProjectCard project={project.data} /> : null}
         </>
       ) : (
         <Skeleton className="h-64 rounded-xl" />

@@ -5,6 +5,7 @@ import {
   BugIcon,
   FileBarChartIcon,
   FolderGit2Icon,
+  HistoryIcon,
   LayoutDashboardIcon,
   ScrollTextIcon,
   SettingsIcon,
@@ -30,7 +31,9 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { useOrganization } from "@/features/orgs/api";
 import { useProject } from "@/features/projects/api";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 interface NavItem {
   title: string;
@@ -62,6 +65,23 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
         })}
       </SidebarMenu>
     </SidebarGroup>
+  );
+}
+
+function OrgNav({ orgId }: { orgId: string }) {
+  const org = useOrganization(orgId);
+  const hydrated = useHydrated();
+  const isAdmin = hydrated && org.data?.myRole === "admin";
+  return (
+    <NavGroup
+      label="Organization"
+      items={[
+        { title: "Projects", href: `/orgs/${orgId}`, icon: FolderGit2Icon, exact: true },
+        { title: "Members", href: `/orgs/${orgId}/members`, icon: UsersIcon },
+        ...(isAdmin ? [{ title: "Activity", href: `/orgs/${orgId}/activity`, icon: HistoryIcon }] : []),
+        { title: "Settings", href: `/orgs/${orgId}/settings`, icon: SettingsIcon },
+      ]}
+    />
   );
 }
 
@@ -102,16 +122,7 @@ export function AppSidebar() {
         <OrgSwitcher orgId={orgId} />
       </SidebarHeader>
       <SidebarContent>
-        {orgId ? (
-          <NavGroup
-            label="Organization"
-            items={[
-              { title: "Projects", href: `/orgs/${orgId}`, icon: FolderGit2Icon, exact: true },
-              { title: "Members", href: `/orgs/${orgId}/members`, icon: UsersIcon },
-              { title: "Settings", href: `/orgs/${orgId}/settings`, icon: SettingsIcon },
-            ]}
-          />
-        ) : null}
+        {orgId ? <OrgNav orgId={orgId} /> : null}
         {orgId && projectId ? <ProjectNav orgId={orgId} projectId={projectId} /> : null}
         {!orgId ? (
           <NavGroup

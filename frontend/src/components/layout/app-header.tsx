@@ -25,6 +25,7 @@ const SECTION_LABELS: Record<string, string> = {
   reports: "Reports",
   settings: "Settings",
   members: "Members",
+  activity: "Activity",
   account: "Account",
 };
 
