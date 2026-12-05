@@ -1,19 +1,39 @@
 "use client";
 
-import { ActivityIcon, FolderGit2Icon, KeyRoundIcon, PlusIcon } from "lucide-react";
+import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SEVERITY_DOT } from "@/features/findings/components/badges";
 import { useOrganization } from "@/features/orgs/api";
 import { useProjects } from "@/features/projects/api";
 import { CreateProjectDialog } from "@/features/projects/components/create-project-dialog";
 import { errorMessage } from "@/lib/api/errors";
+import { SEVERITIES } from "@/lib/api/types";
 import { timeAgo } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+/** "2 critical · 5 high · …" as small coloured counts; zero severities are left out. */
+function SeverityCounts({ counts, scanned }: { counts?: Record<string, number> | null; scanned: boolean }) {
+  if (!scanned) return <span className="text-xs text-muted-foreground">Not scanned yet</span>;
+  const shown = SEVERITIES.filter((s) => (counts?.[s] ?? 0) > 0);
+  if (!shown.length) return <span className="text-xs text-success">None open</span>;
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      {shown.map((s) => (
+        <span key={s} className="inline-flex items-center gap-1.5">
+          <span className={cn("size-2 rounded-[3px]", SEVERITY_DOT[s])} aria-hidden="true" />
+          <span className="font-medium tabular-nums">{counts?.[s]}</span>
+          <span className="text-muted-foreground">{s}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function ProjectsView({ orgId }: { orgId: string }) {
   const org = useOrganization(orgId);
@@ -42,11 +62,7 @@ export function ProjectsView({ orgId }: { orgId: string }) {
       />
 
       {projects.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-40 rounded-xl" />
-          ))}
-        </div>
+        <Skeleton className="h-48 rounded-lg" />
       ) : projects.isError ? (
         <ErrorState message={errorMessage(projects.error)} onRetry={() => void projects.refetch()} />
       ) : projects.data.length === 0 ? (
@@ -67,33 +83,58 @@ export function ProjectsView({ orgId }: { orgId: string }) {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.data.map((project) => (
-            <Link
-              key={project.id}
-              href={`/orgs/${orgId}/projects/${project.id}`}
-              className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Card className="h-full transition-colors group-hover:border-primary/40">
-                <CardHeader>
-                  <CardTitle className="truncate font-mono text-[0.95rem]">{project.name}</CardTitle>
-                  <CardDescription className="line-clamp-2 min-h-10">
-                    {project.description || "No description"}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ActivityIcon className="size-3.5" />
-                    {project.lastScanAt ? `Scanned ${timeAgo(project.lastScanAt)}` : "No scans yet"}
-                  </span>
-                  <Badge variant={project.hasApiKey ? "secondary" : "outline"} className="ml-auto gap-1">
-                    <KeyRoundIcon className="size-3" />
-                    {project.hasApiKey ? "Key active" : "No key"}
-                  </Badge>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+        <div className="overflow-hidden rounded-lg border bg-card shadow-xs dark:shadow-none">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Project</TableHead>
+                <TableHead className="w-72">Open findings</TableHead>
+                <TableHead className="hidden md:table-cell">Last scan</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Scanner key</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {projects.data.map((project) => {
+                const href = `/orgs/${orgId}/projects/${project.id}`;
+                return (
+                  <TableRow key={project.id} className="group relative">
+                    <TableCell className="max-w-80">
+                      {/* The link covers the whole row; other cells stay plain text. */}
+                      <Link
+                        href={href}
+                        className="font-medium outline-none after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4 focus-visible:underline"
+                      >
+                        {project.name}
+                      </Link>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {project.description || "No description"}
+                      </p>
+                    </TableCell>
+                    <TableCell>
+                      <SeverityCounts counts={project.openBySeverity} scanned={!!project.lastScanAt} />
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                      {project.lastScanAt ? timeAgo(project.lastScanAt) : "Never"}
+                    </TableCell>
+                    <TableCell className="hidden text-right sm:table-cell">
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 text-xs",
+                          project.hasApiKey ? "text-foreground/80" : "text-muted-foreground",
+                        )}
+                      >
+                        <span
+                          className={cn("size-1.5 rounded-full", project.hasApiKey ? "bg-success" : "bg-muted-foreground/40")}
+                          aria-hidden="true"
+                        />
+                        {project.hasApiKey ? "Active" : "None"}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
         </div>
       )}
 

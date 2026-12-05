@@ -1,5 +1,7 @@
 "use client";
 
+import type { KeyboardEvent } from "react";
+
 import {
   Table,
   TableBody,
@@ -18,6 +20,19 @@ import { formatLocation, owaspOf, type OwaspEdition } from "@/features/findings/
 import type { Finding } from "@/lib/api/types";
 import { timeAgo } from "@/lib/format";
 
+/** Arrow keys (or j/k) move between findings; Enter opens the focused one. */
+function moveFocus(event: KeyboardEvent<HTMLTableSectionElement>) {
+  const keys: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 };
+  const step = keys[event.key];
+  if (!step || !(event.target instanceof HTMLButtonElement)) return;
+  const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-finding-button]"));
+  const next = buttons[buttons.indexOf(event.target) + step];
+  if (next) {
+    event.preventDefault();
+    next.focus();
+  }
+}
+
 /** The findings table, shared by the findings list and the scan comparison. */
 export function FindingsTable({
   items,
@@ -31,9 +46,9 @@ export function FindingsTable({
   dimmed?: boolean;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border">
+    <div className="overflow-hidden rounded-lg border bg-card shadow-xs dark:shadow-none">
       <Table>
-        <TableHeader className="bg-muted/40">
+        <TableHeader>
           <TableRow>
             <TableHead className="w-28">Severity</TableHead>
             <TableHead>Vulnerability</TableHead>
@@ -43,11 +58,15 @@ export function FindingsTable({
             <TableHead className="hidden text-right sm:table-cell">Last seen</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className={dimmed ? "opacity-60" : undefined}>
+        <TableBody className={dimmed ? "opacity-60" : undefined} onKeyDown={moveFocus}>
           {items.map((finding) => {
             const location = formatLocation(finding.location);
             return (
-              <TableRow key={finding.id} className="cursor-pointer" onClick={() => onSelect(finding.id)}>
+              <TableRow
+                key={finding.id}
+                className="cursor-pointer focus-within:bg-muted/50"
+                onClick={() => onSelect(finding.id)}
+              >
                 <TableCell>
                   <SeverityBadge severity={finding.severity} />
                 </TableCell>
@@ -55,6 +74,7 @@ export function FindingsTable({
                   {/* Real button for keyboard and screen-reader users; the row click is a shortcut. */}
                   <button
                     type="button"
+                    data-finding-button=""
                     className="text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
                     onClick={(event) => {
                       event.stopPropagation();
