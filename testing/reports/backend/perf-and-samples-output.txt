@@ -1,14 +1,14 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+platform linux -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0
 rootdir: backend
 configfile: pyproject.toml
 testpaths: tests
 plugins: html-4.2.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.14.9, metadata-3.1.1, cov-7.1.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
-collected 260 items / 257 deselected / 3 selected
+collected 287 items / 284 deselected / 3 selected
 
 tests/evidence/test_generate_samples.py .
 tests/performance/test_performance.py ..
 
 - generated xml file: testing/reports/backend/junit-perf.xml -
-====================== 3 passed, 257 deselected in 14.84s ======================
+====================== 3 passed, 284 deselected in 15.85s ======================
