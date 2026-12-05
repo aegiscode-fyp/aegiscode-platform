@@ -24,6 +24,7 @@ Requested by the scanner team (SRS v4, backend plan B5/B7) and implemented:
 | 6 | `ruleIds` (optional, max 10). | [Fields](#fields) |
 | 7 | OWASP Top 10 **2021 and 2025**: optional `owasp` per finding; otherwise both are mapped from the CWE. | [OWASP](#owasp-top-10-2021-and-2025) |
 | 8 | Rate limit 300 submissions per key per hour (was 60), with `Retry-After`. | [Responses](#responses) |
+| + | `scan.durationsMs` (optional, per engine), for NFR-13 and the history screen (plan F6). | [Fields](#fields) |
 
 Unchanged: `schemaVersion` `"1.0"`, API key format `aegis_<8>_<43>`, `AEGISCODE_URL` /
 `AEGISCODE_API_KEY`, 64-hex fingerprints, 5 MB and 10,000-finding limits, `201` on success,
@@ -56,7 +57,8 @@ The scanner should read the key and the platform URL from the environment:
     "engines": ["SAST", "DAST"],
     "incompleteEngines": [],
     "scannerVersion": "0.1.0",
-    "commit": "3f786850e387550fdab836ed7e6dc881de23001b"
+    "commit": "3f786850e387550fdab836ed7e6dc881de23001b",
+    "durationsMs": { "SAST": 2710, "DAST": 284000 }
   },
   "findings": [
     {
@@ -95,6 +97,7 @@ The scanner should read the key and the platform URL from the environment:
 | `scan.incompleteEngines` | Optional (default `[]`), a subset of `scan.engines`: engines whose run finished with **warnings** (`ScanResult.warnings` not empty, e.g. a file Semgrep could not parse, or no page ZAP could load). Their findings are stored, but they never cause a finding to be marked fixed. |
 | `scan.scannerVersion` | `^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$`, e.g. `0.1.0`. |
 | `scan.commit` | Optional. The full git commit id: 40 (SHA-1) or 64 (SHA-256) **lowercase** hex characters. Abbreviated ids and branch names are rejected. CI uploads only default-branch scans (scanner team's rule). |
+| `scan.durationsMs` | Optional. Milliseconds each engine ran (`ScanResult.durationMs`), e.g. `{"SAST": 2710, "DAST": 284000}`. Keys must be engines of this scan; values 0–86,400,000. Shown in the scan history (NFR-13). |
 | `findings` | 0–10,000 items; fingerprints unique within the request. An empty list is valid ("nothing found"). |
 | `fingerprint` | SHA-256, 64 lowercase hex chars. **Must be stable across scans** for the same issue (it is the finding's identity). |
 | `vulnerabilityType` | Lowercase slug `^[a-z0-9][a-z0-9-]{0,127}$`. SAST: the rule's `vulnerability_type` (`sql-injection`, `nosql-injection`, `xss`, `command-injection`, `code-injection`, `path-traversal`, `ssrf`, `open-redirect`, `prototype-pollution`, `hardcoded-secret`, `weak-crypto`, `insecure-auth-config`, `unknown`). DAST: the same names for targeted attacks, otherwise the slug of the ZAP alert name (e.g. `content-security-policy-csp-header-not-set`, up to ~75 characters). |
@@ -104,7 +107,7 @@ The scanner should read the key and the platform URL from the environment:
 | `cwe` | Optional, `CWE-<number>`. Used for the OWASP mapping (below). |
 | `location` | Optional. See [Location](#location). |
 | `ruleIds` | Optional, 0–10 unique ids matching `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`: the Semgrep rule id (`aegiscode.javascript.sql-injection.tainted-query`) and/or the ZAP plugin (`zap-40018`). A correlated finding lists the ids of all its sources (`CorrelatedFinding.ruleIds`). |
-| `owasp` | Optional, 0–2 references `A01`–`A10` + `:2021` or `:2025`, at most one per edition, e.g. `["A03:2021", "A05:2025"]`. Send the rule's own `owasp` metadata **without the name** (`"A03:2021 - Injection"` → `"A03:2021"`). |
+| `owasp` | Optional, 0–2 references `A01`–`A10` + `:2021` or `:2025`, at most one per edition, e.g. `["A03:2021", "A05:2025"]`. Send the rule's own `owasp` metadata **without the name** (`"A03:2021 - Injection"` → `"A03:2021"`). Used only when the CWE is in no official list (see below). |
 
 **Any other field is rejected with 422.** There is deliberately no message, code snippet,
 string value, query string, request/response or stack trace field, so a scanner bug cannot leak
@@ -140,10 +143,18 @@ Mapping from `@aegiscode/core`: `FindingLocation.file` → `file`, `.line` → `
 The platform stores a category for **both** editions and the dashboard has a 2021/2025 switch.
 Per edition, the category is:
 
-1. the one in the finding's `owasp`, if sent (the rule author's choice wins);
-2. otherwise the category whose official CWE list contains `cwe`;
+1. the category whose official CWE list contains `cwe` (the table is the single source of
+   truth, backend plan B5 step 7 / B7);
+2. otherwise the one in the finding's `owasp` (e.g. CWE-1204, weak IV, is in no list: the
+   rule's `A02:2021` / `A04:2025` is used);
 3. otherwise one derived from `vulnerabilityType` (e.g. `weak-crypto` → CWE-327);
 4. otherwise *unmapped*.
+
+Checked against the rule metadata of `engine-sast` (branch `feat/correlation-engine`): every
+rule agrees with the table except the two JWT rules (`insecure-auth-config.jwt-insecure-options`,
+`jwt-decode-without-verify`). They declare `A07` for CWE-347, which the official lists put under
+Cryptographic Failures (`A02:2021`, `A04:2025`); the dashboard shows the official category.
+Either change those two rules' `owasp` metadata, or give them a CWE that is listed under A07.
 
 The CWE lists are the official "List of Mapped CWEs" of each category (owasp.org/Top10 for
 2021, top10.owasp.org/2025 for 2025), plus documented additions in `compliance/owasp.py`:
@@ -186,7 +197,7 @@ honours `Retry-After`).
 | `ruleId` | `ruleIds` | `[ruleId]`; a correlated finding sends its `ruleIds`. |
 | `message`, `location.column`, query string of `location.url` | **not sent** | They contain code, attack strings or values (FR-10). |
 | results of each engine | `scan.engines` | One (latest) result per engine, e.g. what `FindingsStore` keeps. |
-| `startedAt`, `durationMs` | `scan.startedAt` / `finishedAt` | Earliest start / latest end. |
+| `startedAt`, `durationMs` | `scan.startedAt` / `finishedAt`, `scan.durationsMs` | Earliest start / latest end; each engine's `durationMs`. |
 | `warnings.length > 0` | `scan.incompleteEngines` | Warning texts are not sent (they contain paths and messages). |
 
 Sending: read `AEGISCODE_URL` and `AEGISCODE_API_KEY` from the environment, show the user the
