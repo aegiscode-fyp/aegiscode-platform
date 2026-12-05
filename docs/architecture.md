@@ -121,7 +121,7 @@ frontend/src/
 ├── proxy.ts               per-request CSP nonce, security headers, optimistic auth redirects
 ├── app/                   routes: (public) landing · (auth) login/signup · (app) dashboard
 ├── features/<feature>/    api.ts (TanStack Query hooks), components/, hooks/, schemas.ts (zod)
-├── components/ui/         shadcn/ui + Magic UI copies (owned locally, see THIRD_PARTY_NOTICES.md)
+├── components/ui/         shadcn/ui copies, restyled (owned locally, see THIRD_PARTY_NOTICES.md)
 ├── components/layout/     sidebar, header, org switcher, user menu, page scaffolding
 └── lib/api/               typed client (openapi-fetch), errors, generated schema types
 ```

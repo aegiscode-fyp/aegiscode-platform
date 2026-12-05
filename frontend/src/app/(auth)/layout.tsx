@@ -2,8 +2,6 @@ import { FingerprintIcon, KeyRoundIcon, ShieldCheckIcon } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { DotPattern } from "@/components/ui/dot-pattern";
-import { cn } from "@/lib/utils";
 
 const POINTS = [
   {
@@ -26,31 +24,19 @@ const POINTS = [
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-svh flex-1 lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden border-r bg-card lg:flex lg:flex-col lg:justify-between lg:p-10">
-        <DotPattern
-          width={22}
-          height={22}
-          cr={1}
-          className={cn(
-            "text-primary/25",
-            "[mask-image:radial-gradient(ellipse_at_top_left,white,transparent_70%)]",
-          )}
-        />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 size-[28rem] rounded-full bg-primary/10 blur-3xl" />
+      <aside className="relative hidden border-r bg-sidebar lg:flex lg:flex-col lg:justify-between lg:p-10">
         <Logo className="relative z-10" />
         <div className="relative z-10 max-w-md space-y-8">
           <div className="space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
-              Application security console
-            </p>
-            <h2 className="text-3xl font-semibold leading-tight tracking-tight">
+            <p className="text-sm font-medium text-muted-foreground">Application security console</p>
+            <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance">
               See every vulnerability in your JavaScript apps, without sharing a line of code.
             </h2>
           </div>
           <ul className="space-y-5">
             {POINTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3">
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background/60 text-primary">
+                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border bg-card text-muted-foreground shadow-xs">
                   <Icon className="size-4" />
                 </div>
                 <div>
@@ -61,7 +47,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             ))}
           </ul>
         </div>
-        <p className="relative z-10 font-mono text-xs text-muted-foreground">SAST · DAST · IAST</p>
+        <p className="relative z-10 text-xs text-muted-foreground">
+          SAST, DAST and IAST for JavaScript and TypeScript
+        </p>
       </aside>
 
       <main className="flex flex-col">

@@ -10,7 +10,7 @@ admins or viewers, connect projects with write-only API keys and triage findings
 |---|---|
 | API | Python 3.15, FastAPI, Pydantic 2, Beanie + PyMongo async, PyJWT, Argon2 (pwdlib) |
 | Database | MongoDB 8 (auth on, least-privilege app user) |
-| Dashboard | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui + Magic UI, TanStack Query, react-hook-form + zod |
+| Dashboard | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (restyled), IBM Plex, TanStack Query, react-hook-form + zod |
 | Edge | Caddy 2 (TLS, real client IP) |
 
 Docs: [architecture and security](docs/architecture.md) · [ingest contract for the scanner team](docs/ingest-contract.md) ·
