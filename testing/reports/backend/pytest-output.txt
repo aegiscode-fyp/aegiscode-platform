@@ -1,0 +1,118 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: html-4.2.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.14.9, metadata-3.1.1, cov-7.1.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
+collected 260 items / 3 deselected / 257 selected
+
+tests/test_auth.py ............................                          [ 10%]
+tests/test_email_flows.py ...................                            [ 18%]
+tests/test_export.py ........................                            [ 27%]
+tests/test_github_auth.py ..............................                 [ 39%]
+tests/test_google_auth.py ................                               [ 45%]
+tests/test_ingest_contract_v11.py ...................................... [ 60%]
+......................                                                   [ 68%]
+tests/test_ingest_findings.py ......................................     [ 83%]
+tests/test_invitations.py ........                                       [ 86%]
+tests/test_organizations.py ..................                           [ 93%]
+tests/test_reports.py ................                                   [100%]
+
+- generated xml file: testing/reports/backend/junit.xml -
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                      Stmts   Miss Branch BrPart  Cover
+---------------------------------------------------------------------------
+app/__init__.py                               0      0      0      0   100%
+app/api/__init__.py                           0      0      0      0   100%
+app/api/access.py                            65      1      6      1    97%
+app/api/openapi.py                           18     10      4      0    36%
+app/api/v1.py                                20      0      0      0   100%
+app/core/__init__.py                          0      0      0      0   100%
+app/core/config.py                           91      4     14      3    93%
+app/core/cookies.py                          34      0      4      0   100%
+app/core/exceptions.py                       83      3      2      0    96%
+app/core/logging.py                          15      6      4      0    47%
+app/core/middleware.py                      102      2     28      4    95%
+app/core/rate_limit.py                       50      0      2      0   100%
+app/core/security.py                         78      4     10      2    93%
+app/db/__init__.py                            0      0      0      0   100%
+app/db/mongo.py                              35      1      4      2    92%
+app/main.py                                  42      1      0      0    98%
+app/modules/__init__.py                       0      0      0      0   100%
+app/modules/api_keys/__init__.py              0      0      0      0   100%
+app/modules/api_keys/models.py               15      0      0      0   100%
+app/modules/api_keys/repository.py           28      2      0      0    93%
+app/modules/api_keys/router.py               21      0      0      0   100%
+app/modules/api_keys/schemas.py               7      0      0      0   100%
+app/modules/api_keys/service.py              46      0      6      0   100%
+app/modules/auth/__init__.py                  0      0      0      0   100%
+app/modules/auth/dependencies.py             41      0      0      0   100%
+app/modules/auth/email_flows.py              62      1     12      2    96%
+app/modules/auth/github.py                   53     18     10      0    65%
+app/modules/auth/google.py                   48     18      8      1    59%
+app/modules/auth/models.py                   27      0      0      0   100%
+app/modules/auth/oauth.py                    22      2      4      0    92%
+app/modules/auth/repository.py               43      0      4      0   100%
+app/modules/auth/router.py                  193      3     24      2    98%
+app/modules/auth/schemas.py                  22      0      0      0   100%
+app/modules/auth/service.py                 190     21     66     12    86%
+app/modules/compliance/__init__.py            0      0      0      0   100%
+app/modules/compliance/cwe_names.py           6      1      2      1    75%
+app/modules/compliance/owasp.py              51      6     14      2    85%
+app/modules/email/__init__.py                 0      0      0      0   100%
+app/modules/email/mailer.py                  54     20      4      1    60%
+app/modules/email/templates.py               35      0      2      1    97%
+app/modules/findings/__init__.py              0      0      0      0   100%
+app/modules/findings/models.py               39      0      0      0   100%
+app/modules/findings/repository.py           52      1     10      1    97%
+app/modules/findings/router.py               31      0      0      0   100%
+app/modules/findings/schemas.py              18      0      0      0   100%
+app/modules/findings/service.py              51      0      4      1    98%
+app/modules/ingest/__init__.py                0      0      0      0   100%
+app/modules/ingest/router.py                 30      0      4      0   100%
+app/modules/ingest/schemas.py               110      3     40      3    96%
+app/modules/ingest/service.py               122      2     26      2    97%
+app/modules/invitations/__init__.py           0      0      0      0   100%
+app/modules/invitations/models.py            11      0      0      0   100%
+app/modules/invitations/repository.py        29      3      0      0    90%
+app/modules/invitations/router.py            40      0      0      0   100%
+app/modules/invitations/schemas.py           13      0      0      0   100%
+app/modules/invitations/service.py          101      7     28      9    88%
+app/modules/organizations/__init__.py         0      0      0      0   100%
+app/modules/organizations/models.py          16      0      0      0   100%
+app/modules/organizations/repository.py      40      2      0      0    95%
+app/modules/organizations/router.py          39      1      0      0    97%
+app/modules/organizations/schemas.py         13      0      0      0   100%
+app/modules/organizations/service.py        114     16     24      6    84%
+app/modules/projects/__init__.py              0      0      0      0   100%
+app/modules/projects/models.py               12      0      0      0   100%
+app/modules/projects/repository.py           29      2      0      0    93%
+app/modules/projects/router.py               23      0      0      0   100%
+app/modules/projects/schemas.py              12      0      0      0   100%
+app/modules/projects/service.py              39      2      6      3    89%
+app/modules/reports/__init__.py               0      0      0      0   100%
+app/modules/reports/export.py                87      1     10      1    98%
+app/modules/reports/models.py                22      0      0      0   100%
+app/modules/reports/renderer.py              42      0      4      1    98%
+app/modules/reports/repository.py            33      0      2      1    97%
+app/modules/reports/router.py                44      0      0      0   100%
+app/modules/reports/schemas.py               32      0      0      0   100%
+app/modules/reports/service.py               72      0      8      0   100%
+app/modules/reports/snapshots.py             17      0      0      0   100%
+app/modules/users/__init__.py                 0      0      0      0   100%
+app/modules/users/models.py                  17      0      0      0   100%
+app/modules/users/repository.py              30      0      0      0   100%
+app/modules/users/schemas.py                  9      0      0      0   100%
+app/shared/__init__.py                        0      0      0      0   100%
+app/shared/enums.py                          33      0      0      0   100%
+app/shared/schemas.py                        14      0      0      0   100%
+app/shared/time.py                            3      0      0      0   100%
+---------------------------------------------------------------------------
+TOTAL                                      3036    164    400     62    93%
+Coverage HTML written to dir testing/reports/backend/coverage
+Coverage JSON written to file testing/reports/backend/coverage.json
+- Generated html report: file://testing/reports/backend/report.html -
+====================== 257 passed, 3 deselected in 31.27s ======================

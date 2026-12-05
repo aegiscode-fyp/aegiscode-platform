@@ -1,0 +1,36 @@
+# Manual checks
+
+Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 127.0.0.1:8010)
+with throwaway accounts and demo data. Automated tests cover the same logic; these checks
+confirm the real pages, charts and downloads in Chrome.
+
+## 5 Dec 2026: report export (B8 / F8) and Reports page
+
+| Check | Result |
+|---|---|
+| Overview: Export menu shows "PDF report" and "JSON data" | ✅ |
+| PDF export: button shows "Generating…", then a toast; file `aegiscode-vulnerable-shop-20261205.pdf`, `application/pdf`, starts with `%PDF-` | ✅ |
+| JSON export: `aegiscode-vulnerable-shop-20261205.json`, `application/json`, `schemaVersion` 1.0 | ✅ |
+| Findings page with "critical" filter: JSON export lists exactly the 2 critical findings and records the filters | ✅ |
+| Export URL fetched without the CSRF header (like a plain link): 403 `csrf_token`, no file | ✅ |
+| Reports page: format cards, OWASP edition switch, recent exports list with who/when/count | ✅ |
+| Strict CSP stays on: a script trying to `fetch()` the downloaded `blob:` URL is blocked | ✅ (as intended) |
+| Findings page console: hydration mismatch found → fixed, page reloads with no console errors | ✅ after fix |
+| KPI tiles match `/reports/summary` (8 open, 4 critical & high) | ✅ |
+
+## 4 Dec 2026: overview charts (F4) and compliance page (F7)
+
+| Check | Result |
+|---|---|
+| KPI tiles, severity bars, trend tooltip with seeded data | ✅ |
+| Clicking the "High" bar opens Findings filtered to high (3 rows) | ✅ |
+| Compliance grid: 2025 and 2021 editions, tile filters the CWE table, edition switch kept in URL | ✅ |
+| No console errors | ✅ |
+
+## 4 Dec 2026: GitHub sign-in
+
+| Check | Result |
+|---|---|
+| "Continue with GitHub" redirects with state + PKCE; state cookie HttpOnly, path `/api/v1/auth/github` | ✅ |
+| Linking without a session or CSRF token is refused (403) | ✅ |
+| Account page: sign-in methods card; the last method cannot be unlinked | ✅ |

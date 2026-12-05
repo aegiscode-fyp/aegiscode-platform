@@ -1,0 +1,11 @@
+Backend tests (pytest)|pass|testing/reports/backend/pytest-output.txt
+Backend performance + sample outputs|pass|testing/reports/backend/perf-and-samples-output.txt
+Backend lint (ruff)|pass|testing/reports/static-analysis/ruff.txt
+Backend format check (ruff format)|pass|testing/reports/static-analysis/ruff-format.txt
+Backend types (mypy --strict)|pass|testing/reports/static-analysis/mypy.txt
+Backend dependency audit (pip-audit)|pass|testing/reports/static-analysis/pip-audit.txt
+Frontend tests (Vitest)|pass|testing/reports/frontend/vitest-output.txt
+Frontend lint (ESLint)|pass|testing/reports/static-analysis/eslint.txt
+Frontend types (tsc)|pass|testing/reports/static-analysis/tsc.txt
+Frontend dependency audit (npm audit)|pass|testing/reports/static-analysis/npm-audit.txt
+Frontend production build (next build)|pass|testing/reports/static-analysis/next-build.txt
