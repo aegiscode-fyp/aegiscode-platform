@@ -1,0 +1,714 @@
+{
+  "$defs": {
+    "CategoryOut": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "highestSeverity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "count",
+        "highestSeverity"
+      ],
+      "title": "CategoryOut",
+      "type": "object"
+    },
+    "ComplianceOut": {
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/CategoryOut"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "cwes": {
+          "items": {
+            "$ref": "#/$defs/CweOut"
+          },
+          "title": "Cwes",
+          "type": "array"
+        },
+        "edition": {
+          "title": "Edition",
+          "type": "string"
+        },
+        "standard": {
+          "$ref": "#/$defs/ComplianceStandard"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "unmapped": {
+          "title": "Unmapped",
+          "type": "integer"
+        },
+        "withoutCwe": {
+          "title": "Withoutcwe",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "standard",
+        "edition",
+        "total",
+        "categories",
+        "cwes",
+        "unmapped",
+        "withoutCwe"
+      ],
+      "title": "ComplianceOut",
+      "type": "object"
+    },
+    "ComplianceStandard": {
+      "enum": [
+        "owasp2021",
+        "owasp2025"
+      ],
+      "title": "ComplianceStandard",
+      "type": "string"
+    },
+    "CweOut": {
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "highestSeverity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "count",
+        "highestSeverity"
+      ],
+      "title": "CweOut",
+      "type": "object"
+    },
+    "Engine": {
+      "enum": [
+        "SAST",
+        "DAST",
+        "IAST"
+      ],
+      "title": "Engine",
+      "type": "string"
+    },
+    "ExportFilters": {
+      "description": "Which findings the export lists. Summary and compliance always cover the whole project.",
+      "properties": {
+        "engine": {
+          "items": {
+            "$ref": "#/$defs/Engine"
+          },
+          "title": "Engine",
+          "type": "array"
+        },
+        "owasp": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Owasp",
+          "type": "array"
+        },
+        "owaspEdition": {
+          "title": "Owaspedition",
+          "type": "string"
+        },
+        "severity": {
+          "items": {
+            "$ref": "#/$defs/Severity"
+          },
+          "title": "Severity",
+          "type": "array"
+        },
+        "status": {
+          "items": {
+            "$ref": "#/$defs/FindingStatus"
+          },
+          "title": "Status",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "severity",
+        "engine",
+        "owasp",
+        "owaspEdition"
+      ],
+      "title": "ExportFilters",
+      "type": "object"
+    },
+    "ExportProject": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "organization": {
+          "title": "Organization",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "organization"
+      ],
+      "title": "ExportProject",
+      "type": "object"
+    },
+    "FindingOut": {
+      "properties": {
+        "confidenceScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidencescore"
+        },
+        "cwe": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cwe"
+        },
+        "fingerprint": {
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "firstSeenAt": {
+          "format": "date-time",
+          "title": "Firstseenat",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "format": "date-time",
+          "title": "Lastseenat",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owaspCategory": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owaspcategory"
+        },
+        "owaspCategory2025": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owaspcategory2025"
+        },
+        "owaspLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owasplabel"
+        },
+        "owaspLabel2025": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owasplabel2025"
+        },
+        "reportingEngines": {
+          "items": {
+            "$ref": "#/$defs/Engine"
+          },
+          "title": "Reportingengines",
+          "type": "array"
+        },
+        "ruleIds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ruleids",
+          "type": "array"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "status": {
+          "$ref": "#/$defs/FindingStatus"
+        },
+        "vulnerabilityType": {
+          "title": "Vulnerabilitytype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "fingerprint",
+        "vulnerabilityType",
+        "severity",
+        "cwe",
+        "owaspCategory",
+        "owaspLabel",
+        "owaspCategory2025",
+        "owaspLabel2025",
+        "location",
+        "ruleIds",
+        "reportingEngines",
+        "confidenceScore",
+        "status",
+        "firstSeenAt",
+        "lastSeenAt"
+      ],
+      "title": "FindingOut",
+      "type": "object"
+    },
+    "FindingStatus": {
+      "enum": [
+        "open",
+        "confirmed",
+        "dismissed",
+        "fixed"
+      ],
+      "title": "FindingStatus",
+      "type": "string"
+    },
+    "LocationOut": {
+      "properties": {
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endpoint"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "File"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Line"
+        },
+        "param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Param"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "endpoint",
+        "param"
+      ],
+      "title": "LocationOut",
+      "type": "object"
+    },
+    "ScanOut": {
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Commit"
+        },
+        "durationsMs": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Durationsms",
+          "type": "object"
+        },
+        "engines": {
+          "items": {
+            "$ref": "#/$defs/Engine"
+          },
+          "title": "Engines",
+          "type": "array"
+        },
+        "fixedFindings": {
+          "title": "Fixedfindings",
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "incompleteEngines": {
+          "items": {
+            "$ref": "#/$defs/Engine"
+          },
+          "title": "Incompleteengines",
+          "type": "array"
+        },
+        "newFindings": {
+          "title": "Newfindings",
+          "type": "integer"
+        },
+        "receivedAt": {
+          "format": "date-time",
+          "title": "Receivedat",
+          "type": "string"
+        },
+        "reopenedFindings": {
+          "title": "Reopenedfindings",
+          "type": "integer"
+        },
+        "scanFinishedAt": {
+          "format": "date-time",
+          "title": "Scanfinishedat",
+          "type": "string"
+        },
+        "scanStartedAt": {
+          "format": "date-time",
+          "title": "Scanstartedat",
+          "type": "string"
+        },
+        "scannerVersion": {
+          "title": "Scannerversion",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/ScanScope"
+        },
+        "severityCounts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Severitycounts",
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/$defs/ScanSource"
+        },
+        "totalFindings": {
+          "title": "Totalfindings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "receivedAt",
+        "source",
+        "scope",
+        "commit",
+        "durationsMs",
+        "engines",
+        "incompleteEngines",
+        "scannerVersion",
+        "scanStartedAt",
+        "scanFinishedAt",
+        "totalFindings",
+        "severityCounts",
+        "newFindings",
+        "fixedFindings",
+        "reopenedFindings"
+      ],
+      "title": "ScanOut",
+      "type": "object"
+    },
+    "ScanScope": {
+      "description": "Whether a scan covered the whole project. Only a full scan can mark findings fixed.",
+      "enum": [
+        "full",
+        "partial"
+      ],
+      "title": "ScanScope",
+      "type": "string"
+    },
+    "ScanSource": {
+      "enum": [
+        "cli",
+        "ci",
+        "vscode",
+        "mcp"
+      ],
+      "title": "ScanSource",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SummaryOut": {
+      "properties": {
+        "engines": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Engines",
+          "type": "object"
+        },
+        "fixedLast30Days": {
+          "title": "Fixedlast30Days",
+          "type": "integer"
+        },
+        "hasData": {
+          "title": "Hasdata",
+          "type": "boolean"
+        },
+        "lastScan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScanOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Severity",
+          "type": "object"
+        },
+        "status": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Status",
+          "type": "object"
+        },
+        "topTypes": {
+          "items": {
+            "$ref": "#/$defs/TypeCount"
+          },
+          "title": "Toptypes",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "totalScans": {
+          "title": "Totalscans",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hasData",
+        "total",
+        "severity",
+        "engines",
+        "status",
+        "topTypes",
+        "fixedLast30Days",
+        "totalScans",
+        "lastScan"
+      ],
+      "title": "SummaryOut",
+      "type": "object"
+    },
+    "TypeCount": {
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "vulnerabilityType": {
+          "title": "Vulnerabilitytype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vulnerabilityType",
+        "count"
+      ],
+      "title": "TypeCount",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The JSON export (FR-27). Field names are the same as in the API responses.\nIts JSON Schema is published in docs/report-export.schema.json.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ComplianceOut"
+      },
+      "title": "Compliance",
+      "type": "object"
+    },
+    "filters": {
+      "$ref": "#/$defs/ExportFilters"
+    },
+    "findingCount": {
+      "title": "Findingcount",
+      "type": "integer"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/FindingOut"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "generatedAt": {
+      "format": "date-time",
+      "title": "Generatedat",
+      "type": "string"
+    },
+    "project": {
+      "$ref": "#/$defs/ExportProject"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/SummaryOut"
+    },
+    "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "generatedAt",
+    "project",
+    "filters",
+    "summary",
+    "compliance",
+    "findingCount",
+    "truncated",
+    "findings"
+  ],
+  "title": "ExportDocument",
+  "type": "object"
+}
