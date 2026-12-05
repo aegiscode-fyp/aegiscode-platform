@@ -5,6 +5,6 @@ import { ScansView } from "@/features/findings/components/scans-view";
 export const metadata: Metadata = { title: "Scans" };
 
 export default async function ScansPage({ params }: PageProps<"/orgs/[orgId]/projects/[projectId]/scans">) {
-  const { projectId } = await params;
-  return <ScansView projectId={projectId} />;
+  const { orgId, projectId } = await params;
+  return <ScansView orgId={orgId} projectId={projectId} />;
 }

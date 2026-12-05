@@ -4,6 +4,21 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: compare scans (F6) and new findings filters (B6)
+
+Demo project with three scans: full (SAST+DAST), full (SAST+DAST), partial (SAST only).
+
+| Check | Result |
+|---|---|
+| Scan history: each row has "Findings" and "Compare" (with the scan before); header has "Compare scans" | ✅ |
+| Compare full → full: New (2), Fixed (2), Unchanged (2); the fixed rows are the two findings that went away | ✅ |
+| Compare full → partial: tab says "Not reported (3)" with a note that this does not mean fixed | ✅ |
+| "Findings" link of a scan opens Findings with a "Showing the findings reported by one scan" bar and all statuses | ✅ |
+| Search "routes" narrows the list to the two findings under `src/routes/`; URL keeps `q=routes` | ✅ |
+| CWE and Type menus list only the values in the project, with counts | ✅ |
+| Breadcrumb shows Scans › Compare | ✅ after fix |
+| No console errors | ✅ |
+
 ## 5 Dec 2026: report export (B8 / F8) and Reports page
 
 | Check | Result |

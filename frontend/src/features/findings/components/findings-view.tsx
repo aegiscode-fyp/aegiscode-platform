@@ -1,6 +1,7 @@
 "use client";
 
-import { BugIcon, ChevronLeftIcon, ChevronRightIcon, ListFilterIcon, XIcon } from "lucide-react";
+import { BugIcon, ChevronLeftIcon, ChevronRightIcon, HistoryIcon, ListFilterIcon, XIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
@@ -16,30 +17,18 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useFindings, type FindingFilters } from "@/features/findings/api";
-import {
-  EngineBadges,
-  SeverityBadge,
-  StatusBadge,
-  formatVulnerabilityType,
-  statusLabel,
-} from "@/features/findings/components/badges";
+import { useFindingFacets, useFindings, type FindingFilters } from "@/features/findings/api";
+import { formatVulnerabilityType, statusLabel } from "@/features/findings/components/badges";
 import { FilterMenu } from "@/features/findings/components/filter-menu";
 import { FindingSheet } from "@/features/findings/components/finding-sheet";
+import { FindingsTable } from "@/features/findings/components/findings-table";
+import { SearchBox } from "@/features/findings/components/search-box";
 import { OWASP_CODES, useFindingFilters } from "@/features/findings/hooks/use-finding-filters";
-import { formatLocation, owaspOf, type OwaspEdition } from "@/features/findings/owasp";
+import type { OwaspEdition } from "@/features/findings/owasp";
 import { useProject } from "@/features/projects/api";
 import { errorMessage } from "@/lib/api/errors";
 import { ENGINES, FINDING_STATUSES, SEVERITIES } from "@/lib/api/types";
-import { plural, timeAgo } from "@/lib/format";
+import { plural } from "@/lib/format";
 
 const SORT_LABELS: Record<FindingFilters["sort"], string> = {
   severity: "Severity",
@@ -51,6 +40,12 @@ export function FindingsView({ projectId }: { projectId: string }) {
   const project = useProject(projectId);
   const { filters, setFilters, reset } = useFindingFilters();
   const findings = useFindings(projectId, filters);
+  const facets = useFindingFacets(projectId);
+  const typeCounts = new Map((facets.data?.types ?? []).map((f) => [f.value ?? "", f.count]));
+  const cweCounts = new Map((facets.data?.cwes ?? []).map((f) => [f.value ?? "none", f.count]));
+  // A value chosen in the URL stays selectable even if no finding has it any more.
+  const typeOptions = [...new Set([...typeCounts.keys(), ...filters.type])];
+  const cweOptions = [...new Set([...cweCounts.keys(), ...filters.cwe])];
   const [selected, setSelected] = useState<string | null>(null);
   // Inside <Suspense>, this view hydrates after the sidebar may already have loaded the project:
   // keep the server's (read-only) output until hydration is done to avoid a mismatch.
@@ -60,7 +55,14 @@ export function FindingsView({ projectId }: { projectId: string }) {
   const total = findings.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / filters.pageSize));
   const filtered =
-    filters.severity.length + filters.engine.length + filters.owasp.length > 0 ||
+    filters.severity.length +
+      filters.engine.length +
+      filters.owasp.length +
+      filters.type.length +
+      filters.cwe.length >
+      0 ||
+    filters.q.trim() !== "" ||
+    filters.scan !== null ||
     [...filters.status].sort().join() !== "confirmed,open";
 
   return (
@@ -81,7 +83,26 @@ export function FindingsView({ projectId }: { projectId: string }) {
         }
       />
 
+      {filters.scan ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+          <HistoryIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <span>Showing the findings reported by one scan.</span>
+          <Button variant="link" size="sm" className="h-auto p-0" asChild>
+            <Link href="scans">Scan history</Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setFilters({ scan: null })}>
+            Show all findings <XIcon />
+          </Button>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-2">
+        <SearchBox
+          value={filters.q}
+          onChange={(q) => setFilters({ q })}
+          label="Search file path or endpoint"
+          placeholder="Search path or endpoint…"
+        />
         <ListFilterIcon className="size-4 text-muted-foreground" aria-hidden="true" />
         <FilterMenu
           label="Severity"
@@ -109,6 +130,30 @@ export function FindingsView({ projectId }: { projectId: string }) {
           selected={filters.owasp}
           onChange={(owasp) => setFilters({ owasp })}
           renderOption={(code) => (code === "unmapped" ? "Not mapped" : `${code}:${filters.owaspEdition}`)}
+        />
+        <FilterMenu
+          label="Type"
+          options={typeOptions}
+          selected={filters.type}
+          onChange={(type) => setFilters({ type })}
+          renderOption={(value) => (
+            <span className="flex w-full justify-between gap-3">
+              {formatVulnerabilityType(value)}
+              <span className="tabular-nums text-muted-foreground">{typeCounts.get(value) ?? 0}</span>
+            </span>
+          )}
+        />
+        <FilterMenu
+          label="CWE"
+          options={cweOptions}
+          selected={filters.cwe}
+          onChange={(cwe) => setFilters({ cwe })}
+          renderOption={(value) => (
+            <span className="flex w-full justify-between gap-3">
+              {value === "none" ? "No CWE" : value}
+              <span className="tabular-nums text-muted-foreground">{cweCounts.get(value) ?? 0}</span>
+            </span>
+          )}
         />
         <Tabs
           value={filters.owaspEdition}
@@ -172,67 +217,12 @@ export function FindingsView({ projectId }: { projectId: string }) {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader className="bg-muted/40">
-              <TableRow>
-                <TableHead className="w-28">Severity</TableHead>
-                <TableHead>Vulnerability</TableHead>
-                <TableHead className="hidden md:table-cell">OWASP {filters.owaspEdition}</TableHead>
-                <TableHead className="hidden lg:table-cell">Engines</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Last seen</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className={findings.isPlaceholderData ? "opacity-60" : undefined}>
-              {findings.data.items.map((finding) => {
-                const location = formatLocation(finding.location);
-                return (
-                <TableRow
-                  key={finding.id}
-                  className="cursor-pointer"
-                  onClick={() => setSelected(finding.id)}
-                >
-                  <TableCell>
-                    <SeverityBadge severity={finding.severity} />
-                  </TableCell>
-                  <TableCell>
-                    {/* Real button for keyboard and screen-reader users; the row click is a shortcut. */}
-                    <button
-                      type="button"
-                      className="text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setSelected(finding.id);
-                      }}
-                    >
-                      {formatVulnerabilityType(finding.vulnerabilityType)}
-                    </button>
-                    <p
-                      className="max-w-md truncate font-mono text-xs text-muted-foreground"
-                      title={location ?? finding.fingerprint}
-                    >
-                      {finding.cwe ?? "No CWE"} · {location ?? finding.fingerprint.slice(0, 12)}
-                    </p>
-                  </TableCell>
-                  <TableCell className="hidden max-w-56 truncate text-sm text-muted-foreground md:table-cell">
-                    {owaspOf(finding, filters.owaspEdition).label ?? "—"}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">
-                    <EngineBadges engines={finding.reportingEngines} />
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={finding.status} />
-                  </TableCell>
-                  <TableCell className="hidden text-right text-sm text-muted-foreground sm:table-cell">
-                    {timeAgo(finding.lastSeenAt)}
-                  </TableCell>
-                </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <FindingsTable
+          items={findings.data.items}
+          owaspEdition={filters.owaspEdition}
+          onSelect={setSelected}
+          dimmed={findings.isPlaceholderData}
+        />
       )}
 
       {findings.data && total > 0 ? (

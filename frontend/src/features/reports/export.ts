@@ -16,7 +16,8 @@ const SAFE_FILENAME = /^[A-Za-z0-9._-]{1,120}$/;
 
 export type ExportOptions = {
   standard?: ComplianceStandard;
-  filters?: Pick<FindingFilters, "severity" | "status" | "engine" | "owasp" | "owaspEdition">;
+  filters?: Pick<FindingFilters, "severity" | "status" | "engine" | "owasp" | "owaspEdition"> &
+    Partial<Pick<FindingFilters, "type" | "cwe" | "q" | "scan">>;
 };
 
 export function exportQuery(format: ExportFormat, { standard, filters }: ExportOptions = {}): URLSearchParams {
@@ -29,6 +30,10 @@ export function exportQuery(format: ExportFormat, { standard, filters }: ExportO
     filters.engine.forEach((v) => query.append("engine", v));
     filters.owasp.forEach((v) => query.append("owasp", v));
     query.set("owaspEdition", filters.owaspEdition);
+    filters.type?.forEach((v) => query.append("type", v));
+    filters.cwe?.forEach((v) => query.append("cwe", v));
+    if (filters.q?.trim()) query.set("q", filters.q.trim());
+    if (filters.scan) query.set("scan", filters.scan);
   }
   return query;
 }

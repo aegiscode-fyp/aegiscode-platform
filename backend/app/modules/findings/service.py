@@ -3,22 +3,32 @@
 from beanie import PydanticObjectId
 
 from app.api.access import ProjectContext
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, UnprocessableError
 from app.modules.compliance.owasp import owasp_label
 from app.modules.findings.models import Finding, ScanSubmission, StatusChange
-from app.modules.findings.repository import FindingFilter, FindingRepository, ScanRepository
+from app.modules.findings.repository import (
+    FindingFilter,
+    FindingRepository,
+    Fingerprints,
+    ScanRepository,
+)
 from app.modules.findings.schemas import (
+    FacetValue,
     FindingDetailOut,
+    FindingFacetsOut,
     FindingOut,
     FindingSort,
     LocationOut,
+    ScanCompareOut,
     ScanOut,
     StatusChangeOut,
 )
 from app.modules.reports.snapshots import record_snapshot
 from app.modules.users.repository import UserRepository
-from app.shared.enums import FindingStatus
+from app.shared.enums import FindingStatus, ScanScope
 from app.shared.schemas import Page
+
+COMPARE_LIST_LIMIT = 500
 
 
 class FindingService:
@@ -35,6 +45,51 @@ class FindingService:
         items, total = await self.findings.list(flt, sort, (page - 1) * page_size, page_size)
         return Page[FindingOut](
             items=[to_finding_out(f) for f in items], total=total, page=page, page_size=page_size
+        )
+
+    async def scan_fingerprints(
+        self, ctx: ProjectContext, scan_id: PydanticObjectId
+    ) -> Fingerprints:
+        """The findings one scan reported, to show only those (a link from the scan history)."""
+        return (await self._scan(ctx, scan_id)).fingerprints
+
+    async def facets(self, ctx: ProjectContext) -> FindingFacetsOut:
+        rows = await self.findings.facets(ctx.project_id)
+        return FindingFacetsOut(
+            types=[FacetValue(value=v, count=n) for v, n in rows["types"] if v is not None],
+            cwes=[FacetValue(value=v, count=n) for v, n in rows["cwes"]],
+        )
+
+    async def compare_scans(
+        self, ctx: ProjectContext, first_id: PydanticObjectId, second_id: PydanticObjectId
+    ) -> ScanCompareOut:
+        if first_id == second_id:
+            raise UnprocessableError("Pick two different scans.", code="same_scan")
+        first, second = await self._scan(ctx, first_id), await self._scan(ctx, second_id)
+        older, newer = sorted((first, second), key=lambda s: (s.received_at, str(s.id)))
+        before, after = set(older.fingerprints), set(newer.fingerprints)
+        new, fixed = sorted(after - before), sorted(before - after)
+        engines_covered = set(older.engines) <= set(newer.engines) - set(newer.incomplete_engines)
+        return ScanCompareOut(
+            older=to_scan_out(older),
+            newer=to_scan_out(newer),
+            new=[
+                to_finding_out(f)
+                for f in await self.findings.by_fingerprints(
+                    ctx.project_id, new, COMPARE_LIST_LIMIT
+                )
+            ],
+            fixed=[
+                to_finding_out(f)
+                for f in await self.findings.by_fingerprints(
+                    ctx.project_id, fixed, COMPARE_LIST_LIMIT
+                )
+            ],
+            new_total=len(new),
+            fixed_total=len(fixed),
+            unchanged_total=len(before & after),
+            fixed_is_certain=newer.scope is ScanScope.FULL and engines_covered,
+            list_limit=COMPARE_LIST_LIMIT,
         )
 
     async def get(self, ctx: ProjectContext, finding_id: PydanticObjectId) -> FindingDetailOut:
@@ -80,6 +135,9 @@ class FindingService:
             raise NotFoundError("Finding not found.")
         return finding
 
+    async def _scan(self, ctx: ProjectContext, scan_id: PydanticObjectId) -> ScanSubmission:
+        return await get_scan(self.scans, ctx, scan_id)
+
     async def _detail(self, ctx: ProjectContext, finding: Finding) -> FindingDetailOut:
         user_ids = {c.changed_by for c in finding.status_history if c.changed_by is not None}
         users = await self.users.get_many(user_ids) if user_ids else {}
@@ -103,6 +161,22 @@ class FindingService:
             status_history=history,
             times_seen=times_seen,
         )
+
+
+async def get_scan(
+    scans: ScanRepository, ctx: ProjectContext, scan_id: PydanticObjectId
+) -> ScanSubmission:
+    """A completed scan of this project; any other id (other project, unknown) is not found."""
+    scan = await scans.get_in_project(ctx.project_id, scan_id)
+    if scan is None:
+        raise NotFoundError("Scan not found.")
+    return scan
+
+
+async def scan_fingerprints(
+    scans: ScanRepository, ctx: ProjectContext, scan_id: PydanticObjectId
+) -> Fingerprints:
+    return (await get_scan(scans, ctx, scan_id)).fingerprints
 
 
 def to_finding_out(finding: Finding) -> FindingOut:

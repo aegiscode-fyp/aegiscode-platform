@@ -13,6 +13,12 @@ export interface FindingFilters {
   engine: Engine[];
   owasp: string[];
   owaspEdition: OwaspEdition;
+  type: string[];
+  cwe: string[];
+  /** Text searched in the file path and endpoint. */
+  q: string;
+  /** Only the findings this scan reported (a link from the scan history). */
+  scan: string | null;
   sort: "severity" | "lastSeen" | "firstSeen";
   page: number;
   pageSize: number;
@@ -24,7 +30,11 @@ export const findingKeys = {
   all: (projectId: string) => ["projects", projectId, "findings"] as const,
   detail: (projectId: string, findingId: string) =>
     ["projects", projectId, "findings", "detail", findingId] as const,
-  scans: (projectId: string, page: number) => ["projects", projectId, "scans", page] as const,
+  facets: (projectId: string) => ["projects", projectId, "findings", "facets"] as const,
+  scans: (projectId: string, page: number, pageSize = 20) =>
+    ["projects", projectId, "scans", page, pageSize] as const,
+  compare: (projectId: string, from: string, to: string) =>
+    ["projects", projectId, "scans", "compare", from, to] as const,
 };
 
 export function useFindings(projectId: string, filters: FindingFilters) {
@@ -41,6 +51,10 @@ export function useFindings(projectId: string, filters: FindingFilters) {
               engine: filters.engine.length ? filters.engine : undefined,
               owasp: filters.owasp.length ? filters.owasp : undefined,
               owaspEdition: filters.owaspEdition,
+              type: filters.type.length ? filters.type : undefined,
+              cwe: filters.cwe.length ? filters.cwe : undefined,
+              q: filters.q || undefined,
+              scan: filters.scan ?? undefined,
               sort: filters.sort,
               page: filters.page,
               pageSize: filters.pageSize,
@@ -91,15 +105,42 @@ export function useChangeFindingStatus(projectId: string) {
   });
 }
 
-export function useScans(projectId: string, page: number) {
+export function useScans(projectId: string, page: number, pageSize = 20) {
   return useQuery({
-    queryKey: findingKeys.scans(projectId, page),
+    queryKey: findingKeys.scans(projectId, page, pageSize),
     queryFn: () =>
       unwrap(
         api.GET("/api/v1/projects/{project_id}/scans", {
-          params: { path: { project_id: projectId }, query: { page, pageSize: 20 } },
+          params: { path: { project_id: projectId }, query: { page, pageSize } },
         }),
       ),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFindingFacets(projectId: string) {
+  return useQuery({
+    queryKey: findingKeys.facets(projectId),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/projects/{project_id}/findings/facets", {
+          params: { path: { project_id: projectId } },
+        }),
+      ),
+    staleTime: 60_000,
+  });
+}
+
+export function useScanComparison(projectId: string, from: string | null, to: string | null) {
+  return useQuery({
+    queryKey: findingKeys.compare(projectId, from ?? "", to ?? ""),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/projects/{project_id}/scans/compare", {
+          params: { path: { project_id: projectId }, query: { from: from ?? "", to: to ?? "" } },
+        }),
+      ),
+    enabled: from !== null && to !== null && from !== to,
     placeholderData: keepPreviousData,
   });
 }

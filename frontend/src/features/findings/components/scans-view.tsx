@@ -1,6 +1,7 @@
 "use client";
 
-import { ActivityIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ActivityIcon, ChevronLeftIcon, ChevronRightIcon, GitCompareArrowsIcon, ListIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
@@ -27,7 +28,8 @@ function durationLabel(start: string, end: string): string {
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
 
-export function ScansView({ projectId }: { projectId: string }) {
+export function ScansView({ orgId, projectId }: { orgId: string; projectId: string }) {
+  const base = `/orgs/${orgId}/projects/${projectId}`;
   const [page, setPage] = useState(1);
   const scans = useScans(projectId, page);
   const total = scans.data?.total ?? 0;
@@ -35,7 +37,19 @@ export function ScansView({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Scans" description="Every result submitted by the scanner, newest first." />
+      <PageHeader
+        title="Scans"
+        description="Every result submitted by the scanner, newest first."
+        actions={
+          total >= 2 ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`${base}/scans/compare`}>
+                <GitCompareArrowsIcon /> Compare scans
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
       {scans.isError ? (
         <ErrorState message={errorMessage(scans.error)} onRetry={() => void scans.refetch()} />
@@ -62,10 +76,16 @@ export function ScansView({ projectId }: { projectId: string }) {
                 <TableHead className="hidden sm:table-cell">Changes</TableHead>
                 <TableHead className="hidden lg:table-cell">Source</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Duration</TableHead>
+                <TableHead className="w-0">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className={scans.isPlaceholderData ? "opacity-60" : undefined}>
-              {scans.data.items.map((scan) => (
+              {scans.data.items.map((scan, index) => {
+                // The scan just before this one: next in this page, or the first of the next page.
+                const previous = scans.data.items[index + 1];
+                return (
                 <TableRow key={scan.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -129,8 +149,31 @@ export function ScansView({ projectId }: { projectId: string }) {
                       </p>
                     ) : null}
                   </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link
+                          href={`${base}/findings?scan=${scan.id}&status=all`}
+                          aria-label={`Findings reported by the scan of ${formatDateTime(scan.receivedAt)}`}
+                        >
+                          <ListIcon /> <span className="hidden xl:inline">Findings</span>
+                        </Link>
+                      </Button>
+                      {previous ? (
+                        <Button variant="ghost" size="sm" asChild>
+                          <Link
+                            href={`${base}/scans/compare?from=${previous.id}&to=${scan.id}`}
+                            aria-label={`Compare the scan of ${formatDateTime(scan.receivedAt)} with the one before`}
+                          >
+                            <GitCompareArrowsIcon /> <span className="hidden xl:inline">Compare</span>
+                          </Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         </div>

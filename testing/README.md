@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **306**: 257 backend + 3 performance/sample + 46 frontend (all passing) |
+| Automated tests | **347**: 284 backend + 3 performance/sample + 60 frontend (all passing) |
 | Backend coverage | **92.7%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -50,12 +50,15 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
   test_ingest_contract_v11.py  60   the scanner contract field by field (zero-upload rules)
   test_reports.py              16   summary, trends, OWASP 2021/2025 compliance, scanner-rule mapping
   test_export.py               24   PDF/JSON export, no partial file, CSRF, escaping, SSRF guard
+  test_scan_compare_filters.py 27   compare two scans (new/fixed/unchanged), type/CWE/path/scan filters
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
   export.test.ts                    download flow: file name, type and %PDF checks, no file on error
   export-menu.test.tsx              one export at a time, "Generating…", error toast
   reports-view.test.tsx             recent exports, empty and error states, names shown as text
+  compare-scans-view.test.tsx       compare tabs, honest "Not reported", invalid ids ignored
+  finding-filters.test.tsx          URL filters validated, search box delay, export query
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
 
@@ -68,6 +71,8 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | FR-21–FR-24: accounts, organizations, members, roles | `test_auth`, `test_organizations`, `test_invitations`, `test_google_auth`, `test_github_auth` |
 | FR-10 / FR-12: zero-upload, anonymized findings only | `test_ingest_contract_v11` (unknown fields refused, path rules, hashed paths) |
 | FR-22: history kept across scans | `test_ingest_findings` (new, fixed, reopened; partial scans never mark fixed) |
+| FR-22 / UC-07 step 6: compare earlier results with the current one | `test_scan_compare_filters` (`test_compare_*`, `test_fixed_is_only_certain_after_a_complete_full_scan`), `compare-scans-view.test.tsx` |
+| FR-23: filter findings (severity, status, engine, OWASP, type, CWE, path, scan) | `test_scan_compare_filters` (`test_filter_*`, `test_facets_*`), `finding-filters.test.tsx` |
 | FR-25: trends over time | `test_reports` (daily and per-scan trend, carry-forward, live last point) |
 | FR-26: OWASP Top 10 / CWE mapping | `test_reports` (2021 and 2025 editions, compared with the scanner's 52 rules) |
 | FR-27: export as PDF and JSON | `test_export`, `export.test.ts`, `export-menu.test.tsx` |
@@ -83,12 +88,12 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | CSRF | `test_write_without_csrf_token_is_blocked`, `test_write_with_wrong_csrf_token_is_blocked`, `test_write_without_origin_or_referer_is_blocked`, `test_a_plain_link_cannot_export` |
 | Session theft / reuse | `test_refresh_token_reuse_revokes_every_session`, `test_logout_revokes_the_session_server_side`, `test_password_change_signs_out_other_sessions` |
 | Cookie flags | `test_signup_creates_user_and_sets_secure_cookies`, `test_production_cookies_use_secure_prefixes` |
-| NoSQL injection | `test_login_operator_injection_is_rejected`, `test_signup_rejects_operator_injection_and_unknown_fields`, export filter `{"$ne": ""}` case |
-| XSS / HTML injection | `test_pdf_escapes_project_names`, `test_user_supplied_names_are_escaped_in_html`, `test_invitation_email_escapes_names`, `reports-view.test.tsx` |
+| NoSQL injection | `test_login_operator_injection_is_rejected`, `test_signup_rejects_operator_injection_and_unknown_fields`, export filter `{"$ne": ""}` case, `test_search_text_is_literal` (regex and `$` operators in the search box), `test_filter_values_are_validated` |
+| XSS / HTML injection | `test_pdf_escapes_project_names`, `test_user_supplied_names_are_escaped_in_html`, `test_invitation_email_escapes_names`, `reports-view.test.tsx`, `compare-scans-view.test.tsx` (file path with `<img onerror>`), search text escaped in the PDF |
 | SSRF / local file read (PDF) | `test_pdf_renderer_never_fetches_external_resources` |
 | Open redirect | `test_open_redirect_is_blocked`, `safeNextPath` tests |
 | OAuth attacks | wrong/missing state, cross-provider state, nonce, `test_github_pre_account_takeover_is_defused` |
-| Access control (IDOR) | `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route |
+| Access control (IDOR) | `test_findings_are_isolated_between_projects`, strangers get 404 on every report/export route, `test_compare_rejects_bad_scan_ids` (a scan of another project is not found) |
 | Brute force / abuse | login, forgot-password, resend, ingest and export rate limits; body size limits |
 | Header injection | `test_slugify` (file name in Content-Disposition), `test_links_use_the_configured_origin_not_the_host_header` |
 | Security headers | `test_security_headers_present` |
@@ -104,6 +109,8 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Visual check of the PDF | Page header and footer fell back to a serif font | Font set on the page margins |
 | Security review | `?error=constructor` in the URL could reach `Object.prototype` | Allow-list lookup with `Object.hasOwn` |
 | Code review | A linked GitHub user was refused when their GitHub e-mail became unverified | Look up by GitHub id first; e-mail checks only when linking or creating |
+| Code review | With the new type/CWE/path filters, Export would have listed more findings than the screen shows | Export accepts the same filters and names them in the PDF |
+| Browser check | The compare page breadcrumb stopped at the project name | Breadcrumb shows Scans › Compare |
 
 ## Samples
 

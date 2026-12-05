@@ -17,6 +17,7 @@ export type Engine = Schemas["Engine"];
 export type Scan = Schemas["ScanOut"];
 export type FindingsPage = Schemas["Page_FindingOut_"];
 export type ScansPage = Schemas["Page_ScanOut_"];
+export type ScanComparison = Schemas["ScanCompareOut"];
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"];
 export const FINDING_STATUSES: FindingStatus[] = ["open", "confirmed", "dismissed", "fixed"];

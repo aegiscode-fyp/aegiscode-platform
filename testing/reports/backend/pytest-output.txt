@@ -1,27 +1,28 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+platform linux -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0
 rootdir: backend
 configfile: pyproject.toml
 testpaths: tests
 plugins: html-4.2.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.14.9, metadata-3.1.1, cov-7.1.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
-collected 260 items / 3 deselected / 257 selected
+collected 287 items / 3 deselected / 284 selected
 
-tests/test_auth.py ............................                          [ 10%]
-tests/test_email_flows.py ...................                            [ 18%]
-tests/test_export.py ........................                            [ 27%]
-tests/test_github_auth.py ..............................                 [ 39%]
-tests/test_google_auth.py ................                               [ 45%]
-tests/test_ingest_contract_v11.py ...................................... [ 60%]
-......................                                                   [ 68%]
-tests/test_ingest_findings.py ......................................     [ 83%]
-tests/test_invitations.py ........                                       [ 86%]
-tests/test_organizations.py ..................                           [ 93%]
-tests/test_reports.py ................                                   [100%]
+tests/test_auth.py ............................                          [  9%]
+tests/test_email_flows.py ...................                            [ 16%]
+tests/test_export.py ........................                            [ 25%]
+tests/test_github_auth.py ..............................                 [ 35%]
+tests/test_google_auth.py ................                               [ 41%]
+tests/test_ingest_contract_v11.py ...................................... [ 54%]
+......................                                                   [ 62%]
+tests/test_ingest_findings.py ......................................     [ 75%]
+tests/test_invitations.py ........                                       [ 78%]
+tests/test_organizations.py ..................                           [ 84%]
+tests/test_reports.py ................                                   [ 90%]
+tests/test_scan_compare_filters.py ...........................           [100%]
 
 - generated xml file: testing/reports/backend/junit.xml -
 ================================ tests coverage ================================
-_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+_______________ coverage: platform linux, python 3.15.2-final-0 ________________
 
 Name                                      Stmts   Miss Branch BrPart  Cover
 ---------------------------------------------------------------------------
@@ -67,10 +68,10 @@ app/modules/email/mailer.py                  54     20      4      1    60%
 app/modules/email/templates.py               35      0      2      1    97%
 app/modules/findings/__init__.py              0      0      0      0   100%
 app/modules/findings/models.py               39      0      0      0   100%
-app/modules/findings/repository.py           52      1     10      1    97%
-app/modules/findings/router.py               31      0      0      0   100%
-app/modules/findings/schemas.py              18      0      0      0   100%
-app/modules/findings/service.py              51      0      4      1    98%
+app/modules/findings/repository.py           78      0     22      0   100%
+app/modules/findings/router.py               36      0      0      0   100%
+app/modules/findings/schemas.py              28      0      0      0   100%
+app/modules/findings/service.py              75      0      8      1    99%
 app/modules/ingest/__init__.py                0      0      0      0   100%
 app/modules/ingest/router.py                 30      0      4      0   100%
 app/modules/ingest/schemas.py               110      3     40      3    96%
@@ -98,8 +99,8 @@ app/modules/reports/export.py                87      1     10      1    98%
 app/modules/reports/models.py                22      0      0      0   100%
 app/modules/reports/renderer.py              42      0      4      1    98%
 app/modules/reports/repository.py            33      0      2      1    97%
-app/modules/reports/router.py                44      0      0      0   100%
-app/modules/reports/schemas.py               32      0      0      0   100%
+app/modules/reports/router.py                47      0      0      0   100%
+app/modules/reports/schemas.py               37      0      0      0   100%
 app/modules/reports/service.py               72      0      8      0   100%
 app/modules/reports/snapshots.py             17      0      0      0   100%
 app/modules/users/__init__.py                 0      0      0      0   100%
@@ -111,8 +112,8 @@ app/shared/enums.py                          33      0      0      0   100%
 app/shared/schemas.py                        14      0      0      0   100%
 app/shared/time.py                            3      0      0      0   100%
 ---------------------------------------------------------------------------
-TOTAL                                      3036    164    400     62    93%
+TOTAL                                      3109    163    416     61    93%
 Coverage HTML written to dir testing/reports/backend/coverage
 Coverage JSON written to file testing/reports/backend/coverage.json
 - Generated html report: file://testing/reports/backend/report.html -
-====================== 257 passed, 3 deselected in 31.27s ======================
+====================== 284 passed, 3 deselected in 35.45s ======================

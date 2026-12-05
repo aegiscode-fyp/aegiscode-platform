@@ -556,6 +556,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/findings/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finding Facets */
+        get: operations["finding_facets_api_v1_projects__project_id__findings_facets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/findings/{finding_id}": {
         parameters: {
             query?: never;
@@ -599,6 +616,23 @@ export interface paths {
         };
         /** List Scans */
         get: operations["list_scans_api_v1_projects__project_id__scans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/scans/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare Scans */
+        get: operations["compare_scans_api_v1_projects__project_id__scans_compare_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -831,6 +865,13 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** FacetValue */
+        FacetValue: {
+            /** Value */
+            value: string | null;
+            /** Count */
+            count: number;
+        };
         /** FindingDetailOut */
         FindingDetailOut: {
             id: string;
@@ -871,6 +912,16 @@ export interface components {
             statusHistory: components["schemas"]["StatusChangeOut"][];
             /** Timesseen */
             timesSeen: number;
+        };
+        /**
+         * FindingFacetsOut
+         * @description Values present in the project, so the filters only offer options that match something.
+         */
+        FindingFacetsOut: {
+            /** Types */
+            types: components["schemas"]["FacetValue"][];
+            /** Cwes */
+            cwes: components["schemas"]["FacetValue"][];
         };
         /** FindingOut */
         FindingOut: {
@@ -1190,6 +1241,32 @@ export interface components {
          * @enum {string}
          */
         Role: "admin" | "viewer";
+        /**
+         * ScanCompareOut
+         * @description What changed between two scans (FR-22, UC-07 step 6). ``older`` is always the earlier one.
+         *
+         *     ``fixed`` lists findings the earlier scan reported and the later one did not. They count as
+         *     fixed only when ``fixed_is_certain``: the later scan was a full scan that ran, without
+         *     warnings, every engine the earlier one ran. Otherwise they may simply not have been scanned.
+         */
+        ScanCompareOut: {
+            older: components["schemas"]["ScanOut"];
+            newer: components["schemas"]["ScanOut"];
+            /** New */
+            new: components["schemas"]["FindingOut"][];
+            /** Fixed */
+            fixed: components["schemas"]["FindingOut"][];
+            /** Newtotal */
+            newTotal: number;
+            /** Fixedtotal */
+            fixedTotal: number;
+            /** Unchangedtotal */
+            unchangedTotal: number;
+            /** Fixediscertain */
+            fixedIsCertain: boolean;
+            /** Listlimit */
+            listLimit: number;
+        };
         /** ScanOut */
         ScanOut: {
             id: string;
@@ -2723,6 +2800,10 @@ export interface operations {
                 engine?: components["schemas"]["Engine"][] | null;
                 owasp?: string[] | null;
                 owaspEdition?: "2021" | "2025";
+                type?: string[] | null;
+                cwe?: string[] | null;
+                q?: string | null;
+                scan?: components["schemas"]["PydanticObjectId"] | null;
                 sort?: components["schemas"]["FindingSort"];
                 page?: number;
                 pageSize?: number;
@@ -2742,6 +2823,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_FindingOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finding_facets_api_v1_projects__project_id__findings_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingFacetsOut"];
                 };
             };
             /** @description Validation Error */
@@ -2844,6 +2956,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ScanOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_scans_api_v1_projects__project_id__scans_compare_get: {
+        parameters: {
+            query: {
+                from: components["schemas"]["PydanticObjectId"];
+                to: components["schemas"]["PydanticObjectId"];
+            };
+            header?: never;
+            path: {
+                project_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanCompareOut"];
                 };
             };
             /** @description Validation Error */
@@ -2965,6 +3111,10 @@ export interface operations {
                 engine?: components["schemas"]["Engine"][] | null;
                 owasp?: string[] | null;
                 owaspEdition?: "2021" | "2025";
+                type?: string[] | null;
+                cwe?: string[] | null;
+                q?: string | null;
+                scan?: components["schemas"]["PydanticObjectId"] | null;
             };
             header?: never;
             path: {
