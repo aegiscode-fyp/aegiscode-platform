@@ -4,6 +4,18 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 5 Dec 2026: project delete (B4), Activity / audit log (B6), JSON logs (B9)
+
+Throwaway account with one project, one scan and one status change.
+
+| Check | Result |
+|---|---|
+| Sidebar shows "Activity" for the admin; page lists project created, key created (prefix only), status change with its note | ✅ |
+| Project settings: "Delete project" button disabled until the name is typed | ✅ |
+| Delete: toast, back to the organization, project list empty, no console errors | ✅ |
+| Activity then shows "deleted project … with 2 findings and 1 scan" | ✅ after fix (plural) |
+| API with `LOG_FORMAT=json`: one JSON line per request with request id, route template, status and duration; `X-Request-ID` reaches the browser through the Next.js proxy | ✅ |
+
 ## 5 Dec 2026: compare scans (F6) and new findings filters (B6)
 
 Demo project with three scans: full (SAST+DAST), full (SAST+DAST), partial (SAST only).

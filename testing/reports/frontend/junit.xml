@@ -1,135 +1,151 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="60" failures="0" errors="0" time="1.730210848">
-    <testsuite name="tests/unit/compare-scans-view.test.tsx" timestamp="2026-12-05T06:58:00.179Z" hostname="unknown" tests="7" failures="0" errors="0" skipped="0" time="0.599583085">
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; compares the latest scan with the one before by default" time="0.258261672">
+<testsuites name="vitest tests" tests="66" failures="0" errors="0" time="3.867836347">
+    <testsuite name="tests/unit/activity-view.test.tsx" timestamp="2026-12-05T07:28:19.797Z" hostname="unknown" tests="4" failures="0" errors="0" skipped="0" time="0.430664333">
+        <testcase classname="tests/unit/activity-view.test.tsx" name="describeAuditEvent &gt; writes a sentence for each kind of entry" time="0.006014092">
         </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; renders locations as text, never as HTML" time="0.061098187">
+        <testcase classname="tests/unit/activity-view.test.tsx" name="ActivityView &gt; lists entries with actor, sentence, note and project link; user text stays text" time="0.346037411">
         </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; says &quot;Not reported&quot; instead of &quot;Fixed&quot; when the later scan cannot prove a fix" time="0.122282641">
+        <testcase classname="tests/unit/activity-view.test.tsx" name="ActivityView &gt; tells non-admins the log is for admins and does not load it" time="0.008774129">
         </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; uses scans from the URL and ignores invalid ids" time="0.065603921">
-        </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; asks for two different scans" time="0.032254133">
-        </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; explains when there are not enough scans" time="0.006005065">
-        </testcase>
-        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; shows API errors with a retry" time="0.051415453">
+        <testcase classname="tests/unit/activity-view.test.tsx" name="ActivityView &gt; shows an empty state" time="0.066088465">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/export-menu.test.tsx" timestamp="2026-12-05T06:58:00.181Z" hostname="unknown" tests="2" failures="0" errors="0" skipped="0" time="0.490244362">
-        <testcase classname="tests/unit/export-menu.test.tsx" name="ExportMenu &gt; shows Generating… and blocks a second export until the first one finishes" time="0.392371285">
+    <testsuite name="tests/unit/compare-scans-view.test.tsx" timestamp="2026-12-05T07:28:19.800Z" hostname="unknown" tests="7" failures="0" errors="0" skipped="0" time="0.806666476">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; compares the latest scan with the one before by default" time="0.335313943">
         </testcase>
-        <testcase classname="tests/unit/export-menu.test.tsx" name="ExportMenu &gt; shows the E5 error toast when the export fails" time="0.094534591">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; renders locations as text, never as HTML" time="0.105671963">
         </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/export.test.ts" timestamp="2026-12-05T06:58:00.182Z" hostname="unknown" tests="15" failures="0" errors="0" skipped="0" time="0.104450662">
-        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; sends only the format and standard from Overview / Compliance" time="0.005733053">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; says &quot;Not reported&quot; instead of &quot;Fixed&quot; when the later scan cannot prove a fix" time="0.16154921">
         </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; sends the findings filters from the Findings screen" time="0.004193196">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; uses scans from the URL and ignores invalid ids" time="0.092449387">
         </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; turns an empty status choice into every status, as the Findings screen means it" time="0.000764365">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; asks for two different scans" time="0.048643386">
         </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; uses the API&apos;s file name" time="0.001131484">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; explains when there are not enough scans" time="0.006527539">
         </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;../../etc/passwd.pdf&quot;" time="0.000634847">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;report.exe&quot;" time="0.000354009">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;a b.pdf&quot;" time="0.000251536">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for null" time="0.000227071">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves the complete PDF under the API&apos;s file name and sends the CSRF header" time="0.062763161">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 500 JSON error" time="0.006870971">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 200 with the wrong type (e.g. an HTML error page)" time="0.003016014">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 200 &apos;PDF&apos; that is not a PDF" time="0.0038104">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on an empty file" time="0.003849488">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing when the network fails" time="0.003906604">
-        </testcase>
-        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; refuses a project id that is not an ObjectId (no path tricks)" time="0.001100214">
+        <testcase classname="tests/unit/compare-scans-view.test.tsx" name="CompareScansView &gt; shows API errors with a retry" time="0.053395424">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/finding-filters.test.tsx" timestamp="2026-12-05T06:58:00.184Z" hostname="unknown" tests="7" failures="0" errors="0" skipped="0" time="0.248489951">
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; keeps valid type, CWE, search and scan values" time="0.027800816">
+    <testsuite name="tests/unit/delete-project-card.test.tsx" timestamp="2026-12-05T07:28:19.801Z" hostname="unknown" tests="2" failures="0" errors="0" skipped="0" time="0.996795939">
+        <testcase classname="tests/unit/delete-project-card.test.tsx" name="DeleteProjectCard &gt; only enables delete once the name is typed (any case, spaces trimmed)" time="0.771881483">
         </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; drops invalid values from the URL" time="0.004298525">
-        </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; writes the new filters back to the URL and resets the page" time="0.004965101">
-        </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="SearchBox &gt; reports the trimmed text after a pause, and at once on Enter or clear" time="0.202509133">
-        </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="SearchBox &gt; limits the text to 200 characters" time="0.005206656">
-        </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="exportQuery with the new filters &gt; sends type, CWE, search and scan like the findings list" time="0.000662142">
-        </testcase>
-        <testcase classname="tests/unit/finding-filters.test.tsx" name="exportQuery with the new filters &gt; leaves them out when empty" time="0.000294552">
+        <testcase classname="tests/unit/delete-project-card.test.tsx" name="DeleteProjectCard &gt; goes back to the organization after deleting, and shows errors" time="0.221142144">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/reports-view.test.tsx" timestamp="2026-12-05T06:58:00.186Z" hostname="unknown" tests="3" failures="0" errors="0" skipped="0" time="0.265769225">
-        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; explains both formats and offers the export menu" time="0.198551721">
+    <testsuite name="tests/unit/export-menu.test.tsx" timestamp="2026-12-05T07:28:19.802Z" hostname="unknown" tests="2" failures="0" errors="0" skipped="0" time="0.72465712">
+        <testcase classname="tests/unit/export-menu.test.tsx" name="ExportMenu &gt; shows Generating… and blocks a second export until the first one finishes" time="0.581097305">
         </testcase>
-        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; lists past exports and renders names as plain text" time="0.044330048">
-        </testcase>
-        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; shows an error with a retry when the list cannot be loaded (UC-07 E4)" time="0.02049428">
+        <testcase classname="tests/unit/export-menu.test.tsx" name="ExportMenu &gt; shows the E5 error toast when the export fails" time="0.139454769">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/security-helpers.test.ts" timestamp="2026-12-05T06:58:00.186Z" hostname="unknown" tests="26" failures="0" errors="0" skipped="0" time="0.021673563">
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /orgs" time="0.005166793">
+    <testsuite name="tests/unit/export.test.ts" timestamp="2026-12-05T07:28:19.803Z" hostname="unknown" tests="15" failures="0" errors="0" skipped="0" time="0.087306131">
+        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; sends only the format and standard from Overview / Compliance" time="0.005982639">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /orgs/abc/projects/def/findings?severity=high" time="0.000782988">
+        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; sends the findings filters from the Findings screen" time="0.00265578">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /account" time="0.000462013">
+        <testcase classname="tests/unit/export.test.ts" name="exportQuery &gt; turns an empty status choice into every status, as the Findings screen means it" time="0.000761268">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces https://evil.example with /orgs" time="0.000861796">
+        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; uses the API&apos;s file name" time="0.000726634">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces //evil.example with /orgs" time="0.00049661">
+        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;../../etc/passwd.pdf&quot;" time="0.000537194">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /\evil.example with /orgs" time="0.000264661">
+        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;report.exe&quot;" time="0.000363672">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces javascript:alert(1) with /orgs" time="0.000227233">
+        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for attachment; filename=&quot;a b.pdf&quot;" time="0.000281465">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /orgs&quot;&gt;&lt;script&gt; with /orgs" time="0.000239295">
+        <testcase classname="tests/unit/export.test.ts" name="filenameFrom &gt; falls back to a safe name for null" time="0.000244787">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces  with /orgs" time="0.000299519">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves the complete PDF under the API&apos;s file name and sends the CSRF header" time="0.053830776">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces null with /orgs" time="0.00022954">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 500 JSON error" time="0.005501617">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces undefined with /orgs" time="0.000210125">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 200 with the wrong type (e.g. an HTML error page)" time="0.002241654">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa with /orgs" time="0.000216092">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on a 200 &apos;PDF&apos; that is not a PDF" time="0.002694622">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; knows the sign-in errors" time="0.000601217">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing on an empty file" time="0.002625744">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores constructor" time="0.000504986">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; saves nothing when the network fails" time="0.002278035">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores __proto__" time="0.000239161">
+        <testcase classname="tests/unit/export.test.ts" name="downloadReport &gt; refuses a project id that is not an ObjectId (no path tricks)" time="0.001521822">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores toString" time="0.000170195">
+    </testsuite>
+    <testsuite name="tests/unit/finding-filters.test.tsx" timestamp="2026-12-05T07:28:19.806Z" hostname="unknown" tests="7" failures="0" errors="0" skipped="0" time="0.398532019">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; keeps valid type, CWE, search and scan values" time="0.048192774">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores &lt;img src=x&gt;" time="0.000152137">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; drops invalid values from the URL" time="0.007120844">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores null" time="0.000150842">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="useFindingFilters &gt; writes the new filters back to the URL and resets the page" time="0.007380381">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="ApiError &gt; shows the server&apos;s safe message and field errors" time="0.001944382">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="SearchBox &gt; reports the trimmed text after a pause, and at once on Enter or clear" time="0.318899891">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="ApiError &gt; never shows raw bodies for 5xx / 429 without a message" time="0.000957765">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="SearchBox &gt; limits the text to 200 characters" time="0.008706422">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; shows file:line and endpoint · param" time="0.000503785">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="exportQuery with the new filters &gt; sends type, CWE, search and scan like the findings list" time="0.001043132">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; never shows a hashed path as if it were a path" time="0.000309433">
+        <testcase classname="tests/unit/finding-filters.test.tsx" name="exportQuery with the new filters &gt; leaves them out when empty" time="0.000495336">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; is null when no location was sent" time="0.000319848">
+    </testsuite>
+    <testsuite name="tests/unit/reports-view.test.tsx" timestamp="2026-12-05T07:28:19.808Z" hostname="unknown" tests="3" failures="0" errors="0" skipped="0" time="0.410642316">
+        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; explains both formats and offers the export menu" time="0.308528212">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; 6751a0c0ffee0000deadbeef → true" time="0.00098329">
+        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; lists past exports and renders names as plain text" time="0.057197402">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; 6751A0C0FFEE0000DEADBEEF → false" time="0.000432332">
+        <testcase classname="tests/unit/reports-view.test.tsx" name="ReportsView &gt; shows an error with a retry when the list cannot be loaded (UC-07 E4)" time="0.035768122">
         </testcase>
-        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; {$ne:1} → false" time="0.000214865">
+    </testsuite>
+    <testsuite name="tests/unit/security-helpers.test.ts" timestamp="2026-12-05T07:28:19.809Z" hostname="unknown" tests="26" failures="0" errors="0" skipped="0" time="0.012572013">
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /orgs" time="0.003144278">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /orgs/abc/projects/def/findings?severity=high" time="0.000314543">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; keeps /account" time="0.0002106">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces https://evil.example with /orgs" time="0.000229666">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces //evil.example with /orgs" time="0.000192558">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /\evil.example with /orgs" time="0.000142936">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces javascript:alert(1) with /orgs" time="0.000124775">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /orgs&quot;&gt;&lt;script&gt; with /orgs" time="0.000113911">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces  with /orgs" time="0.000178355">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces null with /orgs" time="0.000200323">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces undefined with /orgs" time="0.000191613">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="safeNextPath (no open redirect after sign-in) &gt; replaces /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa with /orgs" time="0.00019498">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; knows the sign-in errors" time="0.000432578">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores constructor" time="0.000273011">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores __proto__" time="0.000182338">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores toString" time="0.000176771">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores &lt;img src=x&gt;" time="0.000169053">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="oauthErrorMessage (?error=… from the URL is untrusted) &gt; ignores null" time="0.000160132">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="ApiError &gt; shows the server&apos;s safe message and field errors" time="0.001421167">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="ApiError &gt; never shows raw bodies for 5xx / 429 without a message" time="0.000445501">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; shows file:line and endpoint · param" time="0.000286874">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; never shows a hashed path as if it were a path" time="0.000172042">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="formatLocation (zero-upload strict mode) &gt; is null when no location was sent" time="0.000191348">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; 6751a0c0ffee0000deadbeef → true" time="0.00023822">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; 6751A0C0FFEE0000DEADBEEF → false" time="0.00014103">
+        </testcase>
+        <testcase classname="tests/unit/security-helpers.test.ts" name="isObjectId &gt; {$ne:1} → false" time="0.000131694">
         </testcase>
     </testsuite>
 </testsuites>

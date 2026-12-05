@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **347**: 284 backend + 3 performance/sample + 60 frontend (all passing) |
+| Automated tests | **369**: 300 backend + 3 performance/sample + 66 frontend (all passing) |
 | Backend coverage | **92.7%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -51,6 +51,8 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
   test_reports.py              16   summary, trends, OWASP 2021/2025 compliance, scanner-rule mapping
   test_export.py               24   PDF/JSON export, no partial file, CSRF, escaping, SSRF guard
   test_scan_compare_filters.py 27   compare two scans (new/fixed/unchanged), type/CWE/path/scan filters
+  test_project_delete_audit_logging.py
+                               16   project delete with all data, audit log, request ids, JSON logs
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
@@ -59,6 +61,8 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   reports-view.test.tsx             recent exports, empty and error states, names shown as text
   compare-scans-view.test.tsx       compare tabs, honest "Not reported", invalid ids ignored
   finding-filters.test.tsx          URL filters validated, search box delay, export query
+  delete-project-card.test.tsx      delete only after typing the name, errors shown
+  activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
 
@@ -76,6 +80,9 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | FR-25: trends over time | `test_reports` (daily and per-scan trend, carry-forward, live last point) |
 | FR-26: OWASP Top 10 / CWE mapping | `test_reports` (2021 and 2025 editions, compared with the scanner's 52 rules) |
 | FR-27: export as PDF and JSON | `test_export`, `export.test.ts`, `export-menu.test.tsx` |
+| FR-21 / plan B4: delete a project with all its data | `test_delete_removes_the_project_and_all_its_data`, `test_delete_needs_the_exact_name`, `delete-project-card.test.tsx` |
+| Plan B6: audit log of admin actions | `test_admin_actions_are_recorded`, `test_project_deletion_is_recorded_and_older_entries_stay`, `activity-view.test.tsx` |
+| NFR-11 / plan B9: errors reported with a reference, structured logs | `test_unexpected_errors_show_a_reference`, `test_access_lines_are_json_without_ids_or_secrets` |
 | FR-28 / NFR-08: project API keys, write-only | `test_ingest_findings` (`test_key_is_write_only`, revoked keys) |
 | UC-07 A1: viewers read and export | `test_viewer_*`, `test_viewer_can_export_and_strangers_get_404` |
 | UC-07 E4: backend errors shown, not hidden | `reports-view.test.tsx`, error states |
@@ -97,6 +104,8 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Brute force / abuse | login, forgot-password, resend, ingest and export rate limits; body size limits |
 | Header injection | `test_slugify` (file name in Content-Disposition), `test_links_use_the_configured_origin_not_the_host_header` |
 | Security headers | `test_security_headers_present` |
+| Secrets in logs / audit | `test_access_lines_are_json_without_ids_or_secrets` (no API key, cookie or query string), `test_admin_actions_are_recorded` (key never in the audit log) |
+| Destructive actions | project delete needs admin + CSRF + the typed name (`test_only_admins_delete_and_csrf_is_required`) |
 | Vulnerable dependencies | `pip-audit`, `npm audit` in every run |
 
 ## Problems found while testing (and fixed)
@@ -111,6 +120,9 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | Code review | A linked GitHub user was refused when their GitHub e-mail became unverified | Look up by GitHub id first; e-mail checks only when linking or creating |
 | Code review | With the new type/CWE/path filters, Export would have listed more findings than the screen shows | Export accepts the same filters and names them in the PDF |
 | Browser check | The compare page breadcrumb stopped at the project name | Breadcrumb shows Scans › Compare |
+| Test (`test_unexpected_errors_show_a_reference`) | 500 errors had no request id: Starlette's error handler runs outside the logging middleware | The id is also kept on the request scope and read there |
+| Test (full suite) | The text log filter overwrote a request id already on the log record | It only fills in a missing id |
+| Browser check | Activity said "1 scans" and "Sql injection" | Plural helper and the findings page's name formatter |
 
 ## Samples
 
