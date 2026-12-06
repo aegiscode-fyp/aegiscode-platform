@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/auth/api";
 import { useOrganization, useRemoveMember, useRenameOrganization } from "@/features/orgs/api";
+import { DeleteOrganizationCard } from "@/features/orgs/components/delete-organization-card";
 import { errorMessage } from "@/lib/api/errors";
 import type { Organization } from "@/lib/api/types";
 
@@ -40,6 +41,7 @@ export function OrgSettingsView({ orgId }: { orgId: string }) {
       <PageHeader title="Organization settings" description={org.data.name} />
       {org.data.myRole === "admin" ? <RenameCard org={org.data} /> : null}
       <LeaveCard org={org.data} />
+      {org.data.canDelete ? <DeleteOrganizationCard org={org.data} /> : null}
     </div>
   );
 }

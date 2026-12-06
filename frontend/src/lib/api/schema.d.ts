@@ -386,7 +386,11 @@ export interface paths {
         get: operations["get_organization_api_v1_orgs__org_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Organization
+         * @description Delete the organization and everything in it. Only its creator; cannot be undone.
+         */
+        delete: operations["delete_organization_api_v1_orgs__org_id__delete"];
         options?: never;
         head?: never;
         /** Rename Organization */
@@ -1305,6 +1309,11 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** OrganizationDeleteIn */
+        OrganizationDeleteIn: {
+            /** Confirmname */
+            confirmName: string;
+        };
         /** OrganizationOut */
         OrganizationOut: {
             id: string;
@@ -1320,6 +1329,16 @@ export interface components {
             memberCount: number;
             /** Projectcount */
             projectCount: number;
+            /**
+             * Isowner
+             * @default false
+             */
+            isOwner: boolean;
+            /**
+             * Candelete
+             * @default false
+             */
+            canDelete: boolean;
         };
         /** OrganizationUpdateIn */
         OrganizationUpdateIn: {
@@ -2445,6 +2464,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrganizationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_organization_api_v1_orgs__org_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

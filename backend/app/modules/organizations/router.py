@@ -11,6 +11,7 @@ from app.modules.organizations.schemas import (
     MemberOut,
     MemberRoleIn,
     OrganizationCreateIn,
+    OrganizationDeleteIn,
     OrganizationOut,
     OrganizationUpdateIn,
 )
@@ -52,6 +53,15 @@ async def rename_organization(
     body: OrganizationUpdateIn, ctx: OrgAdmin, service: Service
 ) -> OrganizationOut:
     return await service.rename(ctx, body.name)
+
+
+@router.delete("/{org_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_organization(
+    body: OrganizationDeleteIn, ctx: OrgAdmin, service: Service
+) -> Response:
+    """Delete the organization and everything in it. Only its creator; cannot be undone."""
+    await service.delete(ctx, body)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/{org_id}/members", response_model=list[MemberOut])

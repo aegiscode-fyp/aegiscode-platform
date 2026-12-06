@@ -85,6 +85,7 @@ INGEST: set[Route] = {("POST", p("/ingest"))}
 # Org/project routes that only an admin may call. Every other org/project route must be a GET.
 ADMIN: set[Route] = {
     ("PATCH", p("/orgs/{org_id}")),
+    ("DELETE", p("/orgs/{org_id}")),
     ("POST", p("/orgs/{org_id}/members")),
     ("PATCH", p("/orgs/{org_id}/members/{user_id}")),
     ("DELETE", p("/orgs/{org_id}/members/{user_id}")),  # a viewer may only remove themself
@@ -113,6 +114,7 @@ NEEDS_USER = sorted(SELF | set(TENANT))
 # A valid body for each admin write, so a 403 cannot hide behind a 422.
 BODIES: dict[Route, dict[str, Any]] = {
     ("PATCH", p("/orgs/{org_id}")): {"name": "Renamed"},
+    ("DELETE", p("/orgs/{org_id}")): {"confirmName": "FAST FYP"},
     ("POST", p("/orgs/{org_id}/members")): {"email": "someone@example.com", "role": "viewer"},
     ("PATCH", p("/orgs/{org_id}/members/{user_id}")): {"role": "viewer"},
     ("POST", p("/orgs/{org_id}/invitations")): {"email": "someone@example.com", "role": "viewer"},
