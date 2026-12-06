@@ -36,8 +36,10 @@ def make_settings(**overrides: Any) -> Settings:
         "google_client_id": "test-client-id.apps.googleusercontent.com",
         "google_client_secret": "test-google-secret",
         "mail_backend": "memory",
-        # Never inherit the developer's SMTP settings from ../.env.
+        # Never inherit the developer's SMTP or GitHub settings from ../.env.
         "smtp_host": "",
+        "github_client_id": "",
+        "github_client_secret": "",
         "smtp_security": "starttls",
         "mail_from": "AegisCode <no-reply@aegiscode.test>",
     }
