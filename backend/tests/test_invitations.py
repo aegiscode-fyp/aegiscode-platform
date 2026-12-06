@@ -15,7 +15,7 @@ MakeUser = Callable[[str], Awaitable[SignedInUser]]
 async def verified_admin_with_org(make_user: MakeUser, email: str = "admin@example.com"):  # type: ignore[no-untyped-def]
     admin = await make_user(email)
     await verify_email(email)
-    org_id = await create_org(admin, "FAST FYP")
+    org_id = await create_org(admin)
     return admin, org_id
 
 

@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useCreateOrganization } from "@/features/orgs/api";
 import { errorMessage } from "@/lib/api/errors";
@@ -75,6 +75,7 @@ export function CreateOrganizationDialog({
                 aria-invalid={!!form.formState.errors.name}
                 {...form.register("name")}
               />
+              <FieldDescription>Names are unique on AegisCode, like on GitHub.</FieldDescription>
               <FieldError errors={[form.formState.errors.name]} />
             </Field>
             {create.error ? (
