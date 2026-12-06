@@ -24,7 +24,9 @@ import { formatDateTime, timeAgo } from "@/lib/format";
 
 function actorName(event: AuditEvent): string {
   if (event.actor) return event.actor.name;
-  return event.actorRemoved ? "A former user" : "AegisCode";
+  if (event.actorRemoved) return "A former user";
+  // Declined from the emailed link, possibly without an account.
+  return event.action === "invitation.declined" ? "The invited person" : "AegisCode";
 }
 
 /** Who changed what in the organization (plan B6 audit_log). Admins only. */

@@ -11,6 +11,7 @@ type S = components["schemas"];
 export const invitationKeys = {
   forOrg: (orgId: string) => ["orgs", orgId, "invitations"] as const,
   preview: (token: string) => ["invitation-preview", token] as const,
+  mine: ["invitations", "mine"] as const,
 };
 
 export function useInvitations(orgId: string, enabled: boolean) {
@@ -83,5 +84,38 @@ export function useAcceptInvitation() {
     mutationFn: (token: string) =>
       unwrap(api.POST("/api/v1/invitations/accept", { body: { token } })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: orgKeys.all }),
+  });
+}
+
+/** Decline with the emailed link (no account needed). */
+export function useDeclineInvitation() {
+  return useMutation({
+    mutationFn: (token: string) => unwrap(api.POST("/api/v1/invitations/decline", { body: { token } })),
+  });
+}
+
+/** Open invitations to the signed-in person's verified address (GitHub-style, in the app). */
+export function useMyInvitations() {
+  return useQuery({
+    queryKey: invitationKeys.mine,
+    queryFn: () => unwrap(api.GET("/api/v1/invitations/mine")),
+  });
+}
+
+export function useAnswerMyInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, answer }: { id: string; answer: "accept" | "decline" }) => {
+      const params = { params: { path: { invitation_id: id } } };
+      if (answer === "accept") {
+        return unwrap(api.POST("/api/v1/invitations/{invitation_id}/accept", params));
+      }
+      await unwrap(api.POST("/api/v1/invitations/{invitation_id}/decline", params));
+      return null;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: invitationKeys.mine });
+      void queryClient.invalidateQueries({ queryKey: orgKeys.all });
+    },
   });
 }

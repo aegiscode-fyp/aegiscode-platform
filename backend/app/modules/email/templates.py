@@ -209,6 +209,20 @@ def account_deleted(settings: Settings, *, to: str, name: str) -> OutgoingEmail:
     )
 
 
+def _initials(name: str) -> str:
+    letters = "".join(word[0] for word in name.split()[:2] if word).upper()
+    return letters or "?"
+
+
+def _avatar_cell(label: str, *, square: bool, color: str) -> str:
+    radius = "14px" if square else "50%"
+    return (
+        '<td style="padding:0 6px"><div style="width:56px;height:56px;line-height:56px;'
+        f"border-radius:{radius};background:{color};color:#ffffff;font-weight:700;"
+        f'font-size:20px;text-align:center">{escape(label)}</div></td>'
+    )
+
+
 def invitation(
     settings: Settings,
     *,
@@ -219,33 +233,69 @@ def invitation(
     token: str,
     ttl_days: int,
 ) -> OutgoingEmail:
+    """Laid out like GitHub's collaborator invitation: who, where, one button, expiry, note."""
     link = token_link(settings, "/invite", token)
-    role_text = "an admin" if role == Role.ADMIN else "a viewer"
+    if role == Role.ADMIN:
+        role_text = "an admin"
+        can = "manage its projects, scanner keys and members"
+    else:
+        role_text = "a viewer"
+        can = "see its projects, findings and reports"
     text = (
-        f'{inviter_name} invited you to join the organization "{org_name}" on AegisCode '
+        f"{inviter_name} has invited you to join the {org_name} organization on AegisCode "
         f"as {role_text}.\n\n"
-        "To accept, open this link and sign in (or create an account) with this email address:\n\n"
+        f"As {role_text} you can {can}. You can accept or decline the invitation here:\n\n"
         f"{link}\n\n"
-        f"The invitation expires in {ttl_days} days. "
-        "If you were not expecting it, ignore this email.\n"
+        f"This invitation will expire in {ttl_days} days.\n\n"
+        f"Note: this invitation was intended for {to}. If you were not expecting it, you can "
+        "ignore this email.\n"
     )
-    html = _layout(
-        heading="You are invited to AegisCode",
-        paragraphs=[
-            f"<strong>{escape(inviter_name)}</strong> invited you to join the organization "
-            f"<strong>&ldquo;{escape(org_name)}&rdquo;</strong> on AegisCode as {role_text}.",
-            "To accept, sign in (or create an account) with this email address.",
-        ],
-        button=("Accept invitation", link),
-        footer=(
-            f"The invitation expires in {ttl_days} days. If you were not expecting it, ignore "
-            "this email."
-        ),
+    inviter, org = escape(inviter_name), escape(org_name)
+    avatars = (
+        '<table role="presentation" cellpadding="0" cellspacing="0" align="center" '
+        'style="margin:0 auto 24px"><tr>'
+        + _avatar_cell(_initials(inviter_name), square=False, color="#6366f1")
+        + '<td style="padding:0 4px;font-size:22px;color:#94a3b8;font-weight:300">+</td>'
+        + _avatar_cell(_initials(org_name), square=True, color=_BRAND)
+        + "</tr></table>"
     )
-    # Names chosen by users never go into the subject line (spam filters, phishing).
+    html = (
+        '<!doctype html><html><body style="margin:0;padding:0;background:#f1f5f9">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background:#f1f5f9;padding:32px 12px"><tr><td align="center">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="max-width:560px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,'
+        'sans-serif"><tr><td align="center" style="padding:0 0 20px">'
+        f'<span style="font-weight:700;font-size:18px;color:#0f172a">'
+        f'<span style="color:{_BRAND}">&#9670;</span> AegisCode</span></td></tr>'
+        '<tr><td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;'
+        'padding:36px 32px;text-align:center">'
+        f"{avatars}"
+        '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:400;'
+        f'color:#0f172a"><strong>{inviter}</strong> has invited you to join the '
+        f"<strong>{org}</strong> organization</h1>"
+        '<p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475569">'
+        f"You are invited as {role_text}: you can {escape(can)}. "
+        "You can accept or decline this invitation.</p>"
+        f'<a href="{escape(link, quote=True)}" style="display:inline-block;background:{_BRAND};'
+        "color:#04110f;font-weight:600;text-decoration:none;padding:12px 28px;"
+        'border-radius:8px;font-size:15px">View invitation</a>'
+        '<p style="margin:24px 0 0;font-size:13px;color:#64748b">'
+        f"This invitation will expire in {ttl_days} days.</p>"
+        "</td></tr>"
+        '<tr><td style="padding:20px 8px 0;font-size:12px;line-height:1.6;color:#94a3b8;'
+        'text-align:center">'
+        f"<strong>Note:</strong> this invitation was intended for "
+        f'<span style="color:#475569">{escape(to)}</span>. If you were not expecting it, you '
+        "can ignore this email.<br>Button not working? Copy this link into your browser:<br>"
+        f'<span style="word-break:break-all;color:#475569">{escape(link)}</span>'
+        "</td></tr></table></td></tr></table></body></html>"
+    )
+    # Names chosen by users never go into the subject line: nobody can make AegisCode send
+    # a subject such as "Security alert: verify your account" (phishing, spam filters).
     return OutgoingEmail(
         to=to,
-        subject="You are invited to an organization on AegisCode",
+        subject="You have been invited to join an organization on AegisCode",
         text=text,
         html=html,
         kind="invitation",

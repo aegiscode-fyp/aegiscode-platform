@@ -70,6 +70,7 @@ PUBLIC: set[Route] = {
     ("GET", p("/auth/github/login")),
     ("GET", p("/auth/github/callback")),
     ("POST", p("/invitations/lookup")),
+    ("POST", p("/invitations/decline")),
 }
 # Signed in, but about the user themself: no tenant id in the path.
 SELF: set[Route] = {
@@ -84,6 +85,9 @@ SELF: set[Route] = {
     ("GET", p("/orgs")),
     ("POST", p("/orgs")),
     ("POST", p("/invitations/accept")),
+    ("GET", p("/invitations/mine")),
+    ("POST", p("/invitations/{invitation_id}/accept")),
+    ("POST", p("/invitations/{invitation_id}/decline")),
 }
 INGEST: set[Route] = {("POST", p("/ingest"))}
 # Org/project routes that only an admin may call. Every other org/project route must be a GET.
