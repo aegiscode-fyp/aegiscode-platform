@@ -15,6 +15,7 @@ import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { CorrelationDemo } from "@/features/marketing/correlation-demo";
 import { landingFontVariables } from "@/features/marketing/fonts";
 import { RedactedBackdrop } from "@/features/marketing/redacted-backdrop";
 import { ZeroUploadDemo } from "@/features/marketing/zero-upload-demo";
@@ -133,6 +134,39 @@ export default async function LandingPage() {
             <div className="mt-14">
               <ZeroUploadDemo />
             </div>
+          </div>
+        </section>
+
+        <section className="border-b">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+            <div className="lg:pt-6">
+              <p className="text-sm text-muted-foreground">Correlation</p>
+              <h2 className="landing-display mt-3 text-5xl leading-[1] tracking-[-0.02em] text-balance sm:text-6xl">
+                Two engines.
+                <br />
+                <em className="text-muted-foreground">One finding.</em>
+              </h2>
+              <p className="mt-6 max-w-md text-muted-foreground">
+                SAST reads the code. DAST attacks the running app. When both point at the same bug, AegisCode
+                merges them into a single finding with both locations, so your team fixes it once, and trusts
+                it more.
+              </p>
+              <dl className="mt-8 max-w-md divide-y border-y text-sm">
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">How</dt>
+                  <dd className="text-right">Rule-based, no machine learning</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">Same place</dt>
+                  <dd className="text-right">Same file and line, or same URL and parameter</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">Same route</dt>
+                  <dd className="text-right">DAST hit on a route whose handler holds the SAST finding</dd>
+                </div>
+              </dl>
+            </div>
+            <CorrelationDemo />
           </div>
         </section>
 
