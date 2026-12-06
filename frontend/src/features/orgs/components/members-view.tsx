@@ -53,6 +53,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useProviders } from "@/features/auth/api";
 import { useInvitations, useInvite, useRevokeInvitation } from "@/features/invitations/api";
+import { MemberSearchCard } from "@/features/invitations/components/member-search";
 import {
   useAddMember,
   useChangeMemberRole,
@@ -73,6 +74,7 @@ export function MembersView({ orgId }: { orgId: string }) {
   const org = useOrganization(orgId);
   const members = useMembers(orgId);
   const isAdmin = org.data?.myRole === "admin";
+  const providers = useProviders();
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -80,7 +82,11 @@ export function MembersView({ orgId }: { orgId: string }) {
         title="Members"
         description="Admins manage the organization. Viewers can see projects and findings but cannot change anything."
       />
-      {isAdmin ? <AddMemberCard orgId={orgId} /> : null}
+      {isAdmin ? (
+        // With email set up: GitHub-style search and emailed invitations. Without it, invitations
+        // cannot be delivered, so admins add existing accounts by email directly.
+        providers.data?.email ? <MemberSearchCard orgId={orgId} /> : <AddMemberCard orgId={orgId} />
+      ) : null}
       {isAdmin ? <InvitationsCard orgId={orgId} /> : null}
 
       <Card>
@@ -255,7 +261,16 @@ function InvitationsCard({ orgId }: { orgId: string }) {
       <CardContent className="p-0">
         <ul className="divide-y">
           {invitations.data.map((invitation) => {
-            const resending = invite.isPending && invite.variables?.email === invitation.email;
+            // Picked from the search: the address stays hidden, so resend by account instead.
+            const target = invitation.inviteeId
+              ? { userId: invitation.inviteeId, role: invitation.role }
+              : { email: invitation.email, role: invitation.role };
+            const label = invitation.inviteeName ?? invitation.email;
+            const resending =
+              invite.isPending &&
+              (invitation.inviteeId
+                ? invite.variables?.userId === invitation.inviteeId
+                : invite.variables?.email === invitation.email);
             const revoking = revoke.isPending && revoke.variables === invitation.id;
             return (
               <li key={invitation.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -263,7 +278,14 @@ function InvitationsCard({ orgId }: { orgId: string }) {
                   <MailIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-sm">{invitation.email}</p>
+                  {invitation.inviteeName ? (
+                    <p className="truncate text-sm">
+                      <span className="font-medium">{invitation.inviteeName}</span>{" "}
+                      <span className="text-muted-foreground">{invitation.email}</span>
+                    </p>
+                  ) : (
+                    <p className="truncate font-mono text-sm">{invitation.email}</p>
+                  )}
                   <p className="truncate text-xs text-muted-foreground">
                     {invitation.invitedBy ? `Invited by ${invitation.invitedBy.name} · ` : ""}
                     expires {formatDate(invitation.expiresAt)}
@@ -277,13 +299,10 @@ function InvitationsCard({ orgId }: { orgId: string }) {
                   variant="ghost"
                   disabled={resending}
                   onClick={() =>
-                    invite.mutate(
-                      { email: invitation.email, role: invitation.role },
-                      {
-                        onSuccess: () => toast.success(`New invitation sent to ${invitation.email}`),
-                        onError: (error) => toast.error(errorMessage(error)),
-                      },
-                    )
+                    invite.mutate(target, {
+                      onSuccess: () => toast.success(`New invitation sent to ${label}`),
+                      onError: (error) => toast.error(errorMessage(error)),
+                    })
                   }
                 >
                   {resending ? <LoaderCircleIcon className="animate-spin" /> : null}
@@ -296,7 +315,7 @@ function InvitationsCard({ orgId }: { orgId: string }) {
                   disabled={revoking}
                   onClick={() =>
                     revoke.mutate(invitation.id, {
-                      onSuccess: () => toast.success(`Invitation for ${invitation.email} revoked`),
+                      onSuccess: () => toast.success(`Invitation for ${label} revoked`),
                       onError: (error) => toast.error(errorMessage(error)),
                     })
                   }
