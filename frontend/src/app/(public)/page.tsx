@@ -8,10 +8,10 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { CorrelationDemo } from "@/features/marketing/correlation-demo";
+import { FingerprintField } from "@/features/marketing/fingerprint-field";
 import { landingFontVariables } from "@/features/marketing/fonts";
 import { InstallTabs } from "@/features/marketing/install-tabs";
 import { Ledger } from "@/features/marketing/ledger";
-import { RedactedBackdrop } from "@/features/marketing/redacted-backdrop";
 import { ZeroUploadDemo } from "@/features/marketing/zero-upload-demo";
 
 export const metadata: Metadata = {
@@ -53,7 +53,7 @@ export default async function LandingPage() {
 
       <main className="flex-1">
         <section className="relative overflow-hidden border-b">
-          <RedactedBackdrop />
+          <FingerprintField />
           <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16 sm:pt-24">
             <p className="text-sm text-muted-foreground">
               Zero-upload application security for JavaScript &amp; TypeScript

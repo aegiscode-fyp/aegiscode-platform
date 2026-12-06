@@ -232,6 +232,41 @@
     font-family: var(--font-landing-display), ui-serif, Georgia, serif;
     font-weight: 400;
   }
+  /* Landing hero: field of fingerprints lit by a light that follows the pointer (fingerprint-field.tsx) */
+  .fingerprint-field {
+    --fx: 72%;
+    --fy: 24%;
+    mask-image: linear-gradient(to bottom, black 30%, transparent 92%);
+    animation: fingerprint-drift 22s ease-in-out infinite alternate;
+  }
+  .fingerprint-field[data-pointer] {
+    animation: none;
+  }
+  .fingerprint-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 2rem 0 0 1rem;
+    font-family: var(--font-landing-mono), ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    white-space: pre;
+    user-select: none;
+  }
+  .fingerprint-lit {
+    mask-image: radial-gradient(230px circle at var(--fx) var(--fy), black, transparent 72%);
+  }
+  @keyframes fingerprint-drift {
+    0% { --fx: 72%; --fy: 18%; }
+    35% { --fx: 46%; --fy: 42%; }
+    70% { --fx: 88%; --fy: 58%; }
+    100% { --fx: 62%; --fy: 12%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fingerprint-field { animation: none; }
+  }
   @keyframes aegis-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
@@ -245,3 +280,16 @@
     .aegis-scan, .aegis-ring { display: none; }
   }
 }
+
+/* Animatable position of the hero's scanner light */
+@property --fx {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 72%;
+}
+@property --fy {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 24%;
+}
+
