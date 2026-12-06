@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import EmailStr, Field, StringConstraints
 
@@ -10,6 +10,26 @@ class SignupIn(InputModel):
     name: PersonName
     email: EmailStr = Field(max_length=254)
     password: Password
+
+
+class SignupOut(ApiModel):
+    """code_sent: enter the emailed code next (no account yet). signed_in: account created
+    straight away (only when the server has no email configured)."""
+
+    status: Literal["code_sent", "signed_in"]
+    email: str
+    expires_in_seconds: int | None = None
+    resend_after_seconds: int | None = None
+    user: UserOut | None = None
+
+
+class SignupVerifyIn(InputModel):
+    email: EmailStr = Field(max_length=254)
+    code: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{6}$")]
+
+
+class SignupResendIn(InputModel):
+    email: EmailStr = Field(max_length=254)
 
 
 class LoginIn(InputModel):

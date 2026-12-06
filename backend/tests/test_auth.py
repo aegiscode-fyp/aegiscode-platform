@@ -5,11 +5,12 @@ from typing import Any
 
 import jwt
 import pytest
+from fastapi import FastAPI
 from starlette.responses import Response
 
 from app.core.config import Settings
 from app.core.cookies import SessionCookies
-from tests.conftest import ORIGIN, PASSWORD, ApiClient, make_settings, sign_up
+from tests.conftest import ORIGIN, PASSWORD, ApiClient, make_settings, sign_up, signup_code
 
 SIGNUP = "/api/v1/auth/signup"
 LOGIN = "/api/v1/auth/login"
@@ -24,12 +25,19 @@ def set_cookie_headers(response: Any) -> dict[str, str]:
 
 
 # ------------------------------------------------------------------ sign up
-async def test_signup_creates_user_and_sets_secure_cookies(client: ApiClient) -> None:
-    response = await client.post(
+async def test_signup_creates_user_and_sets_secure_cookies(app: FastAPI, client: ApiClient) -> None:
+    started = await client.post(
         SIGNUP, json={"name": "Tayyab", "email": "Tayyab@Example.com", "password": PASSWORD}
+    )
+    assert started.status_code == 202
+    assert "aegis_access" not in started.headers.get("set-cookie", "")  # not signed in yet
+    response = await client.post(
+        SIGNUP + "/verify",
+        json={"email": "tayyab@example.com", "code": signup_code(app, "tayyab@example.com")},
     )
     assert response.status_code == 201
     user = response.json()["user"]
+    assert user["emailVerified"] is True
     assert user["email"] == "tayyab@example.com"  # normalised
     assert user["hasPassword"] is True
     assert "passwordHash" not in user

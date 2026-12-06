@@ -14,6 +14,7 @@ from pymongo.errors import DuplicateKeyError
 from app.core import rate_limit as limits
 from app.core.exceptions import (
     AppError,
+    ConflictError,
     NotFoundError,
     UnauthorizedError,
     UnprocessableError,
@@ -55,12 +56,17 @@ from app.modules.auth.schemas import (
     ProvidersOut,
     ResetPasswordIn,
     SignupIn,
+    SignupOut,
+    SignupResendIn,
+    SignupVerifyIn,
     TokenIn,
 )
 from app.modules.auth.service import AuthService, ClientContext, IssuedSession
+from app.modules.auth.signup_codes import CODE_TTL, RESEND_AFTER, SignupCodeService
 from app.modules.email import templates
 from app.modules.email.mailer import Mailer, deliver, get_mailer
 from app.modules.organizations.models import Organization
+from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import UserOut
 from app.shared.schemas import MessageResponse
 
@@ -68,6 +74,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 LimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
 MailerDep = Annotated[Mailer, Depends(get_mailer)]
+
+
+def get_signup_codes(settings: SettingsDep, mailer: MailerDep) -> SignupCodeService:
+    return SignupCodeService(settings, UserRepository(), mailer)
+
+
+SignupCodesDep = Annotated[SignupCodeService, Depends(get_signup_codes)]
 
 OAUTH_STATE_TTL_SECONDS = 600
 DEFAULT_AFTER_LOGIN = "/orgs"
@@ -111,7 +124,7 @@ async def get_providers(settings: SettingsDep) -> ProvidersOut:
 
 
 # ---------------------------------------------------------------- email + password
-@router.post("/signup", response_model=AuthOut, status_code=status.HTTP_201_CREATED)
+@router.post("/signup", response_model=SignupOut, status_code=status.HTTP_202_ACCEPTED)
 async def signup(
     body: SignupIn,
     request: Request,
@@ -120,14 +133,64 @@ async def signup(
     cookies: CookiesDep,
     client: ClientContextDep,
     limiter: LimiterDep,
-    emails: AccountEmailDep,
-    background: BackgroundTasks,
-) -> AuthOut:
+    codes: SignupCodesDep,
+    settings: SettingsDep,
+) -> SignupOut:
+    """Step 1 of signing up with email + password: email a 6-digit code. No account yet."""
     await limiter.hit(limits.SIGNUP_PER_IP, client_ip(request))
-    issued = await service.signup(body, client)
+    email = str(body.email).lower()
+    if await service.users.get_by_email(email) is not None:
+        raise ConflictError("An account with this email already exists.", code="email_taken")
+    if not settings.email_enabled:
+        # No mail server configured (local development): nothing could deliver a code.
+        issued = await service.signup(body, client)
+        _apply_session(response, cookies, issued)
+        response.status_code = status.HTTP_201_CREATED
+        return SignupOut(status="signed_in", email=email, user=UserOut.from_user(issued.user))
+    await codes.start(name=body.name, email=email, password=body.password)
+    return SignupOut(
+        status="code_sent",
+        email=email,
+        expires_in_seconds=int(CODE_TTL.total_seconds()),
+        resend_after_seconds=int(RESEND_AFTER.total_seconds()),
+    )
+
+
+@router.post("/signup/verify", response_model=AuthOut, status_code=status.HTTP_201_CREATED)
+async def verify_signup(
+    body: SignupVerifyIn,
+    request: Request,
+    response: Response,
+    service: AuthServiceDep,
+    cookies: CookiesDep,
+    client: ClientContextDep,
+    limiter: LimiterDep,
+    codes: SignupCodesDep,
+) -> AuthOut:
+    """Step 2: the emailed code creates the (verified) account and signs in."""
+    email = str(body.email).lower()
+    await limiter.hit(limits.SIGNUP_CODE_PER_IP, client_ip(request))
+    await limiter.hit(limits.SIGNUP_CODE_PER_EMAIL, email)
+    user = await codes.verify(email, body.code)
+    issued = await service.start_session(user, client)
     _apply_session(response, cookies, issued)
-    background.add_task(emails.send_verification, issued.user)
     return AuthOut(user=UserOut.from_user(issued.user))
+
+
+@router.post("/signup/resend", response_model=SignupOut, status_code=status.HTTP_202_ACCEPTED)
+async def resend_signup_code(
+    body: SignupResendIn, request: Request, limiter: LimiterDep, codes: SignupCodesDep
+) -> SignupOut:
+    email = str(body.email).lower()
+    await limiter.hit(limits.SIGNUP_CODE_PER_IP, client_ip(request))
+    await limiter.hit(limits.SIGNUP_CODE_PER_EMAIL, email)
+    await codes.resend(email)
+    return SignupOut(
+        status="code_sent",
+        email=email,
+        expires_in_seconds=int(CODE_TTL.total_seconds()),
+        resend_after_seconds=int(RESEND_AFTER.total_seconds()),
+    )
 
 
 @router.post("/login", response_model=AuthOut)

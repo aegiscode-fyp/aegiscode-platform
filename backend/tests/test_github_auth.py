@@ -15,7 +15,7 @@ from app.core.security import pkce_challenge
 from app.modules.auth.dependencies import get_github_provider, get_google_provider
 from app.modules.auth.github import identity_from_api
 from app.modules.auth.oauth import OAuthIdentity
-from tests.conftest import ORIGIN, PASSWORD, ApiClient, sign_up
+from tests.conftest import ORIGIN, PASSWORD, ApiClient, sign_up, sign_up_unverified
 
 ME = "/api/v1/auth/me"
 
@@ -182,7 +182,7 @@ async def test_github_links_to_existing_verified_account_by_email(
 async def test_github_pre_account_takeover_is_defused(
     app: FastAPI, client: ApiClient, client_factory: type[ApiClient]
 ) -> None:
-    attacker = await sign_up(client, "victim@example.com")
+    attacker = await sign_up_unverified(client, "victim@example.com")
     async with client_factory() as victim:
         await victim.get("/api/v1/auth/csrf")
         use(app, FakeProvider(gh("victim@example.com")))

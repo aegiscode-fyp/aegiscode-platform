@@ -57,6 +57,8 @@ PUBLIC: set[Route] = {
     ("GET", p("/auth/csrf")),
     ("GET", p("/auth/providers")),
     ("POST", p("/auth/signup")),
+    ("POST", p("/auth/signup/verify")),
+    ("POST", p("/auth/signup/resend")),
     ("POST", p("/auth/login")),
     ("POST", p("/auth/refresh")),
     ("POST", p("/auth/logout")),

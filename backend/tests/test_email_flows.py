@@ -11,7 +11,15 @@ from app.modules.auth.models import EmailToken
 from app.modules.email.mailer import OutgoingEmail
 from app.modules.users.models import User
 from app.shared.time import utcnow
-from tests.conftest import ORIGIN, PASSWORD, ApiClient, make_settings, outbox, sign_up
+from tests.conftest import (
+    ORIGIN,
+    PASSWORD,
+    ApiClient,
+    make_settings,
+    outbox,
+    sign_up,
+    sign_up_unverified,
+)
 
 NEW_PASSWORD = "another-long-passphrase-42"
 _TOKEN_RE = re.compile(r"#token=([A-Za-z0-9_-]+)")
@@ -40,7 +48,7 @@ async def user_by_email(email: str) -> User:
 async def test_signup_sends_a_verification_link_that_verifies_once(
     app: FastAPI, client: ApiClient, client_factory: Callable[[], ApiClient]
 ) -> None:
-    await sign_up(client, "ali@example.com")
+    await sign_up_unverified(client, "ali@example.com")
     email = last_email(app, "verify_email")
     assert email.to == "ali@example.com"
     assert f"{ORIGIN}/verify-email#token=" in email.text  # fragment: never sent to a server
@@ -68,7 +76,7 @@ async def test_signup_sends_a_verification_link_that_verifies_once(
 async def test_resend_replaces_the_old_link_and_is_rate_limited(
     app: FastAPI, client: ApiClient
 ) -> None:
-    await sign_up(client, "wahab@example.com")
+    await sign_up_unverified(client, "wahab@example.com")
     first = token_from(last_email(app, "verify_email"))
 
     response = await client.post("/api/v1/auth/email/resend")
@@ -89,7 +97,7 @@ async def test_resend_replaces_the_old_link_and_is_rate_limited(
 
 
 async def test_resend_limit(client: ApiClient) -> None:
-    await sign_up(client, "spam@example.com")
+    await sign_up_unverified(client, "spam@example.com")
     codes = [(await client.post("/api/v1/auth/email/resend")).status_code for _ in range(5)]
     assert codes[:3] == [202, 202, 202]
     assert codes[-1] == 429
@@ -108,7 +116,7 @@ async def test_link_token_shapes_are_validated(client: ApiClient) -> None:
 
 
 async def test_expired_verification_link_is_rejected(app: FastAPI, client: ApiClient) -> None:
-    await sign_up(client, "late@example.com")
+    await sign_up_unverified(client, "late@example.com")
     token = token_from(last_email(app, "verify_email"))
     await EmailToken.get_pymongo_collection().update_many(
         {}, {"$set": {"expires_at": utcnow() - timedelta(seconds=1)}}
@@ -120,7 +128,7 @@ async def test_expired_verification_link_is_rejected(app: FastAPI, client: ApiCl
 async def test_link_is_void_once_the_account_address_changes(
     app: FastAPI, client: ApiClient
 ) -> None:
-    await sign_up(client, "old@example.com")
+    await sign_up_unverified(client, "old@example.com")
     token = token_from(last_email(app, "verify_email"))
     user = await user_by_email("old@example.com")
     user.email = "new@example.com"
@@ -197,7 +205,7 @@ async def test_reset_password_changes_it_signs_everyone_out_and_works_once(
 async def test_reset_rejects_weak_password_and_verification_tokens(
     app: FastAPI, client: ApiClient
 ) -> None:
-    await sign_up(client, "weak@example.com")
+    await sign_up_unverified(client, "weak@example.com")
     verify_token = token_from(last_email(app, "verify_email"))
     await client.post("/api/v1/auth/password/forgot", json={"email": "weak@example.com"})
     reset_token = token_from(last_email(app, "password_reset"))
@@ -222,7 +230,7 @@ async def test_reset_takes_back_an_account_registered_by_someone_else(
 ) -> None:
     """Pre-account takeover: an attacker signs up first with the victim's address."""
     async with client_factory() as attacker, client_factory() as victim:
-        await sign_up(attacker, "victim@example.com")
+        await sign_up_unverified(attacker, "victim@example.com")
         await victim.get("/api/v1/auth/csrf")
         await victim.post("/api/v1/auth/password/forgot", json={"email": "victim@example.com"})
         token = token_from(last_email(app, "password_reset"))
@@ -273,8 +281,8 @@ async def test_user_supplied_names_are_escaped_in_html(app: FastAPI, client: Api
             "password": PASSWORD,
         },
     )
-    assert response.status_code == 201
-    email = last_email(app, "verify_email")
+    assert response.status_code == 202
+    email = last_email(app, "signup_code")
     assert "<img" not in email.html
     assert "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;" in email.html
 

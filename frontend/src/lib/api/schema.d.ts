@@ -84,8 +84,48 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signup */
+        /**
+         * Signup
+         * @description Step 1 of signing up with email + password: email a 6-digit code. No account yet.
+         */
         post: operations["signup_api_v1_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Signup
+         * @description Step 2: the emailed code creates the (verified) account and signs in.
+         */
+        post: operations["verify_signup_api_v1_auth_signup_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend Signup Code */
+        post: operations["resend_signup_code_api_v1_auth_signup_resend_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1613,6 +1653,43 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * SignupOut
+         * @description code_sent: enter the emailed code next (no account yet). signed_in: account created
+         *     straight away (only when the server has no email configured).
+         */
+        SignupOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "code_sent" | "signed_in";
+            /** Email */
+            email: string;
+            /** Expiresinseconds */
+            expiresInSeconds?: number | null;
+            /** Resendafterseconds */
+            resendAfterSeconds?: number | null;
+            user?: components["schemas"]["UserOut"] | null;
+        };
+        /** SignupResendIn */
+        SignupResendIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /** SignupVerifyIn */
+        SignupVerifyIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Code */
+            code: string;
+        };
         /** StatusChangeOut */
         StatusChangeOut: {
             fromStatus: components["schemas"]["FindingStatus"] | null;
@@ -1962,12 +2039,78 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_signup_api_v1_auth_signup_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["AuthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_signup_code_api_v1_auth_signup_resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupResendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOut"];
                 };
             };
             /** @description Validation Error */

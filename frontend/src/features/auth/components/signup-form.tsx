@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { safeNextPath, useProviders, useSignup } from "@/features/auth/api";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
 import { PasswordStrength } from "@/features/auth/components/password-strength";
+import { SignupCodeDialog } from "@/features/auth/components/signup-code-dialog";
 import { signupSchema, type SignupValues } from "@/features/auth/schemas";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 
@@ -28,9 +30,17 @@ export function SignupForm() {
   });
   const password = useWatch({ control: form.control, name: "password" });
 
+  const [pending, setPending] = useState<{ email: string; resendAfterSeconds: number } | null>(null);
+
   const onSubmit = form.handleSubmit((values) =>
     signup.mutate(values, {
-      onSuccess: () => router.replace(next),
+      onSuccess: (data) => {
+        if (data.status === "code_sent") {
+          setPending({ email: data.email, resendAfterSeconds: data.resendAfterSeconds ?? 60 });
+        } else {
+          router.replace(next);
+        }
+      },
       onError: (error) => {
         if (error instanceof ApiError && error.code === "email_taken") {
           form.setError("email", { message: error.message });
@@ -117,6 +127,18 @@ export function SignupForm() {
         </Link>
         .
       </p>
+
+      {pending ? (
+        <SignupCodeDialog
+          email={pending.email}
+          resendAfterSeconds={pending.resendAfterSeconds}
+          onVerified={() => router.replace(next)}
+          onCancel={() => {
+            setPending(null);
+            form.setFocus("email");
+          }}
+        />
+      ) : null}
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}

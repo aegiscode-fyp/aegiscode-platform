@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from app.modules.users.models import User
 from tests.conftest import ApiClient, SignedInUser, outbox, sign_up
 from tests.test_email_flows import last_email, token_from
-from tests.test_organizations import create_org, verify_email
+from tests.test_organizations import create_org, unverify, verify_email
 
 MakeUser = Callable[[str], Awaitable[SignedInUser]]
 
@@ -91,6 +91,7 @@ async def test_link_cannot_be_used_by_another_account(app: FastAPI, make_user: M
 
 async def test_only_verified_admins_invite(make_user: MakeUser) -> None:
     unverified = await make_user("fresh@example.com")
+    await unverify(unverified.email)
     org_id = await create_org(unverified)
     response = await unverified.client.post(
         f"/api/v1/orgs/{org_id}/invitations", json={"email": "x@example.com"}

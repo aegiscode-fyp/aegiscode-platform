@@ -28,6 +28,7 @@ def document_models() -> list[type[Any]]:
     from app.modules.api_keys.models import ApiKey
     from app.modules.audit.models import AuditEvent
     from app.modules.auth.models import EmailToken, Session
+    from app.modules.auth.signup_codes import PendingSignup
     from app.modules.findings.models import Finding, ScanSubmission
     from app.modules.invitations.models import Invitation
     from app.modules.organizations.models import Membership, Organization
@@ -39,6 +40,7 @@ def document_models() -> list[type[Any]]:
         User,
         Session,
         EmailToken,
+        PendingSignup,
         Invitation,
         Organization,
         Membership,

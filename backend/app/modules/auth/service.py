@@ -70,6 +70,9 @@ class AuthService:
         logger.info("user signed up: %s", user.id)
         return await self._start_session(user, client)
 
+    async def start_session(self, user: User, client: ClientContext) -> IssuedSession:
+        return await self._start_session(user, client)
+
     async def login(self, email: str, password: str, client: ClientContext) -> IssuedSession:
         user = await self.users.get_by_email(email)
         # verify_password always runs Argon2, even for unknown emails (constant-ish timing).

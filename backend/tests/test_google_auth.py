@@ -10,7 +10,7 @@ from app.core.security import pkce_challenge
 from app.modules.auth.dependencies import get_google_provider
 from app.modules.auth.google import identity_from_claims
 from app.modules.auth.oauth import OAuthIdentity
-from tests.conftest import ORIGIN, PASSWORD, ApiClient, sign_up
+from tests.conftest import ORIGIN, PASSWORD, ApiClient, sign_up_unverified
 
 LOGIN_URL = "/api/v1/auth/google/login"
 CALLBACK_URL = "/api/v1/auth/google/callback"
@@ -119,7 +119,7 @@ async def test_linking_removes_unverified_password_and_sessions(
     app: FastAPI, client: ApiClient, client_factory: type[ApiClient]
 ) -> None:
     """Pre-account takeover: someone signed up with the victim's email before the victim did."""
-    attacker = await sign_up(client, "victim@example.com")
+    attacker = await sign_up_unverified(client, "victim@example.com")
     assert (await attacker.client.get(ME)).status_code == 200
 
     async with client_factory() as victim:

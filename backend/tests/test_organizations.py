@@ -40,6 +40,14 @@ async def verify_email(email: str) -> None:
     await user.save()
 
 
+async def unverify(email: str) -> None:
+    """An address never proven, like password sign-ups made before sign-up codes existed."""
+    user = await User.find_one(User.email == email)
+    assert user is not None
+    user.email_verified = False
+    await user.save()
+
+
 # ------------------------------------------------------------------ organizations
 async def test_creator_becomes_admin(make_user: MakeUser) -> None:
     alice = await make_user("alice@example.com")
@@ -247,6 +255,7 @@ async def test_unverified_account_cannot_become_admin(make_user: MakeUser) -> No
     colleague did (no proof of ownership) must not be handed control of the organization."""
     alice = await make_user("alice@example.com")
     squatter = await make_user("bob@example.com")
+    await unverify(squatter.email)
     org_id = await create_org(alice)
     members_url = f"/api/v1/orgs/{org_id}/members"
 

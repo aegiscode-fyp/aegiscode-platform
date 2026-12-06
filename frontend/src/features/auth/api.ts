@@ -41,14 +41,34 @@ export function useLogin() {
   });
 }
 
+/** Step 1: usually emails a code (no account yet); signs in at once only without email. */
 export function useSignup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: S["SignupIn"]) => unwrap(api.POST("/api/v1/auth/signup", { body })),
     onSuccess: (data) => {
+      if (data.status !== "signed_in" || !data.user) return;
       queryClient.clear();
       queryClient.setQueryData(authKeys.me, data.user);
     },
+  });
+}
+
+/** Step 2: the emailed code creates the account and signs in. */
+export function useVerifySignup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: S["SignupVerifyIn"]) => unwrap(api.POST("/api/v1/auth/signup/verify", { body })),
+    onSuccess: (data) => {
+      queryClient.clear();
+      queryClient.setQueryData(authKeys.me, data.user);
+    },
+  });
+}
+
+export function useResendSignupCode() {
+  return useMutation({
+    mutationFn: (email: string) => unwrap(api.POST("/api/v1/auth/signup/resend", { body: { email } })),
   });
 }
 
