@@ -30,10 +30,13 @@ function Node({
       <div
         ref={nodeRef}
         className={cn(
-          "flex items-center justify-center rounded-2xl border bg-card shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)]",
+          "relative flex items-center justify-center rounded-2xl border bg-card shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)]",
           emphasis ? "size-20 border-primary/40" : "size-14",
         )}
       >
+        {emphasis ? (
+          <span aria-hidden="true" className="landing-pulse pointer-events-none absolute inset-0 rounded-2xl border border-primary/60" />
+        ) : null}
         <Icon className={cn(emphasis ? "size-9 text-primary" : "size-6 text-foreground/80")} />
       </div>
       <div>
