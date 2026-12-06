@@ -1,7 +1,6 @@
 "use client";
 
-import { RotateCcwIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -47,8 +46,10 @@ const FILE = "src/routes/products.js";
 const PHASES = ["Scan", "Find", "Strip", "Send"] as const;
 type Phase = -1 | 0 | 1 | 2 | 3;
 
-// How long each phase lasts while autoplaying, in ms.
-const DURATION: Record<0 | 1 | 2, number> = { 0: 1700, 1: 1500, 2: 1300 };
+// How long each phase lasts while the demo loops, in ms. "3" is the pause on the result.
+const DURATION: Record<0 | 1 | 2 | 3, number> = { 0: 1700, 1: 1500, 2: 1300, 3: 3200 };
+// After a visitor picks a step, wait this long before looping again.
+const RESUME_AFTER = 6000;
 
 const TOKEN_CLASS: Record<NonNullable<Tok[1]>, string> = {
   kw: "text-[oklch(0.55_0.17_300)] dark:text-[oklch(0.75_0.13_300)]",
@@ -80,53 +81,46 @@ function usePrefersReducedMotion(): boolean {
 
 export function ZeroUploadDemo() {
   const [phase, setPhase] = useState<Phase>(-1);
-  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  // Once the visitor has clicked a step, autoplay must not take over.
-  const touched = useRef(false);
+  const resumeTimer = useRef<number | undefined>(undefined);
   const reduced = usePrefersReducedMotion();
 
-  const play = useCallback(() => {
-    if (reduced) {
-      setPhase(3);
-      return;
-    }
-    setPhase(0);
-    setPlaying(true);
-  }, [reduced]);
-
-  // Start the first time the demo scrolls into view.
+  // Loop only while the demo is on screen.
   useEffect(() => {
     const node = rootRef.current;
     if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          if (!touched.current) play();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
+    const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), {
+      threshold: 0.35,
+    });
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [play]);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(resumeTimer.current);
+    };
+  }, []);
 
-  // Advance through the phases while playing.
+  // Scan → Find → Strip → Send, a pause on the result, then again. Reduced motion: result only.
   useEffect(() => {
-    if (!playing || phase < 0 || phase >= 3) return;
-    const timer = window.setTimeout(() => {
-      const next = (phase + 1) as Phase;
-      setPhase(next);
-      if (next >= 3) setPlaying(false);
-    }, DURATION[phase as 0 | 1 | 2]);
+    if (!visible || paused) return;
+    if (reduced) {
+      const timer = window.setTimeout(() => setPhase(3), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const delay = phase < 0 ? 300 : DURATION[phase as 0 | 1 | 2 | 3];
+    const timer = window.setTimeout(
+      () => setPhase((p) => (p < 0 || p >= 3 ? 0 : ((p + 1) as Phase))),
+      delay,
+    );
     return () => window.clearTimeout(timer);
-  }, [phase, playing]);
+  }, [visible, paused, phase, reduced]);
 
   const jump = (target: Phase) => {
-    touched.current = true;
-    setPlaying(false);
     setPhase(target);
+    setPaused(true);
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setPaused(false), RESUME_AFTER);
   };
 
   const found = phase >= 1;
@@ -162,17 +156,9 @@ export function ZeroUploadDemo() {
             );
           })}
         </ol>
-        <button
-          type="button"
-          onClick={play}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <RotateCcwIcon className="size-3.5" aria-hidden="true" />
-          Replay
-        </button>
       </div>
 
-      <p className="sr-only" aria-live="polite">
+      <p className="sr-only" aria-live={paused ? "polite" : "off"}>
         {phase < 0 && "Demo ready."}
         {phase === 0 && "Scanning the file on the developer's machine."}
         {phase === 1 && "Three issues found: SQL injection, cross-site scripting and a hard-coded secret."}
@@ -295,11 +281,15 @@ export function ZeroUploadDemo() {
                 </div>
               </div>
             ))}
-            {!sent ? (
-              <p className="absolute inset-0 flex items-center justify-center text-muted-foreground/70">
-                {found ? "Nothing sent yet…" : "Waiting for the scan…"}
-              </p>
-            ) : null}
+            {/* Fades in only after the cards have faded out, so the two never overlap. */}
+            <p
+              className={cn(
+                "pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground/70 transition-opacity",
+                sent ? "opacity-0 duration-150" : "opacity-100 delay-700 duration-500",
+              )}
+            >
+              {found ? "Nothing sent yet…" : "Waiting for the scan…"}
+            </p>
           </div>
         </div>
       </div>
