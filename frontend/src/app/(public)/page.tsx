@@ -15,7 +15,9 @@ import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { ProductPreview } from "@/features/marketing/product-preview";
+import { landingFontVariables } from "@/features/marketing/fonts";
+import { RedactedBackdrop } from "@/features/marketing/redacted-backdrop";
+import { ZeroUploadDemo } from "@/features/marketing/zero-upload-demo";
 
 export const metadata: Metadata = { title: { absolute: "AegisCode · Zero-upload application security" } };
 
@@ -74,7 +76,7 @@ export default async function LandingPage() {
   const signedIn = SESSION_HINT_COOKIES.some((name) => jar.get(name)?.value === "1");
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className={`landing flex flex-1 flex-col ${landingFontVariables}`}>
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Logo />
@@ -99,35 +101,38 @@ export default async function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="border-b">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 pt-16 pb-20 sm:pt-24 lg:grid-cols-[1fr_1.15fr] lg:items-center">
-            <div className="space-y-6">
-              <p className="inline-flex items-center gap-2 rounded-md border bg-card px-2.5 py-1 text-xs text-muted-foreground shadow-xs">
-                <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-                SAST, DAST and IAST for JavaScript and TypeScript
-              </p>
-              <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
-                Application security that never asks for your source code.
-              </h1>
+        <section className="relative overflow-hidden border-b">
+          <RedactedBackdrop />
+          <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16 sm:pt-24">
+            <p className="text-sm text-muted-foreground">
+              Zero-upload application security for JavaScript &amp; TypeScript
+            </p>
+            <h1 className="landing-display mt-4 max-w-4xl text-6xl leading-[0.95] tracking-[-0.02em] text-balance sm:text-7xl lg:text-[6.5rem]">
+              Your code stays home.
+              <br />
+              <em className="text-muted-foreground">Your findings don&apos;t.</em>
+            </h1>
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
               <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
-                The AegisCode scanner runs on your machine or CI runner. Only fingerprinted findings
-                reach the dashboard, where your team triages them, tracks fixes across scans and
-                reports against OWASP Top 10.
+                AegisCode runs SAST and DAST on your machine or CI runner, then sends your team only
+                what a finding is, how bad it is and where it lives. Never a line of source.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button asChild size="lg" className="h-10 px-4">
                   <Link href={signedIn ? "/orgs" : "/signup"}>
-                    {signedIn ? "Open dashboard" : "Create an account"} <ArrowRightIcon />
+                    {signedIn ? "Open dashboard" : "Create a free account"} <ArrowRightIcon />
                   </Link>
                 </Button>
                 {!signedIn ? (
-                  <Button asChild variant="outline" size="lg" className="h-10 px-4">
+                  <Button asChild variant="ghost" size="lg" className="h-10 px-4">
                     <Link href="/login">Sign in</Link>
                   </Button>
                 ) : null}
               </div>
             </div>
-            <ProductPreview />
+            <div className="mt-14">
+              <ZeroUploadDemo />
+            </div>
           </div>
         </section>
 

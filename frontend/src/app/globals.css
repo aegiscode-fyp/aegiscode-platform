@@ -217,6 +217,21 @@
     15% { opacity: 1; }
     100% { transform: scale(1.45); opacity: 0; }
   }
+  /* Landing page: the scan line sweeping down the 12-line demo file */
+  @keyframes demo-scan {
+    from { transform: translateY(0); }
+    to { transform: translateY(264px); }
+  }
+  /* Landing page typography (fonts from features/marketing/fonts.ts); the app keeps IBM Plex */
+  .landing {
+    --font-plex-sans: var(--font-landing-sans);
+    --font-plex-mono: var(--font-landing-mono);
+    font-family: var(--font-landing-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+  .landing-display {
+    font-family: var(--font-landing-display), ui-serif, Georgia, serif;
+    font-weight: 400;
+  }
   @keyframes aegis-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
