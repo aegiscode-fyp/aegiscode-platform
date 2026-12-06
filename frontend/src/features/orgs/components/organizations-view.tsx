@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
+import { MyInvitations } from "@/features/invitations/components/my-invitations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +38,8 @@ export function OrganizationsView() {
           ) : null
         }
       />
+
+      <MyInvitations />
 
       {orgs.isPending ? (
         <Skeleton className="h-32 rounded-lg" />

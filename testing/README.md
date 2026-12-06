@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **421**: 331 backend + 3 performance/sample + 87 frontend (all passing) |
+| Automated tests | **430**: 336 backend + 3 performance/sample + 91 frontend (all passing) |
 | Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -66,6 +66,9 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
                                     left, sessions/invitations gone, only admin must hand over first
   test_signup_code.py            5   no account until the emailed code is entered; keyed hash only;
                                     5 wrong tries end it; expiry; resend waits 60 s, old code dies
+  test_invitation_experience.py  5   GitHub-style email (names escaped), invitation page data, decline
+                                    by link without account, in-app accept/decline by id, unproven
+                                    addresses see nothing
   test_member_search.py          5   find accounts while typing (hidden emails), pick to invite by email,
                                     literal search text, admins only
   performance/                  2   volume tests (10,000 findings) → reports/performance/
@@ -82,6 +85,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   delete-organization-card.test.tsx confirm by typing the name, lists what is lost, back to /orgs
   delete-account-card.test.tsx      what is deleted/left, only-admin block, email + password needed
   signup-code.test.tsx              code dialog after sign-up, paste fills boxes, wrong code message
+  invitation-experience.test.tsx    invitation page accept/decline/other-account, pending banner
   member-search.test.tsx            search dropdown, members not selectable, invite by pick or by address
   plan-gaps.test.tsx                bulk selection and status bar, sign-out reaching every open tab
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages

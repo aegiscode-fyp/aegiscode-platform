@@ -66,9 +66,25 @@ class InvitationPreviewOut(ApiModel):
     """What the invited person sees before accepting (they hold the secret link)."""
 
     org_name: str
+    org_member_count: int
+    org_project_count: int
     inviter_name: str
+    inviter_avatar_url: str | None = None
     role: Role
     email: str
+    invited_at: datetime
+    expires_at: datetime
+
+
+class MyInvitationOut(ApiModel):
+    """An open invitation to the signed-in person's (verified) address, as on GitHub."""
+
+    id: ObjectIdStr
+    org_name: str
+    inviter_name: str
+    inviter_avatar_url: str | None = None
+    role: Role
+    invited_at: datetime
     expires_at: datetime
 
 

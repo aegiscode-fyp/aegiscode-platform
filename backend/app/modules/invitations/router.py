@@ -17,6 +17,7 @@ from app.modules.invitations.schemas import (
     InvitationTokenIn,
     MemberCandidateOut,
     MemberSearchQuery,
+    MyInvitationOut,
 )
 from app.modules.invitations.service import InvitationService
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
@@ -97,6 +98,40 @@ async def preview_invitation(
     """Open to guests, so the page can say who invited them before they sign in."""
     await limiter.hit(limits.INVITE_LOOKUP_PER_IP, client_ip(request))
     return await service.preview(body.token)
+
+
+@router.post("/invitations/decline", status_code=status.HTTP_204_NO_CONTENT)
+async def decline_invitation(
+    body: InvitationTokenIn, request: Request, service: Service, limiter: LimiterDep
+) -> Response:
+    """Decline with the emailed link, signed in or not. The admins see it in the activity log."""
+    await limiter.hit(limits.EMAIL_LINK_PER_IP, client_ip(request))
+    await service.decline(body.token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/invitations/mine", response_model=list[MyInvitationOut])
+async def my_invitations(
+    user: CurrentUser, service: Service, response: Response
+) -> list[MyInvitationOut]:
+    """Open invitations to your verified address, shown inside the app (like GitHub)."""
+    response.headers["Cache-Control"] = "no-store"
+    return list(await service.list_mine(user))
+
+
+@router.post("/invitations/{invitation_id}/accept", response_model=InvitationAcceptOut)
+async def accept_my_invitation(
+    invitation_id: PydanticObjectId, user: CurrentUser, service: Service
+) -> InvitationAcceptOut:
+    return await service.accept_mine(user, invitation_id)
+
+
+@router.post("/invitations/{invitation_id}/decline", status_code=status.HTTP_204_NO_CONTENT)
+async def decline_my_invitation(
+    invitation_id: PydanticObjectId, user: CurrentUser, service: Service
+) -> Response:
+    await service.decline_mine(user, invitation_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/invitations/accept", response_model=InvitationAcceptOut)

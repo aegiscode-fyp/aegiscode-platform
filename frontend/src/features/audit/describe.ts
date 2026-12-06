@@ -16,6 +16,7 @@ export const AUDIT_GROUPS: { id: string; label: string; actions: AuditAction[] }
       "invitation.created",
       "invitation.revoked",
       "invitation.accepted",
+      "invitation.declined",
     ],
   },
   {
@@ -54,13 +55,17 @@ export function describeAuditEvent(event: AuditEvent): string {
     case "member.removed":
       return `removed ${member} (${text(d.role)})`;
     case "member.left":
-      return "left the organization";
+      return d.reason === "account_deleted"
+        ? "left the organization (deleted their account)"
+        : "left the organization";
     case "invitation.created":
       return `invited ${text(d.email)} as ${text(d.role)}`;
     case "invitation.revoked":
       return `revoked the invitation for ${text(d.email)}`;
     case "invitation.accepted":
       return `joined by invitation as ${text(d.role)}`;
+    case "invitation.declined":
+      return `declined the invitation for ${text(d.email)} (${text(d.role)})`;
     case "project.created":
       return `created project ${text(d.project)}`;
     case "project.updated":

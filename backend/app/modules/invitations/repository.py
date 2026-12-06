@@ -41,6 +41,21 @@ class InvitationRepository:
             Invitation.id == invitation_id, Invitation.org_id == org_id
         )
 
+    async def list_for_email(self, email: str) -> list[Invitation]:
+        return (
+            await Invitation.find(Invitation.email == email, Invitation.expires_at > utcnow())
+            .sort(-Invitation.created_at)  # type: ignore[operator]
+            .to_list()
+        )
+
+    async def get_for_email(self, invitation_id: PydanticObjectId, email: str) -> Invitation | None:
+        # Scoped to the signed-in person's address: someone else's invitation finds nothing.
+        return await Invitation.find_one(
+            Invitation.id == invitation_id,
+            Invitation.email == email,
+            Invitation.expires_at > utcnow(),
+        )
+
     async def find_valid(self, token: str) -> Invitation | None:
         return await Invitation.find_one(
             Invitation.token_hash == sha256_hex(token), Invitation.expires_at > utcnow()

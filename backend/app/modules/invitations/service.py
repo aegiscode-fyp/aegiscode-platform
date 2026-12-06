@@ -9,7 +9,9 @@ Rules:
 * Opening the link proves ownership of the inbox, so accepting also verifies the email.
 """
 
+import builtins
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -31,10 +33,12 @@ from app.modules.invitations.schemas import (
     InvitationOut,
     InvitationPreviewOut,
     MemberCandidateOut,
+    MyInvitationOut,
 )
 from app.modules.organizations.models import Membership
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
 from app.modules.organizations.service import MAX_MEMBERS_PER_ORG, ensure_may_hold_role
+from app.modules.projects.repository import ProjectRepository
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import UserSummary
@@ -69,6 +73,7 @@ class InvitationService:
         self.orgs = orgs
         self.memberships = memberships
         self.users = users
+        self.projects = ProjectRepository()
 
     # ------------------------------------------------------------ admin side
     async def search_candidates(self, ctx: OrgContext, query: str) -> list[MemberCandidateOut]:
@@ -202,23 +207,25 @@ class InvitationService:
     async def preview(self, token: str) -> InvitationPreviewOut:
         invitation = await self.invitations.find_valid(token)
         org = await self.orgs.get(invitation.org_id) if invitation else None
-        if invitation is None or org is None:
+        if invitation is None or org is None or org.id is None:
             raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
         inviter = await self.users.get(invitation.invited_by)
+        projects = await self.projects.count_by_org([org.id])
         return InvitationPreviewOut(
             org_name=org.name,
+            org_member_count=await self.memberships.count_for_org(org.id),
+            org_project_count=projects.get(org.id, 0),
             inviter_name=inviter.name if inviter else "An admin",
+            inviter_avatar_url=inviter.avatar_url if inviter else None,
             role=invitation.role,
             email=invitation.email,
+            invited_at=invitation.created_at,
             expires_at=invitation.expires_at,
         )
 
     async def accept(self, user: User, token: str) -> InvitationAcceptOut:
-        user_id = user.id
-        assert user_id is not None  # noqa: S101
         invitation = await self.invitations.find_valid(token)
-        org = await self.orgs.get(invitation.org_id) if invitation else None
-        if invitation is None or org is None or org.id is None:
+        if invitation is None:
             raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
         if user.email != invitation.email:
             raise ForbiddenError(
@@ -226,6 +233,76 @@ class InvitationService:
                 "to accept it.",
                 code="invitation_email_mismatch",
             )
+        return await self._join(user, invitation)
+
+    async def decline(self, token: str) -> None:
+        """Whoever holds the emailed link may decline it, signed in or not (like GitHub)."""
+        invitation = await self.invitations.find_valid(token)
+        if invitation is None or not await self.invitations.consume(invitation):
+            raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
+        await self._record_declined(invitation)
+
+    # ------------------------------------------------------------ in the app, by id
+    async def list_mine(self, user: User) -> Sequence[MyInvitationOut]:
+        if not user.email_verified:  # only a proven address may see what was sent to it
+            return []
+        invitations = await self.invitations.list_for_email(user.email)
+        orgs = {o.id: o for o in await self.orgs.get_many([i.org_id for i in invitations])}
+        inviters = await self.users.get_many({i.invited_by for i in invitations})
+        out: builtins.list[MyInvitationOut] = []
+        for invitation in invitations:
+            org = orgs.get(invitation.org_id)
+            if org is None or invitation.id is None:
+                continue
+            inviter = inviters.get(invitation.invited_by)
+            out.append(
+                MyInvitationOut(
+                    id=invitation.id,
+                    org_name=org.name,
+                    inviter_name=inviter.name if inviter else "An admin",
+                    inviter_avatar_url=inviter.avatar_url if inviter else None,
+                    role=invitation.role,
+                    invited_at=invitation.created_at,
+                    expires_at=invitation.expires_at,
+                )
+            )
+        return out
+
+    async def accept_mine(self, user: User, invitation_id: PydanticObjectId) -> InvitationAcceptOut:
+        return await self._join(user, await self._mine(user, invitation_id))
+
+    async def decline_mine(self, user: User, invitation_id: PydanticObjectId) -> None:
+        invitation = await self._mine(user, invitation_id)
+        if not await self.invitations.consume(invitation):
+            raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
+        await self._record_declined(invitation)
+
+    async def _mine(self, user: User, invitation_id: PydanticObjectId) -> Invitation:
+        invitation = (
+            await self.invitations.get_for_email(invitation_id, user.email)
+            if user.email_verified
+            else None
+        )
+        if invitation is None:
+            raise NotFoundError("Invitation not found.")
+        return invitation
+
+    async def _record_declined(self, invitation: Invitation) -> None:
+        logger.info("invitation %s declined", invitation.id)
+        await audit(
+            AuditAction.INVITATION_DECLINED,
+            org_id=invitation.org_id,
+            actor_id=invitation.invitee_id,
+            email=mask_email(invitation.email),
+            role=invitation.role.value,
+        )
+
+    async def _join(self, user: User, invitation: Invitation) -> InvitationAcceptOut:
+        user_id = user.id
+        assert user_id is not None  # noqa: S101
+        org = await self.orgs.get(invitation.org_id)
+        if org is None or org.id is None:
+            raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
         if not await self.invitations.consume(invitation):
             raise UnprocessableError(INVALID_INVITATION, code="invalid_link")
 

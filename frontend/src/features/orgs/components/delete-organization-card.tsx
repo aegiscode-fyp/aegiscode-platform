@@ -41,7 +41,8 @@ export function DeleteOrganizationCard({ org }: { org: Organization }) {
         <CardTitle className="text-base text-destructive">Delete this organization</CardTitle>
         <CardDescription>
           Permanently deletes {org.name} with its {projects}, their findings, scans, API keys and reports, its
-          pending invitations and its activity log. Its {members} lose access. This cannot be undone.
+          pending invitations and its activity log. Its {members} {org.memberCount === 1 ? "loses" : "lose"} access. This
+          cannot be undone.
         </CardDescription>
       </CardHeader>
       <CardFooter className="mt-4 border-t">

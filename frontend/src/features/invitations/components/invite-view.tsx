@@ -1,17 +1,19 @@
 "use client";
 
-import { CircleAlertIcon, LoaderCircleIcon, MailOpenIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLogout, useMe, useProviders } from "@/features/auth/api";
 import { AuthStatus } from "@/features/auth/components/email-link-views";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
-import { useAcceptInvitation, useInvitationPreview } from "@/features/invitations/api";
+import { useAcceptInvitation, useDeclineInvitation, useInvitationPreview } from "@/features/invitations/api";
+import { InvitationHero } from "@/features/invitations/components/invitation-hero";
 import { errorMessage } from "@/lib/api/errors";
 import {
   forgetRememberedLinkToken,
@@ -19,6 +21,7 @@ import {
   stripLinkToken,
   useLinkToken,
 } from "@/lib/link-token";
+import { formatDate } from "@/lib/format";
 import { useSignedInHint } from "@/lib/session-hint";
 
 const INVITE_KEY = "aegis_invite";
@@ -32,6 +35,8 @@ export function InviteView() {
   const preview = useInvitationPreview(token);
   const me = useMe({ enabled: signedIn === true });
   const accept = useAcceptInvitation();
+  const declining = useDeclineInvitation();
+  const [declined, setDeclined] = useState(false);
   const logout = useLogout(`/login?next=${encodeURIComponent(HERE)}`);
 
   // Keep the token for this tab while the person signs in or signs up, and take it out of
@@ -85,81 +90,98 @@ export function InviteView() {
   if (!invitation) {
     return <AuthStatus icon={LoaderCircleIcon} title="Opening your invitation" />;
   }
-  const header = (
-    <div className="space-y-3">
-      <p>
-        <span className="font-medium text-foreground">{invitation.inviterName}</span> invited you to
-        join <span className="font-medium text-foreground">{invitation.orgName}</span> as{" "}
-        <Badge variant={invitation.role === "admin" ? "default" : "secondary"} className="capitalize">
-          {invitation.role}
-        </Badge>
-      </p>
-      <p>
-        Invitation for <span className="font-mono text-foreground">{invitation.email}</span>
-      </p>
-    </div>
-  );
-
-  if (!signedIn) {
-    const next = encodeURIComponent(HERE);
+  if (declined) {
     return (
       <AuthStatus
-        icon={MailOpenIcon}
-        tone="success"
-        title={`Join ${invitation.orgName}`}
+        icon={CircleCheckIcon}
+        title="Invitation declined"
         actions={
-          <>
-            <OAuthButtons providers={providers.data} next={HERE} verb="Continue with" />
-            <Button asChild>
-              <Link href={`/signup?next=${next}`}>Create an account</Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/login?next=${next}`}>I already have an account</Link>
-            </Button>
-          </>
-        }
-      >
-        {header}
-        <p className="mt-3">Use the invited email address. You come back here afterwards.</p>
-      </AuthStatus>
-    );
-  }
-
-  if (me.isPending) {
-    return <AuthStatus icon={LoaderCircleIcon} title="Opening your invitation" />;
-  }
-
-  if (me.data && me.data.email !== invitation.email) {
-    return (
-      <AuthStatus
-        icon={CircleAlertIcon}
-        title="Signed in with another email"
-        actions={
-          <Button onClick={() => logout.mutate()} disabled={logout.isPending}>
-            {logout.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
-            Sign out and switch account
+          <Button variant="outline" asChild>
+            <Link href={signedIn ? "/orgs" : "/"}>Go to AegisCode</Link>
           </Button>
         }
       >
-        {header}
-        <p className="mt-3">
-          You are signed in as <span className="font-mono text-foreground">{me.data.email}</span>.
-          Sign in with the invited address to accept.
-        </p>
+        You will not join {invitation.orgName}. The admins can invite you again later.
       </AuthStatus>
     );
   }
 
-  return (
-    <AuthStatus
-      icon={MailOpenIcon}
-      tone="success"
-      title={`Join ${invitation.orgName}`}
-      actions={
-        <>
+  const onDecline = () =>
+        declining.mutate(token, {
+          onSuccess: () => {
+            forgetRememberedLinkToken(INVITE_KEY);
+            setDeclined(true);
+          },
+          onError: (error) => toast.error(errorMessage(error)),
+        });
+
+  const decline = (
+    <Button
+      variant="outline"
+      size="lg"
+      disabled={declining.isPending || accept.isPending}
+      onClick={onDecline}
+    >
+      {declining.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
+      Decline
+    </Button>
+  );
+
+  let actions: ReactNode;
+  if (!signedIn) {
+    const next = encodeURIComponent(HERE);
+    actions = (
+      <div className="space-y-3">
+        <p className="text-center text-sm text-muted-foreground">
+          Sign in or create an account with <span className="font-medium text-foreground">{invitation.email}</span>{" "}
+          to accept. You come back here afterwards.
+        </p>
+        <OAuthButtons providers={providers.data} next={HERE} verb="Continue with" />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button asChild size="lg">
+            <Link href={`/signup?next=${next}`}>Create an account</Link>
+          </Button>
+          <Button variant="outline" size="lg" asChild>
+            <Link href={`/login?next=${next}`}>Sign in</Link>
+          </Button>
+        </div>
+        <div className="text-center">
+          <Button
+            variant="link"
+            className="text-muted-foreground"
+            disabled={declining.isPending}
+            onClick={onDecline}
+          >
+            Decline this invitation
+          </Button>
+        </div>
+      </div>
+    );
+  } else if (me.isPending) {
+    actions = <Skeleton className="h-10 rounded-md" />;
+  } else if (me.data && me.data.email !== invitation.email) {
+    actions = (
+      <div className="space-y-3">
+        <Alert>
+          <CircleAlertIcon />
+          <AlertDescription>
+            This invitation is for <span className="font-medium text-foreground">{invitation.email}</span>, but you
+            are signed in as <span className="font-medium text-foreground">{me.data.email}</span>.
+          </AlertDescription>
+        </Alert>
+        <Button className="w-full" size="lg" onClick={() => logout.mutate()} disabled={logout.isPending}>
+          {logout.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
+          Sign out and switch account
+        </Button>
+      </div>
+    );
+  } else {
+    actions = (
+      <div className="space-y-3">
+        <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
           <Button
             size="lg"
-            disabled={accept.isPending}
+            disabled={accept.isPending || declining.isPending}
             onClick={() =>
               accept.mutate(token, {
                 onSuccess: (result) => {
@@ -177,15 +199,41 @@ export function InviteView() {
             {accept.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
             Accept invitation
           </Button>
-          {accept.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(accept.error)}
-            </p>
-          ) : null}
-        </>
-      }
-    >
-      {header}
-    </AuthStatus>
+          {decline}
+        </div>
+        {accept.error ? (
+          <p role="alert" className="text-center text-sm text-destructive">
+            {errorMessage(accept.error)}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+        <InvitationHero
+          inviterName={invitation.inviterName}
+          inviterAvatarUrl={invitation.inviterAvatarUrl}
+          orgName={invitation.orgName}
+          role={invitation.role}
+          memberCount={invitation.orgMemberCount}
+          projectCount={invitation.orgProjectCount}
+        />
+        {actions}
+      </div>
+      <div className="space-y-2 px-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="font-medium text-foreground/80">If you accept, the admins of {invitation.orgName} will see:</p>
+        <ul className="list-inside list-disc space-y-0.5">
+          <li>your name, email address and avatar;</li>
+          <li>what you do in this organization, in its activity log (for example status changes).</li>
+        </ul>
+        <p>
+          This invitation was sent to {invitation.email} on {formatDate(invitation.invitedAt)} and expires on{" "}
+          {formatDate(invitation.expiresAt)}. If you were not expecting it, you can ignore it or decline it.
+        </p>
+      </div>
+    </div>
   );
 }

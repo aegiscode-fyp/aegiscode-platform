@@ -4,6 +4,19 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 6 Dec 2026 (evening): sign-up code, unique names, deleting, GitHub-style invitations
+
+| Check | Result |
+|---|---|
+| Sign-up form opens "Check your email" with a 60 s resend countdown; no user exists until the code is typed | ✅ (0 users, 1 pending, then signed in) |
+| Creating "fast nuces  FYP" when "FAST NUCES FYP" exists shows "already exists" | ✅ |
+| Existing duplicate names numbered at start-up ("FAST NUCES FYP 2" …), oldest kept | ✅ |
+| Invitation email: inviter + organization initials, sentence, View invitation button, expiry, intended-for note | ✅ |
+| Invitation page: inviter + org side by side, role, member/project count, Accept / Decline, what admins see | ✅ |
+| Pending invitation banner on Organizations page; Accept joins and opens the organization | ✅ |
+| Viewer sees no delete option; creator deletes after typing the name (any case) and lands on the list | ✅ after fix (singular "loses") |
+| Delete-account dialog lists the organizations you leave, needs email + password | ✅ (full deletion covered by tests) |
+
 ## 6 Dec 2026: add members by search (GitHub-style invitations)
 
 | Check | Result |
