@@ -41,14 +41,34 @@ export function useLogin() {
   });
 }
 
+/** Step 1: usually emails a code (no account yet); signs in at once only without email. */
 export function useSignup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: S["SignupIn"]) => unwrap(api.POST("/api/v1/auth/signup", { body })),
     onSuccess: (data) => {
+      if (data.status !== "signed_in" || !data.user) return;
       queryClient.clear();
       queryClient.setQueryData(authKeys.me, data.user);
     },
+  });
+}
+
+/** Step 2: the emailed code creates the account and signs in. */
+export function useVerifySignup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: S["SignupVerifyIn"]) => unwrap(api.POST("/api/v1/auth/signup/verify", { body })),
+    onSuccess: (data) => {
+      queryClient.clear();
+      queryClient.setQueryData(authKeys.me, data.user);
+    },
+  });
+}
+
+export function useResendSignupCode() {
+  return useMutation({
+    mutationFn: (email: string) => unwrap(api.POST("/api/v1/auth/signup/resend", { body: { email } })),
   });
 }
 
@@ -64,6 +84,30 @@ export function useLogout(redirectTo = "/login") {
       // Deliberate full page load (not router.push): nothing from the previous session,
       // in any component or module, survives in memory after signing out.
       window.location.assign(redirectTo.startsWith("/login") ? redirectTo : "/login");
+    },
+  });
+}
+
+export function useAccountDeletionPlan(enabled: boolean) {
+  return useQuery({
+    queryKey: [...authKeys.me, "deletion"],
+    queryFn: () => unwrap(api.GET("/api/v1/auth/me/deletion")),
+    enabled,
+    staleTime: 0,
+  });
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { confirmEmail: string; password?: string }) =>
+      unwrap(api.DELETE("/api/v1/auth/me", { body })),
+    onSuccess: () => {
+      queryClient.clear();
+      announceSignedOut(); // other open tabs leave too
+      // Deliberate full page load, as on sign-out: nothing of the session survives in memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login?account=deleted");
     },
   });
 }

@@ -15,6 +15,10 @@ class OrganizationUpdateIn(InputModel):
     name: Name
 
 
+class OrganizationDeleteIn(InputModel):
+    confirm_name: str = Field(min_length=1, max_length=100)
+
+
 class OrganizationOut(ApiModel):
     id: ObjectIdStr
     name: str
@@ -22,6 +26,9 @@ class OrganizationOut(ApiModel):
     my_role: Role
     member_count: int
     project_count: int
+    is_owner: bool = False  # you created it
+    # Only the creator may delete it; if the creator has left, any admin may.
+    can_delete: bool = False
 
 
 class MemberAddIn(InputModel):

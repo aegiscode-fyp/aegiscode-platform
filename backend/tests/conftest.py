@@ -121,14 +121,56 @@ class SignedInUser:
     email: str
 
 
+def signup_code(app: FastAPI, email: str) -> str:
+    """The 6-digit code from the latest sign-up email sent to this address."""
+    import re
+
+    sent = [m for m in outbox(app) if m.kind == "signup_code" and m.to == email.lower()]
+    assert sent, f"no sign-up code was emailed to {email}"
+    match = re.search(r"\b(\d{6})\b", sent[-1].text)
+    assert match is not None
+    return match.group(1)
+
+
 async def sign_up(client: ApiClient, email: str, name: str = "Test User") -> SignedInUser:
+    """Sign up like a person does: details first, then the code from the email."""
     if not client.cookies.get("aegis_csrf"):
         await client.get("/api/v1/auth/csrf")
     response = await client.post(
         "/api/v1/auth/signup", json={"name": name, "email": email, "password": PASSWORD}
     )
+    if response.status_code == 201:  # the server has no email: signed in straight away
+        assert response.json()["status"] == "signed_in"
+        return SignedInUser(client=client, id=response.json()["user"]["id"], email=email)
+    assert response.status_code == 202, response.text
+    assert response.json()["status"] == "code_sent"
+    app = client._transport.app  # type: ignore[attr-defined]
+    response = await client.post(
+        "/api/v1/auth/signup/verify", json={"email": email, "code": signup_code(app, email)}
+    )
     assert response.status_code == 201, response.text
     return SignedInUser(client=client, id=response.json()["user"]["id"], email=email)
+
+
+async def sign_up_unverified(
+    client: ApiClient, email: str, name: str = "Test User"
+) -> SignedInUser:
+    """An account whose email was never confirmed, as password sign-ups were before sign-up
+    codes (they still exist): created directly, signed in, sent a verification link."""
+    from app.core.security import hash_password
+    from app.modules.auth.dependencies import get_account_email_service
+    from app.modules.users.models import User
+
+    app = client._transport.app  # type: ignore[attr-defined]
+    user = User(email=email.lower(), name=name, password_hash=hash_password(PASSWORD))
+    await user.insert()
+    if not client.cookies.get("aegis_csrf"):
+        await client.get("/api/v1/auth/csrf")
+    login = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+    assert login.status_code == 200, login.text
+    emails = get_account_email_service(app.state.settings, app.state.mailer)
+    await emails.send_verification(user)
+    return SignedInUser(client=client, id=str(user.id), email=email.lower())
 
 
 @pytest.fixture

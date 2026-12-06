@@ -89,8 +89,8 @@ class RateLimitedError(AppError):
     code = "rate_limited"
     message = "Too many requests. Please try again later."
 
-    def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__()
+    def __init__(self, retry_after_seconds: int, message: str | None = None) -> None:
+        super().__init__(message)
         self.retry_after_seconds = max(1, retry_after_seconds)
 
     def headers(self) -> dict[str, str]:
@@ -167,3 +167,9 @@ def register_exception_handlers(app: FastAPI) -> None:
                 {"requestId": rid} if rid else None,
             ),
         )
+
+
+class ServiceUnavailableError(AppError):
+    status_code = 503
+    code = "service_unavailable"
+    message = "The service is temporarily unavailable. Please try again in a minute."

@@ -47,6 +47,19 @@ export function useRenameOrganization(orgId: string) {
   });
 }
 
+export function useDeleteOrganization(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (confirmName: string) =>
+      unwrap(api.DELETE("/api/v1/orgs/{org_id}", { params: { path: { org_id: orgId } }, body: { confirmName } })),
+    onSuccess: () => {
+      // The page navigates away: drop everything cached for the organization that is gone.
+      queryClient.removeQueries({ queryKey: orgKeys.detail(orgId) });
+      void queryClient.invalidateQueries({ queryKey: orgKeys.all, exact: true });
+    },
+  });
+}
+
 // ------------------------------------------------------------------ members
 export function useMembers(orgId: string) {
   return useQuery({

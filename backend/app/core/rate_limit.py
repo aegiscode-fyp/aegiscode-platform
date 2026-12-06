@@ -31,10 +31,13 @@ class Limit:
 LOGIN_PER_IP = Limit("login:ip", 20, 300)
 LOGIN_PER_EMAIL = Limit("login:email", 8, 900)
 SIGNUP_PER_IP = Limit("signup:ip", 10, 3600)
+SIGNUP_CODE_PER_IP = Limit("signup-code:ip", 30, 600)  # entering or resending a sign-up code
+SIGNUP_CODE_PER_EMAIL = Limit("signup-code:email", 15, 600)
 REFRESH_PER_IP = Limit("refresh:ip", 60, 300)
 OAUTH_PER_IP = Limit("oauth:ip", 30, 300)
 EXPORT_PER_USER = Limit("export:user", 20, 600)  # PDF rendering is CPU-heavy
 PASSWORD_CHANGE_PER_USER = Limit("password:user", 5, 900)
+ACCOUNT_DELETE_PER_USER = Limit("account-delete:user", 5, 900)  # guards the password check
 FORGOT_PASSWORD_PER_IP = Limit("forgot:ip", 10, 3600)
 FORGOT_PASSWORD_PER_EMAIL = Limit("forgot:email", 3, 3600)
 EMAIL_LINK_PER_IP = Limit("email-link:ip", 30, 3600)  # using a verification / reset link

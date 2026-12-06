@@ -87,6 +87,43 @@ def verify_email(
     )
 
 
+def signup_code(
+    settings: Settings, *, to: str, name: str, code: str, ttl_minutes: int
+) -> OutgoingEmail:
+    text = (
+        f"Hi {name},\n\n"
+        f"Your AegisCode verification code is: {code}\n\n"
+        "Enter it on the sign-up page to create your account. "
+        f"It expires in {ttl_minutes} minutes.\n\n"
+        "If you did not try to create an AegisCode account, ignore this email: "
+        "no account is made without this code.\n"
+    )
+    digits = escape(code)
+    html = _layout(
+        heading="Confirm your email address",
+        paragraphs=[
+            f"Hi {escape(name)},",
+            "Enter this code on the sign-up page to create your AegisCode account:",
+            '<span style="display:inline-block;font-family:SFMono-Regular,Menlo,Consolas,'
+            "monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#0f172a;"
+            'background:#f1f5f9;border-radius:8px;padding:12px 20px">'
+            f"{digits}</span>",
+        ],
+        button=None,
+        footer=(
+            f"The code expires in {ttl_minutes} minutes. If you did not try to create an "
+            "AegisCode account, ignore this email: no account is made without this code."
+        ),
+    )
+    return OutgoingEmail(
+        to=to,
+        subject=f"{code} is your AegisCode verification code",
+        text=text,
+        html=html,
+        kind="signup_code",
+    )
+
+
 def password_reset(
     settings: Settings, *, to: str, name: str, token: str, ttl_minutes: int, has_password: bool
 ) -> OutgoingEmail:
@@ -143,6 +180,32 @@ def password_changed(settings: Settings, *, to: str, name: str) -> OutgoingEmail
         text=text,
         html=html,
         kind="password_changed",
+    )
+
+
+def account_deleted(settings: Settings, *, to: str, name: str) -> OutgoingEmail:
+    text = (
+        f"Hi {name},\n\n"
+        "Your AegisCode account and the data only you had access to were permanently deleted, "
+        "as you asked. You were signed out everywhere.\n\n"
+        "If this was not you, reply to this email at once.\n"
+    )
+    html = _layout(
+        heading="Your account was deleted",
+        paragraphs=[
+            f"Hi {escape(name)},",
+            "Your AegisCode account and the data only you had access to were permanently "
+            "deleted, as you asked. You were signed out everywhere.",
+        ],
+        button=None,
+        footer="If this was not you, reply to this email at once.",
+    )
+    return OutgoingEmail(
+        to=to,
+        subject="Your AegisCode account was deleted",
+        text=text,
+        html=html,
+        kind="account_deleted",
     )
 
 

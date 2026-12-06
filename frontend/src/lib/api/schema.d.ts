@@ -84,8 +84,48 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signup */
+        /**
+         * Signup
+         * @description Step 1 of signing up with email + password: email a 6-digit code. No account yet.
+         */
         post: operations["signup_api_v1_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Signup
+         * @description Step 2: the emailed code creates the (verified) account and signs in.
+         */
+        post: operations["verify_signup_api_v1_auth_signup_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend Signup Code */
+        post: operations["resend_signup_code_api_v1_auth_signup_resend_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -154,11 +194,35 @@ export interface paths {
         get: operations["me_api_v1_auth_me_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Account
+         * @description Delete your account permanently. Cannot be undone.
+         */
+        delete: operations["delete_account_api_v1_auth_me_delete"];
         options?: never;
         head?: never;
         /** Update Me */
         patch: operations["update_me_api_v1_auth_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/auth/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account Deletion Plan
+         * @description What deleting your account would do: which organizations block it, go, or are left.
+         */
+        get: operations["account_deletion_plan_api_v1_auth_me_deletion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/auth/password": {
@@ -386,7 +450,11 @@ export interface paths {
         get: operations["get_organization_api_v1_orgs__org_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Organization
+         * @description Delete the organization and everything in it. Only its creator; cannot be undone.
+         */
+        delete: operations["delete_organization_api_v1_orgs__org_id__delete"];
         options?: never;
         head?: never;
         /** Rename Organization */
@@ -849,6 +917,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountDeleteIn */
+        AccountDeleteIn: {
+            /** Confirmemail */
+            confirmEmail: string;
+            /** Password */
+            password?: string | null;
+        };
+        /**
+         * AccountDeletionPlanOut
+         * @description What deleting your account would do, shown before you confirm.
+         */
+        AccountDeletionPlanOut: {
+            /** Blockedby */
+            blockedBy: components["schemas"]["OrgRef"][];
+            /** Deletes */
+            deletes: components["schemas"]["OrgRef"][];
+            /** Leaves */
+            leaves: components["schemas"]["OrgRef"][];
+            /** Needspassword */
+            needsPassword: boolean;
+        };
         /**
          * ApiKeyCreatedOut
          * @description Returned once, when the key is generated. The full key is never retrievable again.
@@ -1300,10 +1389,21 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** OrgRef */
+        OrgRef: {
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** OrganizationCreateIn */
         OrganizationCreateIn: {
             /** Name */
             name: string;
+        };
+        /** OrganizationDeleteIn */
+        OrganizationDeleteIn: {
+            /** Confirmname */
+            confirmName: string;
         };
         /** OrganizationOut */
         OrganizationOut: {
@@ -1320,6 +1420,16 @@ export interface components {
             memberCount: number;
             /** Projectcount */
             projectCount: number;
+            /**
+             * Isowner
+             * @default false
+             */
+            isOwner: boolean;
+            /**
+             * Candelete
+             * @default false
+             */
+            canDelete: boolean;
         };
         /** OrganizationUpdateIn */
         OrganizationUpdateIn: {
@@ -1542,6 +1652,43 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * SignupOut
+         * @description code_sent: enter the emailed code next (no account yet). signed_in: account created
+         *     straight away (only when the server has no email configured).
+         */
+        SignupOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "code_sent" | "signed_in";
+            /** Email */
+            email: string;
+            /** Expiresinseconds */
+            expiresInSeconds?: number | null;
+            /** Resendafterseconds */
+            resendAfterSeconds?: number | null;
+            user?: components["schemas"]["UserOut"] | null;
+        };
+        /** SignupResendIn */
+        SignupResendIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /** SignupVerifyIn */
+        SignupVerifyIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Code */
+            code: string;
         };
         /** StatusChangeOut */
         StatusChangeOut: {
@@ -1892,12 +2039,78 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_signup_api_v1_auth_signup_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["AuthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_signup_code_api_v1_auth_signup_resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupResendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOut"];
                 };
             };
             /** @description Validation Error */
@@ -2002,6 +2215,37 @@ export interface operations {
             };
         };
     };
+    delete_account_api_v1_auth_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_me_api_v1_auth_me_patch: {
         parameters: {
             query?: never;
@@ -2031,6 +2275,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    account_deletion_plan_api_v1_auth_me_deletion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionPlanOut"];
                 };
             };
         };
@@ -2445,6 +2709,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrganizationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_organization_api_v1_orgs__org_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

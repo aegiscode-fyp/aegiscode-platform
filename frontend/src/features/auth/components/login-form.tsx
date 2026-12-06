@@ -38,7 +38,9 @@ export function LoginForm() {
     ? "Password changed. Sign in with your new password."
     : params.get("expired")
       ? "Your session expired. Please sign in again."
-      : oauthErrorMessage(params.get("error"));
+      : params.get("account") === "deleted"
+        ? "Your account was deleted. Thank you for using AegisCode."
+        : oauthErrorMessage(params.get("error"));
 
   return (
     <div className="space-y-6">

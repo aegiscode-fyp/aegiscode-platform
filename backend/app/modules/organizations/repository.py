@@ -29,6 +29,9 @@ class OrganizationRepository:
             raise _name_taken(org.name) from None
         return org
 
+    async def delete(self, org_id: PydanticObjectId) -> None:
+        await Organization.get_pymongo_collection().delete_one({"_id": org_id})
+
     async def save(self, org: Organization) -> Organization:
         org.name_key = org_name_key(org.name)
         try:
@@ -47,6 +50,10 @@ class MembershipRepository:
 
     async def list_for_org(self, org_id: PydanticObjectId) -> list[Membership]:
         return await Membership.find(Membership.org_id == org_id).sort("created_at").to_list()
+
+    async def delete_for_org(self, org_id: PydanticObjectId) -> int:
+        result = await Membership.get_pymongo_collection().delete_many({"org_id": org_id})
+        return result.deleted_count
 
     async def count_for_org(self, org_id: PydanticObjectId) -> int:
         return await Membership.find(Membership.org_id == org_id).count()

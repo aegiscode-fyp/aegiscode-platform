@@ -5,12 +5,17 @@ import logging
 from beanie import PydanticObjectId
 
 from app.api.access import OrgContext
-from app.core.exceptions import ConflictError, NotFoundError, UnprocessableError
-from app.modules.audit.models import AuditAction
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, UnprocessableError
+from app.modules.audit.models import AuditAction, AuditEvent
 from app.modules.audit.service import record as audit
-from app.modules.organizations.models import Membership, Organization
+from app.modules.invitations.models import Invitation
+from app.modules.organizations.models import Membership, Organization, org_name_key
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
-from app.modules.organizations.schemas import MemberOut, OrganizationOut
+from app.modules.organizations.schemas import (
+    MemberOut,
+    OrganizationDeleteIn,
+    OrganizationOut,
+)
 from app.modules.projects.repository import ProjectRepository
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
@@ -67,7 +72,9 @@ class OrganizationService:
             await org.delete()  # compensate: never leave an organization without an admin
             raise
         logger.info("organization %s created by %s", org.id, user.id)
-        return self._org_out(org, Role.ADMIN, member_count=1, project_count=0)
+        return self._org_out(
+            org, Role.ADMIN, member_count=1, project_count=0, me=user.id, creator_is_member=True
+        )
 
     async def list_for_user(self, user: User) -> list[OrganizationOut]:
         assert user.id is not None  # noqa: S101
@@ -86,6 +93,8 @@ class OrganizationService:
                     membership.role,
                     member_count=await self.memberships.count_for_org(membership.org_id),
                     project_count=project_counts.get(membership.org_id, 0),
+                    me=user.id,
+                    creator_is_member=await self._creator_is_member(org),
                 )
             )
         return result
@@ -96,7 +105,54 @@ class OrganizationService:
             ctx.membership.role,
             member_count=await self.memberships.count_for_org(ctx.org_id),
             project_count=(await self.projects.count_by_org([ctx.org_id])).get(ctx.org_id, 0),
+            me=ctx.user_id,
+            creator_is_member=await self._creator_is_member(ctx.org),
         )
+
+    async def delete(self, ctx: OrgContext, data: OrganizationDeleteIn) -> None:
+        """Delete the organization with all its projects, findings, members and invitations.
+
+        Only its creator may do this (like the owner on GitHub). If the creator has left or
+        deleted their account, any admin may, so an organization can never get stuck.
+        """
+        ctx.require_admin()
+        if ctx.org.created_by != ctx.user_id and await self._creator_is_member(ctx.org):
+            raise ForbiddenError(
+                "Only the person who created this organization can delete it.",
+                code="not_org_owner",
+            )
+        if org_name_key(data.confirm_name) != org_name_key(ctx.org.name):
+            raise UnprocessableError(
+                "Type the organization's name to confirm.", code="confirm_name_mismatch"
+            )
+        counts = await self.purge(ctx.org_id)
+        logger.warning(
+            "organization %s (%r) deleted by %s: %s", ctx.org_id, ctx.org.name, ctx.user_id, counts
+        )
+
+    async def purge(self, org_id: PydanticObjectId) -> dict[str, int]:
+        """Remove an organization and everything stored for it. Members lose access first."""
+        counts = {"members": await self.memberships.delete_for_org(org_id)}
+        projects = await self.projects.list_for_org(org_id)
+        counts["projects"] = len(projects)
+        for project in projects:
+            assert project.id is not None  # noqa: S101
+            for name, n in (await self.projects.delete_with_data(project.id)).items():
+                counts[name] = counts.get(name, 0) + n
+        match = {"org_id": org_id}
+        counts["invitations"] = (
+            await Invitation.get_pymongo_collection().delete_many(match)
+        ).deleted_count
+        # Nobody can read this organization's activity log any more, so it goes too.
+        counts["audit_events"] = (
+            await AuditEvent.get_pymongo_collection().delete_many(match)
+        ).deleted_count
+        await self.orgs.delete(org_id)
+        return counts
+
+    async def _creator_is_member(self, org: Organization) -> bool:
+        assert org.id is not None  # noqa: S101
+        return await self.memberships.get(org.id, org.created_by) is not None
 
     async def rename(self, ctx: OrgContext, name: str) -> OrganizationOut:
         ctx.require_admin()
@@ -220,9 +276,16 @@ class OrganizationService:
     # ------------------------------------------------------------ mapping
     @staticmethod
     def _org_out(
-        org: Organization, role: Role, *, member_count: int, project_count: int
+        org: Organization,
+        role: Role,
+        *,
+        member_count: int,
+        project_count: int,
+        me: PydanticObjectId,
+        creator_is_member: bool,
     ) -> OrganizationOut:
         assert org.id is not None  # noqa: S101
+        is_owner = org.created_by == me
         return OrganizationOut(
             id=org.id,
             name=org.name,
@@ -230,6 +293,8 @@ class OrganizationService:
             my_role=role,
             member_count=member_count,
             project_count=project_count,
+            is_owner=is_owner,
+            can_delete=role == Role.ADMIN and (is_owner or not creator_is_member),
         )
 
     @staticmethod
