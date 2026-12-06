@@ -53,7 +53,7 @@ export function Ledger() {
           className="group grid grid-cols-[minmax(7.5rem,9.5rem)_1fr] gap-x-5 border-b py-7 sm:grid-cols-[minmax(8.5rem,10.5rem)_1fr]"
         >
           <dt className="order-2 col-start-2 font-medium">{entry.title}</dt>
-          <dd className="landing-display order-1 row-span-2 text-4xl leading-none tracking-tight text-muted-foreground/70 transition-colors duration-300 group-hover:text-foreground sm:text-5xl">
+          <dd className="landing-display order-1 row-span-2 text-4xl leading-none tracking-tight text-muted-foreground transition-colors duration-300 group-hover:text-foreground sm:text-5xl">
             {entry.value}
           </dd>
           <dd className="order-3 col-start-2 mt-1.5 text-sm text-muted-foreground">{entry.text}</dd>
