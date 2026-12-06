@@ -14,7 +14,11 @@ import { Ledger } from "@/features/marketing/ledger";
 import { RedactedBackdrop } from "@/features/marketing/redacted-backdrop";
 import { ZeroUploadDemo } from "@/features/marketing/zero-upload-demo";
 
-export const metadata: Metadata = { title: { absolute: "AegisCode · Zero-upload application security" } };
+export const metadata: Metadata = {
+  title: { absolute: "AegisCode · Zero-upload application security" },
+  description:
+    "AegisCode runs SAST and DAST for JavaScript and TypeScript on your machine or CI runner and sends your team only what a finding is, how bad it is and where it lives. Never a line of source.",
+};
 
 const SESSION_HINT_COOKIES = ["__Host-aegis_session", "aegis_session"];
 
