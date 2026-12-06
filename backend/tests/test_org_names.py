@@ -35,7 +35,7 @@ async def test_rename_follows_the_same_rule(make_user: MakeUser) -> None:
 
 
 async def test_existing_duplicates_are_numbered_oldest_first() -> None:
-    from beanie import PydanticObjectId  # noqa: PLC0415
+    from beanie import PydanticObjectId
 
     owner = PydanticObjectId()
     # Made before names were unique: no name key yet.
