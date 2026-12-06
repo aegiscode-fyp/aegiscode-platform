@@ -91,6 +91,7 @@ ADMIN: set[Route] = {
     ("POST", p("/orgs/{org_id}/invitations")),
     ("GET", p("/orgs/{org_id}/invitations")),
     ("DELETE", p("/orgs/{org_id}/invitations/{invitation_id}")),
+    ("GET", p("/orgs/{org_id}/member-search")),
     ("POST", p("/orgs/{org_id}/projects")),
     ("GET", p("/orgs/{org_id}/audit-log")),
     ("PATCH", p("/projects/{project_id}")),
@@ -181,6 +182,7 @@ async def build_world(make_user: MakeUser, scanner: Callable[[str], httpx.AsyncC
                 "to": scans[0]["id"],
             },
             ("GET", p("/projects/{project_id}/reports/export")): {"format": "json"},
+            ("GET", p("/orgs/{org_id}/member-search")): {"q": "bob"},
         },
         bodies={
             ("PATCH", p("/projects/{project_id}/findings/status")): {

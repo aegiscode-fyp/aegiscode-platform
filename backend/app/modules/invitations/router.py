@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 
 from app.api.access import OrgAdmin
 from app.core import rate_limit as limits
@@ -15,6 +15,8 @@ from app.modules.invitations.schemas import (
     InvitationOut,
     InvitationPreviewOut,
     InvitationTokenIn,
+    MemberCandidateOut,
+    MemberSearchQuery,
 )
 from app.modules.invitations.service import InvitationService
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
@@ -52,9 +54,27 @@ async def create_invitation(
     background: BackgroundTasks,
 ) -> InvitationOut:
     await limiter.hit(limits.INVITE_PER_USER, str(ctx.user_id))
-    created = await service.create(ctx, str(body.email), body.role)
+    if body.user_id is not None:  # picked from the member search
+        invitee = await service.account(body.user_id)
+        created = await service.create(ctx, invitee.email, body.role, invitee)
+    else:
+        created = await service.create(ctx, str(body.email), body.role)
     background.add_task(deliver, mailer, created.email)
     return created.invitation
+
+
+@router.get("/orgs/{org_id}/member-search", response_model=list[MemberCandidateOut])
+async def search_member_candidates(
+    q: Annotated[MemberSearchQuery, Query()],
+    ctx: OrgAdmin,
+    service: Service,
+    limiter: LimiterDep,
+    response: Response,
+) -> list[MemberCandidateOut]:
+    """Find accounts to invite while typing (name or start of the email). Admins only."""
+    await limiter.hit(limits.MEMBER_SEARCH_PER_USER, str(ctx.user_id))
+    response.headers["Cache-Control"] = "no-store"
+    return await service.search_candidates(ctx, q)
 
 
 @router.get("/orgs/{org_id}/invitations", response_model=list[InvitationOut])

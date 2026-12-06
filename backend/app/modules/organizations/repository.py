@@ -36,6 +36,15 @@ class MembershipRepository:
     async def count_for_org(self, org_id: PydanticObjectId) -> int:
         return await Membership.find(Membership.org_id == org_id).count()
 
+    async def member_ids(
+        self, org_id: PydanticObjectId, user_ids: list[PydanticObjectId]
+    ) -> set[PydanticObjectId]:
+        """Which of these users belong to the organization."""
+        found = await Membership.find(
+            Membership.org_id == org_id, {"user_id": {"$in": user_ids}}
+        ).to_list()
+        return {m.user_id for m in found}
+
     async def count_admins(self, org_id: PydanticObjectId) -> int:
         return await Membership.find(
             Membership.org_id == org_id, Membership.role == Role.ADMIN

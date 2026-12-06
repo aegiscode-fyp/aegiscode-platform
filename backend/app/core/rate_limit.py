@@ -41,6 +41,8 @@ EMAIL_LINK_PER_IP = Limit("email-link:ip", 30, 3600)  # using a verification / r
 VERIFY_RESEND_PER_USER = Limit("verify-resend:user", 3, 3600)
 INVITE_PER_USER = Limit("invite:user", 30, 3600)
 INVITE_LOOKUP_PER_IP = Limit("invite-lookup:ip", 30, 300)
+# Typing in the "add member" box searches as you type; this bounds account enumeration.
+MEMBER_SEARCH_PER_USER = Limit("member-search:user", 120, 600)
 # 300/h: AI agents (MCP) re-scan after every fix. Retries of one submission count too.
 INGEST_PER_KEY = Limit("ingest:key", 300, 3600)
 WRITE_PER_USER = Limit("write:user", 300, 300)
