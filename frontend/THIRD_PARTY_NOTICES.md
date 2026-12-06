@@ -16,6 +16,8 @@ copied into the dashboard.
 | [Untitled UI](https://github.com/untitleduico/react) | MIT | Design reference for the neutral grey scale, xs shadows, table headers, metric groups and badge-with-dot style (re-implemented, not copied) | `src/app/globals.css`, `src/components/ui/{card,button,badge,table,input,select}.tsx` |
 | [Linear](https://linear.app), [Vercel](https://vercel.com/geist), [GitHub Primer](https://primer.style) | design references only | Dense sidebar, ⌘K command menu, list-style project and organization pages, calm single-accent palette. No code or assets copied | `src/components/layout/*`, `projects-view.tsx`, `organizations-view.tsx` |
 | [IBM Plex](https://github.com/IBM/plex) (Sans, Mono) | OFL-1.1 | Typeface, loaded through `next/font` (self-hosted at build time) | `src/app/layout.tsx` |
+| [Magic UI](https://github.com/magicuidesign/magicui) | MIT | Landing page animations: animated beams, border beam, marquee, typing terminal, grid pattern | `src/components/ui/{animated-beam,border-beam,marquee,terminal,grid-pattern}.tsx` |
+| [Instrument Serif](https://github.com/Instrument/instrument-serif), [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | OFL-1.1 | Landing page typefaces, loaded through `next/font` (self-hosted at build time) | `src/features/marketing/fonts.ts` |
 
 Local modifications to copied files:
 
@@ -23,6 +25,8 @@ Local modifications to copied files:
   restyled for the AegisCode design (smaller radius, borders and xs shadows, muted table headers).
 - `sidebar.tsx`: the UI-preference cookie is written with `SameSite=Lax` (and `Secure` on HTTPS).
 - `use-mobile.ts`: rewritten with `useSyncExternalStore` (no state updates inside effects).
+- `terminal.tsx` (Magic UI): window dots replaced by a title bar; the start of each typed line is
+  derived from the sequence instead of set inside effects.
 
 ## Main npm dependencies
 
@@ -30,6 +34,7 @@ Local modifications to copied files:
 |---|---|
 | next, react, react-dom | MIT |
 | tailwindcss, tw-animate-css | MIT |
+| motion (landing page animations) | MIT |
 | radix-ui | MIT |
 | lucide-react | ISC |
 | next-themes | MIT |
