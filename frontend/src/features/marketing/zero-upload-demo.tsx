@@ -82,6 +82,8 @@ export function ZeroUploadDemo() {
   const [phase, setPhase] = useState<Phase>(-1);
   const [playing, setPlaying] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Once the visitor has clicked a step, autoplay must not take over.
+  const touched = useRef(false);
   const reduced = usePrefersReducedMotion();
 
   const play = useCallback(() => {
@@ -100,7 +102,7 @@ export function ZeroUploadDemo() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          play();
+          if (!touched.current) play();
           observer.disconnect();
         }
       },
@@ -122,6 +124,7 @@ export function ZeroUploadDemo() {
   }, [phase, playing]);
 
   const jump = (target: Phase) => {
+    touched.current = true;
     setPlaying(false);
     setPhase(target);
   };

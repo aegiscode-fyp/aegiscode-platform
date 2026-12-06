@@ -16,6 +16,8 @@ const MERGED = 1 - (1 - SAST.confidence) * (1 - DAST.confidence);
 export function CorrelationDemo() {
   const [merged, setMerged] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Once the visitor has used the button, the automatic merge must not undo their choice.
+  const touched = useRef(false);
 
   // Merge once, shortly after the section scrolls into view.
   useEffect(() => {
@@ -25,7 +27,9 @@ export function CorrelationDemo() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          timer = window.setTimeout(() => setMerged(true), 900);
+          timer = window.setTimeout(() => {
+            if (!touched.current) setMerged(true);
+          }, 900);
           observer.disconnect();
         }
       },
@@ -143,7 +147,10 @@ export function CorrelationDemo() {
         </div>
         <button
           type="button"
-          onClick={() => setMerged((m) => !m)}
+          onClick={() => {
+            touched.current = true;
+            setMerged((m) => !m);
+          }}
           className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {merged ? <SplitIcon className="size-4" aria-hidden="true" /> : <MergeIcon className="size-4" aria-hidden="true" />}
