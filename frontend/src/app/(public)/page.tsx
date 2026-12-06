@@ -1,12 +1,4 @@
-import {
-  ArrowRightIcon,
-  FingerprintIcon,
-  GitBranchIcon,
-  KeyRoundIcon,
-  ListChecksIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -17,58 +9,12 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { CorrelationDemo } from "@/features/marketing/correlation-demo";
 import { landingFontVariables } from "@/features/marketing/fonts";
+import { InstallTabs } from "@/features/marketing/install-tabs";
+import { Ledger } from "@/features/marketing/ledger";
 import { RedactedBackdrop } from "@/features/marketing/redacted-backdrop";
 import { ZeroUploadDemo } from "@/features/marketing/zero-upload-demo";
 
 export const metadata: Metadata = { title: { absolute: "AegisCode · Zero-upload application security" } };
-
-const FEATURES = [
-  {
-    icon: ShieldCheckIcon,
-    title: "Your code stays home",
-    text: "SAST, DAST and IAST run on your machine or CI runner. The platform only receives fingerprinted findings and where they are, never your code.",
-  },
-  {
-    icon: FingerprintIcon,
-    title: "Findings with memory",
-    text: "Every issue keeps its history across scans: new, fixed, reopened, plus your team's triage notes.",
-  },
-  {
-    icon: ListChecksIcon,
-    title: "OWASP Top 10 mapping",
-    text: "Every finding is mapped to OWASP Top 10:2021 and 2025 from its CWE, ready for compliance reporting.",
-  },
-  {
-    icon: UsersIcon,
-    title: "Built for teams",
-    text: "Organizations with admin and viewer roles. Admins triage and manage keys; viewers follow along.",
-  },
-  {
-    icon: KeyRoundIcon,
-    title: "Write-only API keys",
-    text: "One key per project, shown once, stored as a hash. A leaked key cannot read a single finding.",
-  },
-  {
-    icon: GitBranchIcon,
-    title: "Fits your workflow",
-    text: "Submit from the CLI, GitHub Actions, the VS Code extension or the MCP server.",
-  },
-];
-
-const STEPS = [
-  {
-    title: "Scan where the code lives",
-    text: "Run the scanner from the CLI, GitHub Actions, VS Code or the MCP server. Analysis happens locally.",
-  },
-  {
-    title: "Send findings, not files",
-    text: "A write-only project key submits fingerprints, rule ids and locations. No source, no secrets.",
-  },
-  {
-    title: "Triage as a team",
-    text: "Confirm or dismiss, watch fixes land scan after scan, compare scans and export reports.",
-  },
-];
 
 const SESSION_HINT_COOKIES = ["__Host-aegis_session", "aegis_session"];
 
@@ -170,40 +116,100 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <section className="border-b bg-card/50">
-          <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 className="text-sm font-semibold">How it works</h2>
-            <ol className="mt-6 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className="space-y-2 bg-card p-6">
-                  <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
-                  <h3 className="font-medium">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground">{step.text}</p>
-                </li>
-              ))}
-            </ol>
+        <section className="border-b bg-muted/30">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+            <div className="lg:pt-6">
+              <p className="text-sm text-muted-foreground">Get started</p>
+              <h2 className="landing-display mt-3 text-5xl leading-[1] tracking-[-0.02em] text-balance sm:text-6xl">
+                One line
+                <br />
+                <em className="text-muted-foreground">to install.</em>
+              </h2>
+              <p className="mt-6 max-w-md text-muted-foreground">
+                The scanner is an MCP server, so your AI coding agent can scan, explain and fix issues in the
+                conversation you are already having. Nothing to upload, nothing to sign up for until you want a
+                dashboard.
+              </p>
+              <dl className="mt-8 max-w-md divide-y border-y text-sm">
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">Needs</dt>
+                  <dd className="text-right">Node.js 22+ and Docker</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">Works with</dt>
+                  <dd className="text-right">Claude Code, Cursor, Windsurf, any MCP client</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">Tools</dt>
+                  <dd className="text-right font-mono text-[0.8125rem]">scan_static · scan_dynamic · get_findings</dd>
+                </div>
+              </dl>
+            </div>
+            <div className="space-y-6">
+              <InstallTabs />
+              <figure className="rounded-xl border bg-card p-5">
+                <figcaption className="text-xs text-muted-foreground">Then just ask</figcaption>
+                <p className="mt-3 text-[0.9375rem]">&ldquo;Scan this project for security issues.&rdquo;</p>
+                <div className="mt-4 border-l-2 pl-4 font-mono text-[0.75rem] leading-6 text-muted-foreground">
+                  <p className="text-foreground">Found 4 security issue(s) (1 critical, 3 high) in 1 file(s) (3.7s)</p>
+                  <p>
+                    <span className="text-sev-critical">critical</span> sql-injection at target-app.mjs:58
+                  </p>
+                  <p>
+                    <span className="text-sev-high">high</span> xss at target-app.mjs:70
+                  </p>
+                  <p>
+                    <span className="text-sev-high">high</span> path-traversal at target-app.mjs:77
+                  </p>
+                </div>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-b">
+          <div className="mx-auto max-w-6xl px-4 py-20">
+            <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+              <div>
+                <p className="text-sm text-muted-foreground">After the scan</p>
+                <h2 className="landing-display mt-3 text-5xl leading-[1] tracking-[-0.02em] text-balance sm:text-6xl">
+                  The fine print,
+                  <br />
+                  <em className="text-muted-foreground">in numbers.</em>
+                </h2>
+              </div>
+              <p className="max-w-lg self-end text-muted-foreground">
+                No feature tiles. This is what the scanner checks and what the dashboard does with the result,
+                stated plainly so you can hold us to it.
+              </p>
+            </div>
+            <div className="mt-12">
+              <Ledger />
+            </div>
           </div>
         </section>
 
         <section>
-          <div className="mx-auto max-w-6xl px-4 py-16">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-semibold tracking-tight">Everything after the scan</h2>
-              <p className="mt-2 text-muted-foreground">
-                The scanner finds issues. The platform turns them into a shared, auditable workflow.
-              </p>
+          <div className="mx-auto max-w-6xl px-4 py-24 text-center">
+            <h2 className="landing-display mx-auto max-w-3xl text-5xl leading-[1] tracking-[-0.02em] text-balance sm:text-7xl">
+              Scan where the code lives.
+              <br />
+              <em className="text-muted-foreground">Decide together.</em>
+            </h2>
+            <p className="mx-auto mt-6 max-w-md text-muted-foreground">
+              Install the scanner in a minute. Create an organization when your team wants one place to
+              triage what it finds.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" className="h-10 px-4">
+                <Link href={signedIn ? "/orgs" : "/signup"}>
+                  {signedIn ? "Open dashboard" : "Create a free account"} <ArrowRightIcon />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="lg" className="h-10 px-4">
+                <Link href="https://github.com/aegiscode-fyp/aegiscode">Read the scanner&apos;s code</Link>
+              </Button>
             </div>
-            <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="space-y-2">
-                  <dt className="flex items-center gap-2.5 font-medium">
-                    <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
-                    {title}
-                  </dt>
-                  <dd className="text-sm text-muted-foreground">{text}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
       </main>
