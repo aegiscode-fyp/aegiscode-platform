@@ -112,20 +112,20 @@ export default async function LandingPage() {
   return (
     <LandingMotion>
       <div className={`landing flex flex-1 flex-col ${landingFontVariables}`}>
-        <header className="sticky top-0 z-40 border-b bg-background/75 backdrop-blur-md">
+        <header className="landing-header sticky top-0 z-40 border-b bg-background/75 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
             <Logo />
             <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-              <a href="#product" className="transition-colors hover:text-foreground">
+              <a href="#product" className="landing-link transition-colors hover:text-foreground">
                 Product
               </a>
-              <a href="#how" className="transition-colors hover:text-foreground">
+              <a href="#how" className="landing-link transition-colors hover:text-foreground">
                 How it works
               </a>
-              <a href="#install" className="transition-colors hover:text-foreground">
+              <a href="#install" className="landing-link transition-colors hover:text-foreground">
                 Install
               </a>
-              <a href="#faq" className="transition-colors hover:text-foreground">
+              <a href="#faq" className="landing-link transition-colors hover:text-foreground">
                 FAQ
               </a>
             </nav>
@@ -159,7 +159,7 @@ export default async function LandingPage() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+              className="landing-glow pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
             />
             <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-16 pb-20 sm:pt-24 lg:grid-cols-[1.05fr_1fr]">
               <div>
@@ -187,9 +187,10 @@ export default async function LandingPage() {
                 </div>
                 <div className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-700 motion-reduce:animate-none" style={{ animationDelay: "240ms" }}>
                   <div className="mt-8 flex flex-wrap items-center gap-3">
-                    <Button asChild size="lg" className="h-11 px-5">
+                    <Button asChild size="lg" className="group/cta h-11 px-5">
                       <Link href={signedIn ? "/orgs" : "/signup"}>
-                        {signedIn ? "Open dashboard" : "Create a free account"} <ArrowRightIcon />
+                        {signedIn ? "Open dashboard" : "Create a free account"}{" "}
+                        <ArrowRightIcon className="transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5" />
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="lg" className="h-11 px-5">
@@ -260,10 +261,8 @@ export default async function LandingPage() {
                   accent="to decide what matters."
                 />
               </div>
-              <div className="reveal">
-                <div className="mt-12">
-                  <Bento />
-                </div>
+              <div className="mt-12">
+                <Bento />
               </div>
             </div>
           </section>
@@ -277,7 +276,7 @@ export default async function LandingPage() {
               <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
                 <div aria-hidden="true" className="absolute top-6 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-transparent via-border to-transparent md:block" />
                 {STEPS.map(({ icon: Icon, title, text }, index) => (
-                  <div key={title} className="reveal">
+                  <div key={title} className={`reveal reveal-d${index + 1}`}>
                     <div className="relative flex flex-col items-center text-center">
                       <div className="flex size-12 items-center justify-center rounded-full border bg-background text-primary shadow-sm">
                         <Icon className="size-5" aria-hidden="true" />
@@ -307,7 +306,7 @@ export default async function LandingPage() {
                 <div className="reveal">
                   <InstallTabs />
                 </div>
-                <div className="reveal">
+                <div className="reveal reveal-d1">
                   <InstallTerminal />
                 </div>
               </div>
@@ -331,7 +330,7 @@ export default async function LandingPage() {
                   </Button>
                 </div>
               </div>
-              <div className="reveal">
+              <div className="reveal reveal-d1">
                 <Accordion type="single" collapsible defaultValue="q0" className="rounded-2xl border bg-card px-6">
                   {FAQ.map((item, index) => (
                     <AccordionItem key={item.q} value={`q${index}`}>
@@ -365,9 +364,10 @@ export default async function LandingPage() {
                   what it finds.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                  <Button asChild size="lg" className="h-11 px-5">
+                  <Button asChild size="lg" className="group/cta h-11 px-5">
                     <Link href={signedIn ? "/orgs" : "/signup"}>
-                      {signedIn ? "Open dashboard" : "Create a free account"} <ArrowRightIcon />
+                      {signedIn ? "Open dashboard" : "Create a free account"}{" "}
+                        <ArrowRightIcon className="transition-transform duration-300 ease-out group-hover/cta:translate-x-0.5" />
                     </Link>
                   </Button>
                   <Button asChild variant="ghost" size="lg" className="h-11 px-5">

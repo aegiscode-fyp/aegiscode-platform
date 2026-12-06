@@ -250,20 +250,81 @@
     font-family: var(--font-landing-display), ui-serif, Georgia, serif;
     font-weight: 400;
   }
-  /* Landing page: sections ease in as they scroll into view. Pure CSS, so nothing ever stays
-     hidden: browsers without scroll timelines (or with reduced motion) just show the content. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        animation: landing-reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 40%;
-      }
+  /* Landing page motion. Pure CSS: nothing depends on JavaScript to become visible, browsers
+     without scroll timelines simply show the content, and reduced motion turns it all off. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.landing) {
+      scroll-behavior: smooth;
+    }
+    .landing-glow {
+      animation: landing-breathe 14s ease-in-out infinite alternate;
+    }
+    .landing-pulse {
+      animation: landing-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
   }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Sections ease in as they scroll into view; .reveal-dN start a little later (stagger). */
+      .reveal {
+        animation: landing-reveal both;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      .reveal-d1 { animation-range: entry 6% entry 62%; }
+      .reveal-d2 { animation-range: entry 12% entry 69%; }
+      .reveal-d3 { animation-range: entry 18% entry 76%; }
+      .reveal-d4 { animation-range: entry 24% entry 83%; }
+      .reveal-d5 { animation-range: entry 30% entry 90%; }
+    }
+  }
+  /* The header is flat at the top of the page and gains a hairline and soft shadow as you scroll. */
+  @supports (animation-timeline: scroll()) {
+    .landing-header {
+      animation: landing-header linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 140px;
+    }
+  }
+  /* Nav links: an underline that grows from the left on hover and keyboard focus. */
+  .landing-link {
+    position: relative;
+  }
+  .landing-link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .landing-link:hover::after,
+  .landing-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-pulse { display: none; }
+  }
   @keyframes landing-reveal {
-    from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+    from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
     to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes landing-header {
+    from { border-color: transparent; box-shadow: none; }
+    to { border-color: var(--border); box-shadow: 0 12px 32px -24px rgb(0 0 0 / 0.55); }
+  }
+  @keyframes landing-breathe {
+    from { opacity: 0.6; scale: 1; }
+    to { opacity: 1; scale: 1.08; }
+  }
+  @keyframes landing-pulse {
+    from { opacity: 0.5; scale: 1; }
+    to { opacity: 0; scale: 1.4; }
   }
   @keyframes aegis-float {
     0%, 100% { transform: translateY(0); }
