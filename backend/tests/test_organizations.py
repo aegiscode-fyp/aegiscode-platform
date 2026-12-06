@@ -10,8 +10,11 @@ from tests.conftest import SignedInUser
 MakeUser = Callable[[str], Awaitable[SignedInUser]]
 
 
-async def create_org(user: SignedInUser, name: str = "FAST FYP") -> str:
-    response = await user.client.post("/api/v1/orgs", json={"name": name})
+async def create_org(user: SignedInUser, name: str | None = None) -> str:
+    response = await user.client.post("/api/v1/orgs", json={"name": name or "FAST FYP"})
+    if name is None and response.status_code == 409:  # names are unique: the default was taken
+        unique = f"FAST FYP {user.email.split('@')[0]}"
+        response = await user.client.post("/api/v1/orgs", json={"name": unique})
     assert response.status_code == 201, response.text
     return str(response.json()["id"])
 

@@ -3,8 +3,15 @@ from beanie.operators import In
 from pymongo.errors import DuplicateKeyError
 
 from app.core.exceptions import ConflictError
-from app.modules.organizations.models import Membership, Organization
+from app.modules.organizations.models import Membership, Organization, org_name_key
 from app.shared.enums import Role
+
+
+def _name_taken(name: str) -> ConflictError:
+    return ConflictError(
+        f"An organization named \u201c{name}\u201d already exists. Choose another name.",
+        code="org_name_taken",
+    )
 
 
 class OrganizationRepository:
@@ -15,11 +22,19 @@ class OrganizationRepository:
         return await Organization.find(In(Organization.id, org_ids)).to_list()
 
     async def create(self, org: Organization) -> Organization:
-        await org.insert()
+        org.name_key = org_name_key(org.name)
+        try:
+            await org.insert()
+        except DuplicateKeyError:
+            raise _name_taken(org.name) from None
         return org
 
     async def save(self, org: Organization) -> Organization:
-        await org.save()
+        org.name_key = org_name_key(org.name)
+        try:
+            await org.save()
+        except DuplicateKeyError:
+            raise _name_taken(org.name) from None
         return org
 
 

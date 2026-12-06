@@ -1,12 +1,16 @@
 """MongoDB connection lifecycle and Beanie initialisation."""
 
+import logging
 from typing import Any
 
 from beanie import init_beanie
 from pymongo import AsyncMongoClient, IndexModel
 from pymongo.asynchronous.database import AsyncDatabase
+from pymongo.errors import DuplicateKeyError
 
 from app.core.config import Settings
+
+logger = logging.getLogger("aegiscode.db")
 
 RATE_LIMIT_COLLECTION = "rate_limits"
 
@@ -61,7 +65,31 @@ async def connect(settings: Settings, database_name: str | None = None) -> Async
         [IndexModel("expires_at", expireAfterSeconds=0, name="rate_limit_ttl")]
     )
     _state.client, _state.database = client, database
+    await _give_every_org_a_unique_name()
     return database
+
+
+async def _give_every_org_a_unique_name() -> None:
+    """Organizations made before names were unique get their name key now.
+
+    The oldest one keeps its name; a later one with the same name gets a number added
+    ("Demo Lab 2"), so the unique index can hold. Runs at start-up and is a no-op afterwards.
+    """
+    from app.modules.organizations.models import Organization, org_name_key
+
+    legacy = Organization.find({"name_key": None}).sort("created_at")
+    async for org in legacy:
+        base, number = org.name, 1
+        while True:
+            name = base if number == 1 else f"{base[: 80 - len(str(number)) - 1]} {number}"
+            org.name, org.name_key = name, org_name_key(name)
+            try:
+                await org.save()
+                break
+            except DuplicateKeyError:
+                number += 1
+        if number > 1:
+            logger.warning("organization %s renamed to %r: its name was taken", org.id, name)
 
 
 async def disconnect() -> None:

@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **401**: 317 backend + 3 performance/sample + 81 frontend (all passing) |
+| Automated tests | **404**: 320 backend + 3 performance/sample + 81 frontend (all passing) |
 | Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -58,6 +58,8 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
                                     API key only for ingest; a new route fails until it is classified
   test_findings_bulk_status.py   3   change many findings at once: all or nothing, limits, history and audit
   test_health.py                 2   liveness, readiness follows MongoDB, no hosts or errors leaked
+  test_org_names.py              3   organization names unique (case/spacing ignored), rename too,
+                                    existing duplicates numbered oldest-first at start-up
   test_member_search.py          5   find accounts while typing (hidden emails), pick to invite by email,
                                     literal search text, admins only
   performance/                  2   volume tests (10,000 findings) → reports/performance/
