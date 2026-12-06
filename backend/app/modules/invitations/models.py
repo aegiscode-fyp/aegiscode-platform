@@ -20,6 +20,9 @@ class Invitation(Document):
     role: Role
     token_hash: str
     invited_by: PydanticObjectId
+    # Set when the admin picked the person from the member search, where the address was shown
+    # partly hidden: it then stays hidden from admins (list, activity log) until they accept.
+    invitee_id: PydanticObjectId | None = None
     created_at: datetime = Field(default_factory=utcnow)
     expires_at: datetime
 

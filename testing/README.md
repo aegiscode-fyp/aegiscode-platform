@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **393**: 312 backend + 3 performance/sample + 78 frontend (all passing) |
+| Automated tests | **401**: 317 backend + 3 performance/sample + 81 frontend (all passing) |
 | Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -58,6 +58,8 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
                                     API key only for ingest; a new route fails until it is classified
   test_findings_bulk_status.py   3   change many findings at once: all or nothing, limits, history and audit
   test_health.py                 2   liveness, readiness follows MongoDB, no hosts or errors leaked
+  test_member_search.py          5   find accounts while typing (hidden emails), pick to invite by email,
+                                    literal search text, admins only
   performance/                  2   volume tests (10,000 findings) → reports/performance/
   evidence/                     1   writes samples/ (demo data only)
 frontend/tests/unit/                Vitest + Testing Library (jsdom)
@@ -69,6 +71,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   delete-project-card.test.tsx      delete only after typing the name, errors shown
   activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
   redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
+  member-search.test.tsx            search dropdown, members not selectable, invite by pick or by address
   plan-gaps.test.tsx                bulk selection and status bar, sign-out reaching every open tab
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
 ```
@@ -93,6 +96,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
 | FR-28 / NFR-08: project API keys, write-only | `test_ingest_findings` (`test_key_is_write_only`, revoked keys) |
 | NFR-06 / plan B4: tenant isolation on every route | `test_route_access_matrix` (route list read from the app) |
 | UC-07 / plans B6, F5: change many findings at once | `test_findings_bulk_status`, `plan-gaps.test.tsx` |
+| FR-21: add members by searching accounts, invitation by email | `test_member_search`, `member-search.test.tsx` |
 | Plan B0: readiness follows the database | `test_health` |
 | Plan F2: signing out in one tab signs out the others | `plan-gaps.test.tsx` (`sign-out across tabs`) |
 | UC-07 A1: viewers read and export | `test_viewer_*`, `test_viewer_can_export_and_strangers_get_404` |

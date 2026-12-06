@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { orgKeys } from "@/features/orgs/api";
 import { api, unwrap } from "@/lib/api/client";
@@ -22,6 +22,25 @@ export function useInvitations(orgId: string, enabled: boolean) {
   });
 }
 
+export type MemberCandidate = S["MemberCandidateOut"];
+
+/** Accounts matching what the admin typed (2+ characters), for the "add member" dropdown. */
+export function useMemberSearch(orgId: string, query: string) {
+  const q = query.trim();
+  return useQuery({
+    queryKey: ["orgs", orgId, "member-search", q] as const,
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/orgs/{org_id}/member-search", {
+          params: { path: { org_id: orgId }, query: { q } },
+        }),
+      ),
+    enabled: q.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 10_000,
+  });
+}
+
 export function useInvite(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -29,7 +48,10 @@ export function useInvite(orgId: string) {
       unwrap(
         api.POST("/api/v1/orgs/{org_id}/invitations", { params: { path: { org_id: orgId } }, body }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: invitationKeys.forOrg(orgId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: invitationKeys.forOrg(orgId) });
+      void queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "member-search"] });
+    },
   });
 }
 

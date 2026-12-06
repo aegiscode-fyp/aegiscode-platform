@@ -4,6 +4,15 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 6 Dec 2026: add members by search (GitHub-style invitations)
+
+| Check | Result |
+|---|---|
+| Typing "sara" lists matching accounts with hidden emails (`sa•••@example.com`) and an "Invite" hint | ✅ after fix (the card cut the dropdown off) |
+| Picking an account sends an invitation; toast says it expires in 7 days; pending list shows the name and hidden email | ✅ after fix (the pending list and activity log showed the full address) |
+| The invitation email reaches the person's real address (Mailpit) with an accept link | ✅ |
+| Arrow keys and Enter pick from the list; Escape closes it | ✅ |
+
 ## 5 Dec 2026: plan gaps (B0 readiness, B4 route matrix, B6/F5 bulk status, F2 tabs)
 
 Run against the live stack (Next.js proxy → API → MongoDB) with a throwaway account and five demo findings.

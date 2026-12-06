@@ -26,9 +26,11 @@ from app.modules.email.mailer import OutgoingEmail
 from app.modules.invitations.models import Invitation
 from app.modules.invitations.repository import InvitationRepository
 from app.modules.invitations.schemas import (
+    CandidateStatus,
     InvitationAcceptOut,
     InvitationOut,
     InvitationPreviewOut,
+    MemberCandidateOut,
 )
 from app.modules.organizations.models import Membership
 from app.modules.organizations.repository import MembershipRepository, OrganizationRepository
@@ -43,6 +45,7 @@ logger = logging.getLogger("aegiscode.invitations")
 
 INVITATION_TTL = timedelta(days=7)
 MAX_OPEN_INVITATIONS_PER_ORG = 100
+MEMBER_SEARCH_LIMIT = 8
 INVALID_INVITATION = "This invitation is invalid, was revoked or has expired. Ask for a new one."
 
 
@@ -68,7 +71,45 @@ class InvitationService:
         self.users = users
 
     # ------------------------------------------------------------ admin side
-    async def create(self, ctx: OrgContext, email: str, role: Role) -> CreatedInvitation:
+    async def search_candidates(self, ctx: OrgContext, query: str) -> list[MemberCandidateOut]:
+        """Accounts an admin may invite, GitHub "add collaborator" style. Admins only."""
+        ctx.require_admin()
+        users = await self.users.search(query, MEMBER_SEARCH_LIMIT)
+        if not users:
+            return []
+        member_ids = await self.memberships.member_ids(ctx.org_id, [u.id for u in users if u.id])
+        invited = {i.email for i in await self.invitations.list_for_org(ctx.org_id)}
+        exact = query.strip().lower()
+        results = []
+        for user in users:
+            assert user.id is not None  # noqa: S101
+            status = (
+                CandidateStatus.MEMBER
+                if user.id in member_ids
+                else CandidateStatus.INVITED
+                if user.email in invited
+                else CandidateStatus.AVAILABLE
+            )
+            results.append(
+                MemberCandidateOut(
+                    id=user.id,
+                    name=user.name,
+                    avatar_url=user.avatar_url,
+                    email_hint=user.email if user.email == exact else mask_email(user.email),
+                    status=status,
+                )
+            )
+        return results
+
+    async def account(self, user_id: PydanticObjectId) -> User:
+        user = await self.users.get(user_id)
+        if user is None:
+            raise NotFoundError("Account not found.")
+        return user
+
+    async def create(
+        self, ctx: OrgContext, email: str, role: Role, invitee: User | None = None
+    ) -> CreatedInvitation:
         ctx.require_admin()
         if not self.settings.email_enabled:
             raise UnprocessableError(
@@ -105,6 +146,7 @@ class InvitationService:
                 role=role,
                 token_hash=sha256_hex(token),
                 invited_by=ctx.user_id,
+                invitee_id=invitee.id if invitee is not None else None,
                 expires_at=utcnow() + INVITATION_TTL,
             )
         )
@@ -113,7 +155,7 @@ class InvitationService:
             AuditAction.INVITATION_CREATED,
             org_id=ctx.org_id,
             actor_id=ctx.user_id,
-            email=email,
+            email=mask_email(email) if invitee is not None else email,
             role=role.value,
         )
         message = templates.invitation(
@@ -125,13 +167,21 @@ class InvitationService:
             token=token,
             ttl_days=INVITATION_TTL.days,
         )
-        return CreatedInvitation(self._out(invitation, ctx.user), message)
+        return CreatedInvitation(self._out(invitation, ctx.user, invitee), message)
 
     async def list(self, ctx: OrgContext) -> list[InvitationOut]:
         ctx.require_admin()  # pending addresses are not shown to viewers
         invitations = await self.invitations.list_for_org(ctx.org_id)
-        inviters = await self.users.get_many({i.invited_by for i in invitations})
-        return [self._out(i, inviters.get(i.invited_by)) for i in invitations]
+        people = await self.users.get_many(
+            {i.invited_by for i in invitations}
+            | {i.invitee_id for i in invitations if i.invitee_id}
+        )
+        return [
+            self._out(
+                i, people.get(i.invited_by), people.get(i.invitee_id) if i.invitee_id else None
+            )
+            for i in invitations
+        ]
 
     async def revoke(self, ctx: OrgContext, invitation_id: PydanticObjectId) -> None:
         ctx.require_admin()
@@ -210,7 +260,9 @@ class InvitationService:
 
     # ------------------------------------------------------------ mapping
     @staticmethod
-    def _out(invitation: Invitation, inviter: User | None) -> InvitationOut:
+    def _out(
+        invitation: Invitation, inviter: User | None, invitee: User | None = None
+    ) -> InvitationOut:
         assert invitation.id is not None  # noqa: S101
         summary = None
         if inviter is not None and inviter.id is not None:
@@ -221,11 +273,21 @@ class InvitationService:
                 avatar_url=inviter.avatar_url,
                 email_verified=inviter.email_verified,
             )
+        hidden = invitation.invitee_id is not None
         return InvitationOut(
             id=invitation.id,
-            email=invitation.email,
+            email=mask_email(invitation.email) if hidden else invitation.email,
+            invitee_id=invitation.invitee_id,
+            invitee_name=invitee.name if hidden and invitee is not None else None,
             role=invitation.role,
             invited_by=summary,
             created_at=invitation.created_at,
             expires_at=invitation.expires_at,
         )
+
+
+def mask_email(email: str) -> str:
+    """`tayyab@gmail.com` -> `ta•••@gmail.com`: enough to tell people apart, not to harvest."""
+    local, _, domain = email.partition("@")
+    keep = 1 if len(local) <= 3 else 2
+    return f"{local[:keep]}•••@{domain}"

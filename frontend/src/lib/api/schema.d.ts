@@ -447,6 +447,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/member-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Member Candidates
+         * @description Find accounts to invite while typing (name or start of the email). Admins only.
+         */
+        get: operations["search_member_candidates_api_v1_orgs__org_id__member_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/invitations/{invitation_id}": {
         parameters: {
             query?: never;
@@ -890,6 +910,11 @@ export interface components {
         AuthOut: {
             user: components["schemas"]["UserOut"];
         };
+        /**
+         * CandidateStatus
+         * @enum {string}
+         */
+        CandidateStatus: "available" | "member" | "invited";
         /** CategoryOut */
         CategoryOut: {
             /** Id */
@@ -1148,13 +1173,14 @@ export interface components {
             /** Alreadymember */
             alreadyMember: boolean;
         };
-        /** InvitationCreateIn */
+        /**
+         * InvitationCreateIn
+         * @description Invite by email address, or by picking an account from the member search.
+         */
         InvitationCreateIn: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
+            /** Email */
+            email?: string | null;
+            userId?: components["schemas"]["PydanticObjectId"] | null;
             /** @default viewer */
             role: components["schemas"]["Role"];
         };
@@ -1164,6 +1190,9 @@ export interface components {
             /** Email */
             email: string;
             role: components["schemas"]["Role"];
+            inviteeId?: string | null;
+            /** Inviteename */
+            inviteeName?: string | null;
             invitedBy: components["schemas"]["UserSummary"] | null;
             /**
              * Createdat
@@ -1229,6 +1258,21 @@ export interface components {
             email: string;
             /** @default viewer */
             role: components["schemas"]["Role"];
+        };
+        /**
+         * MemberCandidateOut
+         * @description An account found by the member search. The email is partly hidden (`ta•••@gmail.com`)
+         *     unless the admin typed that exact address.
+         */
+        MemberCandidateOut: {
+            id: string;
+            /** Name */
+            name: string;
+            /** Avatarurl */
+            avatarUrl: string | null;
+            /** Emailhint */
+            emailHint: string;
+            status: components["schemas"]["CandidateStatus"];
         };
         /** MemberOut */
         MemberOut: {
@@ -2633,6 +2677,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_member_candidates_api_v1_orgs__org_id__member_search_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path: {
+                org_id: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberCandidateOut"][];
                 };
             };
             /** @description Validation Error */

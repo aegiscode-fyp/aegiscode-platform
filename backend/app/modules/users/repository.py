@@ -1,4 +1,6 @@
+import re
 from collections.abc import Iterable
+from typing import Any
 
 from beanie import PydanticObjectId
 from beanie.operators import In
@@ -25,6 +27,25 @@ class UserRepository:
     async def get_many(self, user_ids: Iterable[PydanticObjectId]) -> dict[PydanticObjectId, User]:
         users = await User.find(In(User.id, list(user_ids))).to_list()
         return {u.id: u for u in users if u.id is not None}
+
+    async def search(self, query: str, limit: int) -> list[User]:
+        """Accounts whose name has a word starting with `query`, or whose email starts with it.
+
+        A complete email address matches only that exact account; a half-typed one matches by
+        prefix. The text is matched
+        literally (regex characters escaped), never as an operator or pattern.
+        """
+        text = query.strip()
+        email_prefix: dict[str, Any] = {"email": {"$regex": f"^{re.escape(text.lower())}"}}
+        if "@" in text:
+            user = await self.get_by_email(text)
+            if user is not None:
+                return [user]
+            condition = email_prefix  # a half-typed address
+        else:
+            name_word = {"name": {"$regex": f"(^|\\s){re.escape(text)}", "$options": "i"}}
+            condition = {"$or": [name_word, email_prefix]}
+        return await User.find(condition).sort("name").limit(limit).to_list()
 
     async def create(self, user: User) -> User:
         user.email = user.email.lower()
