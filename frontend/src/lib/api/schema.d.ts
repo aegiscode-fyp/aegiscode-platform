@@ -154,11 +154,35 @@ export interface paths {
         get: operations["me_api_v1_auth_me_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Account
+         * @description Delete your account permanently. Cannot be undone.
+         */
+        delete: operations["delete_account_api_v1_auth_me_delete"];
         options?: never;
         head?: never;
         /** Update Me */
         patch: operations["update_me_api_v1_auth_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/auth/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account Deletion Plan
+         * @description What deleting your account would do: which organizations block it, go, or are left.
+         */
+        get: operations["account_deletion_plan_api_v1_auth_me_deletion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/auth/password": {
@@ -853,6 +877,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountDeleteIn */
+        AccountDeleteIn: {
+            /** Confirmemail */
+            confirmEmail: string;
+            /** Password */
+            password?: string | null;
+        };
+        /**
+         * AccountDeletionPlanOut
+         * @description What deleting your account would do, shown before you confirm.
+         */
+        AccountDeletionPlanOut: {
+            /** Blockedby */
+            blockedBy: components["schemas"]["OrgRef"][];
+            /** Deletes */
+            deletes: components["schemas"]["OrgRef"][];
+            /** Leaves */
+            leaves: components["schemas"]["OrgRef"][];
+            /** Needspassword */
+            needsPassword: boolean;
+        };
         /**
          * ApiKeyCreatedOut
          * @description Returned once, when the key is generated. The full key is never retrievable again.
@@ -1303,6 +1348,12 @@ export interface components {
         OAuthLinkOut: {
             /** Url */
             url: string;
+        };
+        /** OrgRef */
+        OrgRef: {
+            id: string;
+            /** Name */
+            name: string;
         };
         /** OrganizationCreateIn */
         OrganizationCreateIn: {
@@ -2021,6 +2072,37 @@ export interface operations {
             };
         };
     };
+    delete_account_api_v1_auth_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_me_api_v1_auth_me_patch: {
         parameters: {
             query?: never;
@@ -2050,6 +2132,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    account_deletion_plan_api_v1_auth_me_deletion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionPlanOut"];
                 };
             };
         };

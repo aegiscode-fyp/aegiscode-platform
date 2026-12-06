@@ -73,6 +73,8 @@ PUBLIC: set[Route] = {
 SELF: set[Route] = {
     ("GET", p("/auth/me")),
     ("PATCH", p("/auth/me")),
+    ("DELETE", p("/auth/me")),
+    ("GET", p("/auth/me/deletion")),
     ("POST", p("/auth/password")),
     ("POST", p("/auth/email/resend")),
     ("POST", p("/auth/{provider}/link")),

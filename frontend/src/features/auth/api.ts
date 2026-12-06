@@ -68,6 +68,30 @@ export function useLogout(redirectTo = "/login") {
   });
 }
 
+export function useAccountDeletionPlan(enabled: boolean) {
+  return useQuery({
+    queryKey: [...authKeys.me, "deletion"],
+    queryFn: () => unwrap(api.GET("/api/v1/auth/me/deletion")),
+    enabled,
+    staleTime: 0,
+  });
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { confirmEmail: string; password?: string }) =>
+      unwrap(api.DELETE("/api/v1/auth/me", { body })),
+    onSuccess: () => {
+      queryClient.clear();
+      announceSignedOut(); // other open tabs leave too
+      // Deliberate full page load, as on sign-out: nothing of the session survives in memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login?account=deleted");
+    },
+  });
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({

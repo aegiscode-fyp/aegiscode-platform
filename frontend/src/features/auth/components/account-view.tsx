@@ -23,6 +23,7 @@ import {
   useUnlinkOAuth,
   useUpdateProfile,
 } from "@/features/auth/api";
+import { DeleteAccountCard } from "@/features/auth/components/delete-account-card";
 import { OAUTH_ICONS, OAUTH_LABELS, type OAuthProvider } from "@/features/auth/components/oauth-buttons";
 import { oauthErrorMessage } from "@/features/auth/schemas";
 import { PasswordStrength } from "@/features/auth/components/password-strength";
@@ -42,6 +43,7 @@ export function AccountView() {
       <ProfileCard user={user} />
       <SignInMethodsCard user={user} />
       <PasswordCard user={user} />
+      <DeleteAccountCard user={user} />
     </div>
   );
 }

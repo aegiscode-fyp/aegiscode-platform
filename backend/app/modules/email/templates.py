@@ -146,6 +146,32 @@ def password_changed(settings: Settings, *, to: str, name: str) -> OutgoingEmail
     )
 
 
+def account_deleted(settings: Settings, *, to: str, name: str) -> OutgoingEmail:
+    text = (
+        f"Hi {name},\n\n"
+        "Your AegisCode account and the data only you had access to were permanently deleted, "
+        "as you asked. You were signed out everywhere.\n\n"
+        "If this was not you, reply to this email at once.\n"
+    )
+    html = _layout(
+        heading="Your account was deleted",
+        paragraphs=[
+            f"Hi {escape(name)},",
+            "Your AegisCode account and the data only you had access to were permanently "
+            "deleted, as you asked. You were signed out everywhere.",
+        ],
+        button=None,
+        footer="If this was not you, reply to this email at once.",
+    )
+    return OutgoingEmail(
+        to=to,
+        subject="Your AegisCode account was deleted",
+        text=text,
+        html=html,
+        kind="account_deleted",
+    )
+
+
 def invitation(
     settings: Settings,
     *,

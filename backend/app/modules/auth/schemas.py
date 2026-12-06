@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import EmailStr, Field, StringConstraints
 
 from app.modules.users.schemas import UserOut
-from app.shared.schemas import ApiModel, InputModel, Password, PersonName
+from app.shared.schemas import ApiModel, InputModel, ObjectIdStr, Password, PersonName
 
 
 class SignupIn(InputModel):
@@ -38,6 +38,25 @@ class ForgotPasswordIn(InputModel):
 class ResetPasswordIn(InputModel):
     token: LinkToken
     new_password: Password
+
+
+class AccountDeleteIn(InputModel):
+    confirm_email: str = Field(min_length=1, max_length=254)
+    password: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+class OrgRef(ApiModel):
+    id: ObjectIdStr
+    name: str
+
+
+class AccountDeletionPlanOut(ApiModel):
+    """What deleting your account would do, shown before you confirm."""
+
+    blocked_by: list[OrgRef]  # you are the only admin and others are members: act first
+    deletes: list[OrgRef]  # you are the only member: deleted with everything in it
+    leaves: list[OrgRef]
+    needs_password: bool
 
 
 class ProfileUpdateIn(InputModel):

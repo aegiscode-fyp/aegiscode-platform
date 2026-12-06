@@ -27,6 +27,7 @@ from app.core.security import (
     generate_token,
     pkce_challenge,
 )
+from app.modules.auth.account_deletion import AccountDeletionService
 from app.modules.auth.dependencies import (
     AccountEmailDep,
     AuthServiceDep,
@@ -41,11 +42,14 @@ from app.modules.auth.dependencies import (
 )
 from app.modules.auth.oauth import OAuthProvider, OAuthProviderName
 from app.modules.auth.schemas import (
+    AccountDeleteIn,
+    AccountDeletionPlanOut,
     AuthOut,
     CsrfOut,
     ForgotPasswordIn,
     LoginIn,
     OAuthLinkOut,
+    OrgRef,
     PasswordChangeIn,
     ProfileUpdateIn,
     ProvidersOut,
@@ -54,12 +58,16 @@ from app.modules.auth.schemas import (
     TokenIn,
 )
 from app.modules.auth.service import AuthService, ClientContext, IssuedSession
+from app.modules.email import templates
+from app.modules.email.mailer import Mailer, deliver, get_mailer
+from app.modules.organizations.models import Organization
 from app.modules.users.schemas import UserOut
 from app.shared.schemas import MessageResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 LimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
+MailerDep = Annotated[Mailer, Depends(get_mailer)]
 
 OAUTH_STATE_TTL_SECONDS = 600
 DEFAULT_AFTER_LOGIN = "/orgs"
@@ -182,6 +190,47 @@ async def me(user: CurrentUser) -> AuthOut:
 async def update_me(body: ProfileUpdateIn, user: CurrentUser, service: AuthServiceDep) -> AuthOut:
     updated = await service.update_profile(user, body.name)
     return AuthOut(user=UserOut.from_user(updated))
+
+
+@router.get("/me/deletion", response_model=AccountDeletionPlanOut)
+async def account_deletion_plan(user: CurrentUser) -> AccountDeletionPlanOut:
+    """What deleting your account would do: which organizations block it, go, or are left."""
+    plan = await AccountDeletionService().plan(user)
+
+    def refs(orgs: list[Organization]) -> list[OrgRef]:
+        return [OrgRef(id=o.id, name=o.name) for o in orgs if o.id is not None]
+
+    return AccountDeletionPlanOut(
+        blocked_by=refs(plan.blocked_by),
+        deletes=refs(plan.deletes),
+        leaves=refs(plan.leaves),
+        needs_password=user.password_hash is not None,
+    )
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    body: AccountDeleteIn,
+    user: CurrentUser,
+    cookies: CookiesDep,
+    limiter: LimiterDep,
+    settings: SettingsDep,
+    mailer: MailerDep,
+    background: BackgroundTasks,
+) -> Response:
+    """Delete your account permanently. Cannot be undone."""
+    await limiter.hit(limits.ACCOUNT_DELETE_PER_USER, str(user.id))
+    name, email = user.name, user.email
+    await AccountDeletionService().delete(
+        user, confirm_email=body.confirm_email, password=body.password
+    )
+    if settings.email_enabled:
+        background.add_task(
+            deliver, mailer, templates.account_deleted(settings, to=email, name=name)
+        )
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    cookies.clear_session(response)
+    return response
 
 
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)

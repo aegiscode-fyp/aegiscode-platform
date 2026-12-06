@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **408**: 323 backend + 3 performance/sample + 82 frontend (all passing) |
+| Automated tests | **413**: 326 backend + 3 performance/sample + 84 frontend (all passing) |
 | Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -62,6 +62,8 @@ backend/tests/                      pytest; each test gets a fresh, throwaway Mo
                                     existing duplicates numbered oldest-first at start-up
   test_org_delete.py             3   creator deletes org + everything in it (name typed), other admins
                                     and viewers refused, any admin once the creator left
+  test_account_delete.py         3   delete own account (email + password), solo orgs deleted, others
+                                    left, sessions/invitations gone, only admin must hand over first
   test_member_search.py          5   find accounts while typing (hidden emails), pick to invite by email,
                                     literal search text, admins only
   performance/                  2   volume tests (10,000 findings) → reports/performance/
@@ -76,6 +78,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   activity-view.test.tsx            activity log: admins only, sentences, user text shown as text
   redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
   delete-organization-card.test.tsx confirm by typing the name, lists what is lost, back to /orgs
+  delete-account-card.test.tsx      what is deleted/left, only-admin block, email + password needed
   member-search.test.tsx            search dropdown, members not selectable, invite by pick or by address
   plan-gaps.test.tsx                bulk selection and status bar, sign-out reaching every open tab
   security-helpers.test.ts          open-redirect guard, untrusted ?error= codes, error messages
