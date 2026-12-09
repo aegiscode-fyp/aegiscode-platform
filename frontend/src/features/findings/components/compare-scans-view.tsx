@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { CompareIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ export function CompareScansView({
       ) : items.length < 2 ? (
         <EmptyState
           icon={GitCompareArrowsIcon}
+          illustration={<CompareIllustration />}
           title="Not enough scans yet"
           description="Comparing needs at least two scans of this project."
         />

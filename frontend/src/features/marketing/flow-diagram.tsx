@@ -1,8 +1,9 @@
 "use client";
 
-import { ActivityIcon, BotIcon, FileCode2Icon, GlobeIcon, LayoutDashboardIcon, ShieldCheckIcon } from "lucide-react";
+import { ActivityIcon, BotIcon, FileCode2Icon, GlobeIcon, LayoutDashboardIcon } from "lucide-react";
 import { useRef } from "react";
 
+import { LogoMark } from "@/components/brand/logo";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ function Node({
         {emphasis ? (
           <span aria-hidden="true" className="landing-pulse pointer-events-none absolute inset-0 rounded-2xl border border-primary/60" />
         ) : null}
-        <Icon className={cn(emphasis ? "size-9 text-primary" : "size-6 text-foreground/80")} />
+        <Icon className={cn(emphasis ? "size-11 text-primary" : "size-6 text-foreground/80")} />
       </div>
       <div>
         <p className="text-sm font-medium whitespace-nowrap">{label}</p>
@@ -70,16 +71,16 @@ export function FlowDiagram() {
             <Node nodeRef={iastRef} icon={ActivityIcon} label="IAST" note="watches it run · soon" />
             <Node nodeRef={agentRef} icon={BotIcon} label="Your AI agent" note="asks and fixes" />
           </div>
-          <Node nodeRef={coreRef} icon={ShieldCheckIcon} label="AegisCode" note="correlates, anonymizes" emphasis />
+          <Node nodeRef={coreRef} icon={LogoMark} label="AegisCode" note="correlates, anonymizes" emphasis />
         </div>
 
         <Node nodeRef={dashRef} icon={LayoutDashboardIcon} label="Dashboard" note="metadata only" className="shrink-0 sm:w-24" />
 
-        <BorderBeam size={140} duration={12} colorFrom="var(--primary)" colorTo="var(--success)" className="opacity-60" />
-        <AnimatedBeam containerRef={containerRef} fromRef={sastRef} toRef={coreRef} curvature={-40} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--chart-2)" duration={4} />
-        <AnimatedBeam containerRef={containerRef} fromRef={dastRef} toRef={coreRef} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--chart-2)" duration={4} delay={0.6} />
-        <AnimatedBeam containerRef={containerRef} fromRef={iastRef} toRef={coreRef} curvature={15} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--chart-2)" duration={4} delay={0.9} />
-        <AnimatedBeam containerRef={containerRef} fromRef={agentRef} toRef={coreRef} curvature={40} reverse pathColor="var(--muted-foreground)" gradientStartColor="var(--chart-2)" gradientStopColor="var(--primary)" duration={4} delay={1.2} />
+        <BorderBeam size={140} duration={12} colorFrom="var(--primary)" colorTo="var(--brand-accent)" className="opacity-60" />
+        <AnimatedBeam containerRef={containerRef} fromRef={sastRef} toRef={coreRef} curvature={-40} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--brand-accent)" duration={4} />
+        <AnimatedBeam containerRef={containerRef} fromRef={dastRef} toRef={coreRef} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--brand-accent)" duration={4} delay={0.6} />
+        <AnimatedBeam containerRef={containerRef} fromRef={iastRef} toRef={coreRef} curvature={15} pathColor="var(--muted-foreground)" gradientStartColor="var(--primary)" gradientStopColor="var(--brand-accent)" duration={4} delay={0.9} />
+        <AnimatedBeam containerRef={containerRef} fromRef={agentRef} toRef={coreRef} curvature={40} reverse pathColor="var(--muted-foreground)" gradientStartColor="var(--brand-accent)" gradientStopColor="var(--primary)" duration={4} delay={1.2} />
         <AnimatedBeam containerRef={containerRef} fromRef={coreRef} toRef={dashRef} pathColor="var(--muted-foreground)" gradientStartColor="var(--success)" gradientStopColor="var(--success)" duration={3} delay={2} />
       </div>
       <figcaption className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground">

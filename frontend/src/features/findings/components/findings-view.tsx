@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
+import { AllClearIllustration, SearchIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { ExportMenu } from "@/features/reports/components/export-menu";
@@ -399,6 +400,7 @@ export function FindingsView({ projectId }: { projectId: string }) {
       ) : findings.data.items.length === 0 ? (
         <EmptyState
           icon={BugIcon}
+          illustration={filtered ? <SearchIllustration /> : <AllClearIllustration />}
           title={
             filtered ? "No findings match these filters" : "No open findings"
           }

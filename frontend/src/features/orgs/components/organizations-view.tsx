@@ -4,6 +4,7 @@ import { Building2Icon, ChevronRightIcon, FolderGit2Icon, PlusIcon, UsersIcon } 
 import Link from "next/link";
 import { useState } from "react";
 
+import { TeamIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { MyInvitations } from "@/features/invitations/components/my-invitations";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ export function OrganizationsView() {
       ) : orgs.data.length === 0 ? (
         <EmptyState
             icon={Building2Icon}
+            illustration={<TeamIllustration />}
             title="Create your first organization"
             description="Organizations group your projects and team. You become the admin and can add teammates as admins or viewers by email."
             action={

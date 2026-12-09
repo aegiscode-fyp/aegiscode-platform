@@ -4,6 +4,7 @@ import { BugIcon, KeyRoundIcon, RadarIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { RadarIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,6 +63,7 @@ export function OverviewView({ orgId, projectId }: { orgId: string; projectId: s
       ) : data && !data.hasData ? (
         <EmptyState
           icon={RadarIcon}
+          illustration={<RadarIllustration />}
           title="No findings received yet"
           description={
             project.data?.hasApiKey

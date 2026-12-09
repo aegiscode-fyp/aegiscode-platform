@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
+import { RadarIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -89,6 +90,7 @@ export function ScansView({
       ) : scans.data.items.length === 0 ? (
         <EmptyState
           icon={ActivityIcon}
+          illustration={<RadarIllustration />}
           title="No scans yet"
           description="Results appear here when the scanner submits them with this project's API key."
         />

@@ -14,6 +14,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AllClearIllustration, ErrorIllustration, MailIllustration } from "@/components/brand/illustrations";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -40,12 +41,15 @@ import { cn } from "@/lib/utils";
 /** A centred status message for the auth pages. */
 export function AuthStatus({
   icon: Icon,
+  illustration,
   tone = "default",
   title,
   children,
   actions,
 }: {
   icon: LucideIcon;
+  /** A spot illustration; shown instead of the icon. */
+  illustration?: ReactNode;
   tone?: "default" | "success" | "error";
   title: string;
   children?: ReactNode;
@@ -53,16 +57,20 @@ export function AuthStatus({
 }) {
   return (
     <div className="space-y-6 text-center" role={tone === "error" ? "alert" : "status"}>
-      <div
-        className={cn(
-          "mx-auto flex size-12 items-center justify-center rounded-full border bg-card",
-          tone === "success" && "text-success",
-          tone === "error" && "text-destructive",
-          tone === "default" && "text-muted-foreground",
-        )}
-      >
-        <Icon className={cn("size-5", Icon === LoaderCircleIcon && "animate-spin")} aria-hidden="true" />
-      </div>
+      {illustration ? (
+        <div className="flex justify-center">{illustration}</div>
+      ) : (
+        <div
+          className={cn(
+            "mx-auto flex size-12 items-center justify-center rounded-full border bg-card",
+            tone === "success" && "text-success",
+            tone === "error" && "text-destructive",
+            tone === "default" && "text-muted-foreground",
+          )}
+        >
+          <Icon className={cn("size-5", Icon === LoaderCircleIcon && "animate-spin")} aria-hidden="true" />
+        </div>
+      )}
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
@@ -86,6 +94,7 @@ export function ForgotPasswordForm() {
     return (
       <AuthStatus
         icon={MailCheckIcon}
+        illustration={<MailIllustration />}
         tone="success"
         title="Check your inbox"
         actions={
@@ -104,6 +113,7 @@ export function ForgotPasswordForm() {
     return (
       <AuthStatus
         icon={CircleAlertIcon}
+        illustration={<ErrorIllustration />}
         title="Password reset is not available"
         actions={
           <Button variant="outline" asChild>
@@ -198,6 +208,7 @@ export function ResetPasswordForm() {
     return (
       <AuthStatus
         icon={CircleAlertIcon}
+        illustration={<ErrorIllustration />}
         tone="error"
         title="This link does not work"
         actions={
@@ -281,7 +292,7 @@ export function VerifyEmailView() {
 
   if (verify.isSuccess) {
     return (
-      <AuthStatus icon={CircleCheckIcon} tone="success" title="Email verified" actions={continueButton}>
+      <AuthStatus icon={CircleCheckIcon} illustration={<AllClearIllustration />} tone="success" title="Email verified" actions={continueButton}>
         <span className="font-medium text-foreground">{verify.data.user.email}</span> is confirmed.
         Admins can now give this account the admin role.
       </AuthStatus>
@@ -310,6 +321,7 @@ export function VerifyEmailView() {
   return (
     <AuthStatus
       icon={CircleAlertIcon}
+        illustration={<ErrorIllustration />}
       tone="error"
       title="This link does not work"
       actions={

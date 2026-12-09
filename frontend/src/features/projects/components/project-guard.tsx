@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
+import { SearchIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { useProject } from "@/features/projects/api";
@@ -39,6 +40,7 @@ export function ProjectGuard({
       return (
         <EmptyState
           icon={SearchXIcon}
+          illustration={<SearchIllustration />}
           title="Project not found"
           description="It may have been removed, or you are not a member of its organization."
           action={

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { ErrorIllustration, TeamIllustration } from "@/components/brand/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,6 +59,7 @@ export function InviteView() {
     return (
       <AuthStatus
         icon={CircleAlertIcon}
+        illustration={<ErrorIllustration />}
         title="Open the link from your invitation email"
         actions={
           <Button variant="outline" asChild>
@@ -73,6 +75,7 @@ export function InviteView() {
     return (
       <AuthStatus
         icon={CircleAlertIcon}
+        illustration={<ErrorIllustration />}
         tone="error"
         title="This invitation does not work"
         actions={
@@ -94,6 +97,7 @@ export function InviteView() {
     return (
       <AuthStatus
         icon={CircleCheckIcon}
+        illustration={<TeamIllustration />}
         title="Invitation declined"
         actions={
           <Button variant="outline" asChild>

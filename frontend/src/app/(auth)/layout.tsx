@@ -28,10 +28,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </p>
       </main>
 
-      {/* Always dark, whatever the theme: the logo is the only thing on it. */}
-      <aside className="relative hidden overflow-hidden border-l border-white/5 bg-[#0b0c0f] lg:flex lg:flex-col lg:items-center lg:justify-center">
+      {/* Always midnight blue, whatever the theme: the logo is the only thing on it. */}
+      <aside className="relative hidden overflow-hidden border-l border-white/5 bg-brand-deep lg:flex lg:flex-col lg:items-center lg:justify-center">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(91_140_255/0.14),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklch,var(--brand)_26%,transparent),transparent_60%)]"
           aria-hidden="true"
         />
         <div

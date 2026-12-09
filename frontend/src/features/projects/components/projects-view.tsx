@@ -4,6 +4,7 @@ import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { RepoIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -68,6 +69,7 @@ export function ProjectsView({ orgId }: { orgId: string }) {
       ) : projects.data.length === 0 ? (
         <EmptyState
           icon={FolderGit2Icon}
+          illustration={<RepoIllustration />}
           title="No projects yet"
           description={
             isAdmin

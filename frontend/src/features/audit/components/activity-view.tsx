@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, ScrollTextIcon } from "lucide-react"
 import Link from "next/link";
 import { useState } from "react";
 
+import { LockedIllustration, TimelineIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +76,7 @@ export function ActivityView({ orgId }: { orgId: string }) {
       ) : !isAdmin ? (
         <EmptyState
           icon={ScrollTextIcon}
+          illustration={<LockedIllustration />}
           title="Only admins can see the activity log"
           description="Ask an admin of this organization if you need to know who changed something."
         />
@@ -87,7 +89,7 @@ export function ActivityView({ orgId }: { orgId: string }) {
           ))}
         </div>
       ) : log.data.items.length === 0 ? (
-        <EmptyState icon={ScrollTextIcon} title="No activity yet" description="Changes made by admins appear here." />
+        <EmptyState icon={ScrollTextIcon} illustration={<TimelineIllustration />} title="No activity yet" description="Changes made by admins appear here." />
       ) : (
         <ol className={`divide-y rounded-xl border ${log.isPlaceholderData ? "opacity-60" : ""}`}>
           {log.data.items.map((event) => (
