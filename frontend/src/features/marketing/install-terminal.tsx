@@ -9,7 +9,7 @@ export function InstallTerminal() {
   return (
     <Terminal title="~/shop · zsh" className="max-w-none bg-card font-mono [&_code]:overflow-visible [&_pre]:whitespace-pre-wrap [&_pre]:break-words">
       <TypingAnimation className="text-foreground">
-        {"$ claude mcp add aegiscode -- npx -y aegiscode-mcp-server-0.1.0.tgz"}
+        {"$ claude mcp add aegiscode -- npx -y aegiscode-mcp-server-0.2.0.tgz"}
       </TypingAnimation>
       <AnimatedSpan className="text-success">✓ Added stdio MCP server aegiscode</AnimatedSpan>
       <TypingAnimation className="text-muted-foreground" duration={35}>
