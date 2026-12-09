@@ -13,7 +13,22 @@ from app.core.config import Settings
 from app.modules.email.mailer import OutgoingEmail
 from app.shared.enums import Role
 
-_BRAND = "#14b8a6"
+# "Aegis Midnight" brand colours (frontend docs/brand.md).
+_BRAND = "#2c62d7"
+_BRAND_DEEP = "#1e41a8"
+_LOGO_PATH = "/brand/email-logo.png"
+
+
+def _brand_header(settings: Settings, *, size: int = 16) -> str:
+    """The mark (a PNG: mail clients strip SVG) and the name. Mail that blocks images still
+    shows the name."""
+    src = escape(f"{settings.frontend_origin}{_LOGO_PATH}", quote=True)
+    return (
+        f'<img src="{src}" width="28" height="28" alt="" '
+        'style="display:inline-block;vertical-align:middle;border:0;border-radius:7px">'
+        f'<span style="display:inline-block;vertical-align:middle;margin-left:10px;'
+        f'font-weight:700;font-size:{size}px;color:#0f172a">AegisCode</span>'
+    )
 
 
 def token_link(settings: Settings, path: str, token: str) -> str:
@@ -21,7 +36,12 @@ def token_link(settings: Settings, path: str, token: str) -> str:
 
 
 def _layout(
-    *, heading: str, paragraphs: list[str], button: tuple[str, str] | None, footer: str
+    settings: Settings,
+    *,
+    heading: str,
+    paragraphs: list[str],
+    button: tuple[str, str] | None,
+    footer: str,
 ) -> str:
     """paragraphs, heading and footer must already be escaped."""
     body = "".join(
@@ -33,7 +53,7 @@ def _layout(
         body += (
             '<p style="margin:24px 0"><a href="'
             + escape(url, quote=True)
-            + f'" style="display:inline-block;background:{_BRAND};color:#04110f;font-weight:600;'
+            + f'" style="display:inline-block;background:{_BRAND};color:#ffffff;font-weight:600;'
             'text-decoration:none;padding:12px 20px;border-radius:8px;font-size:15px">'
             + escape(label)
             + "</a></p>"
@@ -48,8 +68,7 @@ def _layout(
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         'style="max-width:520px;background:#ffffff;border-radius:12px;padding:32px;'
         'font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">'
-        f'<tr><td><p style="margin:0 0 24px;font-weight:700;font-size:16px;color:{_BRAND}">'
-        "AegisCode</p>"
+        f'<tr><td><p style="margin:0 0 24px">{_brand_header(settings)}</p>'
         f'<h1 style="margin:0 0 16px;font-size:20px;color:#0f172a">{heading}</h1>'
         f"{body}"
         '<hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0">'
@@ -71,6 +90,7 @@ def verify_email(
         "unless the link is opened.\n"
     )
     html = _layout(
+        settings,
         heading="Confirm your email address",
         paragraphs=[
             f"Hi {escape(name)},",
@@ -100,6 +120,7 @@ def signup_code(
     )
     digits = escape(code)
     html = _layout(
+        settings,
         heading="Confirm your email address",
         paragraphs=[
             f"Hi {escape(name)},",
@@ -138,6 +159,7 @@ def password_reset(
         "If this was not you, ignore this email: your password stays the same.\n"
     )
     html = _layout(
+        settings,
         heading="Reset your password" if has_password else "Set a password",
         paragraphs=[
             f"Hi {escape(name)},",
@@ -164,6 +186,7 @@ def password_changed(settings: Settings, *, to: str, name: str) -> OutgoingEmail
         f"{link}\n"
     )
     html = _layout(
+        settings,
         heading="Your password was changed",
         paragraphs=[
             f"Hi {escape(name)},",
@@ -191,6 +214,7 @@ def account_deleted(settings: Settings, *, to: str, name: str) -> OutgoingEmail:
         "If this was not you, reply to this email at once.\n"
     )
     html = _layout(
+        settings,
         heading="Your account was deleted",
         paragraphs=[
             f"Hi {escape(name)},",
@@ -254,7 +278,7 @@ def invitation(
     avatars = (
         '<table role="presentation" cellpadding="0" cellspacing="0" align="center" '
         'style="margin:0 auto 24px"><tr>'
-        + _avatar_cell(_initials(inviter_name), square=False, color="#6366f1")
+        + _avatar_cell(_initials(inviter_name), square=False, color=_BRAND_DEEP)
         + '<td style="padding:0 4px;font-size:22px;color:#94a3b8;font-weight:300">+</td>'
         + _avatar_cell(_initials(org_name), square=True, color=_BRAND)
         + "</tr></table>"
@@ -266,8 +290,7 @@ def invitation(
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         'style="max-width:560px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,'
         'sans-serif"><tr><td align="center" style="padding:0 0 20px">'
-        f'<span style="font-weight:700;font-size:18px;color:#0f172a">'
-        f'<span style="color:{_BRAND}">&#9670;</span> AegisCode</span></td></tr>'
+        f"{_brand_header(settings, size=18)}</td></tr>"
         '<tr><td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;'
         'padding:36px 32px;text-align:center">'
         f"{avatars}"
@@ -278,7 +301,7 @@ def invitation(
         f"You are invited as {role_text}: you can {escape(can)}. "
         "You can accept or decline this invitation.</p>"
         f'<a href="{escape(link, quote=True)}" style="display:inline-block;background:{_BRAND};'
-        "color:#04110f;font-weight:600;text-decoration:none;padding:12px 28px;"
+        "color:#ffffff;font-weight:600;text-decoration:none;padding:12px 28px;"
         'border-radius:8px;font-size:15px">View invitation</a>'
         '<p style="margin:24px 0 0;font-size:13px;color:#64748b">'
         f"This invitation will expire in {ttl_days} days.</p>"

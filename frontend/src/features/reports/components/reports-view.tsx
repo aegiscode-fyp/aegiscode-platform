@@ -3,6 +3,7 @@
 import { BracesIcon, FileTextIcon, HistoryIcon } from "lucide-react";
 import { useState } from "react";
 
+import { ReportIllustration } from "@/components/brand/illustrations";
 import { EmptyState, ErrorState, PageHeader } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +82,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
           ) : exports.data.length === 0 ? (
             <EmptyState
               icon={HistoryIcon}
+              illustration={<ReportIllustration />}
               title="No exports yet"
               description="Use Export to download the first PDF or JSON report."
             />

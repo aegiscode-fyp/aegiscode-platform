@@ -283,7 +283,10 @@ async def test_user_supplied_names_are_escaped_in_html(app: FastAPI, client: Api
     )
     assert response.status_code == 202
     email = last_email(app, "signup_code")
-    assert "<img" not in email.html
+    # The only image is the platform's own logo; the name never appears as markup.
+    assert "<img src=x" not in email.html
+    assert 'onerror="alert(1)"' not in email.html
+    assert email.html.count("<img") == 1
     assert "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;" in email.html
 
 
@@ -355,3 +358,19 @@ def test_production_refuses_unencrypted_smtp_and_bad_sender() -> None:
         smtp_security="starttls",
     )
     assert ok.email_enabled
+
+
+async def test_email_logo_comes_from_configured_origin_not_host(
+    app: FastAPI, client: ApiClient
+) -> None:
+    await client.get("/api/v1/auth/csrf")
+    response = await client.post(
+        "/api/v1/auth/signup",
+        json={"name": "Logo Check", "email": "logo@example.com", "password": PASSWORD},
+        headers={"Host": "evil.example", "X-Forwarded-Host": "evil.example"},
+    )
+    assert response.status_code == 202
+    html = last_email(app, "signup_code").html
+    origin = app.state.settings.frontend_origin
+    assert f'src="{origin}/brand/email-logo.png"' in html
+    assert "evil.example" not in html

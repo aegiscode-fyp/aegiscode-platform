@@ -25,12 +25,15 @@ export function PageHeader({
 
 export function EmptyState({
   icon: Icon,
+  illustration,
   title,
   description,
   action,
   className,
 }: {
   icon: LucideIcon;
+  /** A spot illustration from components/brand/illustrations; shown instead of the icon. */
+  illustration?: ReactNode;
   title: string;
   description?: ReactNode;
   action?: ReactNode;
@@ -43,9 +46,11 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="flex size-10 items-center justify-center rounded-lg border bg-card text-muted-foreground shadow-xs">
-        <Icon className="size-5" />
-      </div>
+      {illustration ?? (
+        <div className="flex size-10 items-center justify-center rounded-lg border bg-card text-muted-foreground shadow-xs">
+          <Icon className="size-5" />
+        </div>
+      )}
       <div className="space-y-1">
         <p className="font-medium">{title}</p>
         {description ? (

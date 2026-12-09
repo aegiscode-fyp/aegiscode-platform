@@ -4,6 +4,18 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 9 Dec 2026: brand identity ("Aegis Midnight"), one icon, illustrations
+
+| Check | Result |
+|---|---|
+| Favicon (SVG + ICO), apple-touch icon, manifest icons and link-preview image all served (200) and linked in the page head | ✅ |
+| Same mark in the sidebar, sign-in panel, landing page, 404 and emails | ✅ |
+| 12 illustrations checked side by side in light and dark theme | ✅ |
+| Empty states, 404, error page, check-your-email and sign-up code dialog show their illustration | ✅ |
+| Email logo URL comes from FRONTEND_ORIGIN only, never the request's Host (test added) | ✅ |
+| Names in emails still escaped; the only image is the platform logo | ✅ |
+| Lint, types, 337 backend + 98 frontend tests, production build, npm audit | ✅ |
+
 ## 9 Dec 2026: toasts at the top centre, show/hide password
 
 | Check | Result |

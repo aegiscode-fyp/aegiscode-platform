@@ -1,9 +1,10 @@
 "use client";
 
-import { LoaderCircleIcon, MailCheckIcon } from "lucide-react";
+import { LoaderCircleIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { MailIllustration } from "@/components/brand/illustrations";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -67,9 +68,7 @@ export function SignupCodeDialog({
           }}
         >
           <DialogHeader className="items-center text-center">
-            <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10">
-              <MailCheckIcon className="size-6 text-primary" aria-hidden="true" />
-            </div>
+            <MailIllustration className="-my-2 h-24" />
             <DialogTitle>Check your email</DialogTitle>
             <DialogDescription>
               We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>. Enter it

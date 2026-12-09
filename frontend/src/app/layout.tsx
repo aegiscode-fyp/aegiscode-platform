@@ -8,16 +8,34 @@ import "./globals.css";
 const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: "variable", display: "swap" });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
-export const metadata: Metadata = {
-  title: { default: "AegisCode", template: "%s · AegisCode" },
-  description:
-    "Zero-upload application security for JavaScript/TypeScript: SAST, DAST and IAST run on your machine, only findings, never code, reach the dashboard.",
-  robots: { index: false, follow: false },
-};
+const DESCRIPTION =
+  "Zero-upload application security for JavaScript/TypeScript: SAST, DAST and IAST run on your machine, only findings, never code, reach the dashboard.";
+
+// The page is rendered per request already (CSP nonce), so the link-preview image can use the
+// address the site was actually reached at.
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  let metadataBase: URL | undefined;
+  try {
+    metadataBase = host && /^[a-z0-9.:-]+$/i.test(host) ? new URL(`${proto === "https" ? "https" : "http"}://${host}`) : undefined;
+  } catch {
+    metadataBase = undefined;
+  }
+  return {
+    metadataBase,
+    title: { default: "AegisCode", template: "%s · AegisCode" },
+    description: DESCRIPTION,
+    applicationName: "AegisCode",
+    robots: { index: false, follow: false },
+    openGraph: { type: "website", siteName: "AegisCode", title: "AegisCode", description: DESCRIPTION },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#16171a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e16" },
     { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
   ],
 };
