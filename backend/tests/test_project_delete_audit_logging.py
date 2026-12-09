@@ -177,7 +177,7 @@ async def test_admin_actions_are_recorded(make_user: MakeUser, scanner: Scanner)
     # The API key itself is never written to the audit log, only its public prefix.
     stored = json.dumps([e.model_dump(mode="json") for e in await AuditEvent.find().to_list()])
     assert key not in stored
-    assert key.split("_")[2] not in stored  # nor its secret part
+    assert key.split("_", 2)[2] not in stored  # nor its secret part (which may contain "_")
     assert by_action["api_key.created"]["details"]["prefix"].endswith("_…")
 
 
@@ -309,7 +309,10 @@ async def test_access_lines_are_json_without_ids_or_secrets(
     text = json.dumps(lines)
     assert "secret-search-text" not in text  # no query strings
     assert key not in text  # no API keys
-    assert key.split("_")[2] not in text
+    # The secret may itself contain "_": take everything after the second "_".
+    secret = key.split("_", 2)[2]
+    assert len(secret) == 43
+    assert secret not in text
     assert alice.client.cookies.get("aegis_csrf") not in text  # no cookies
 
 
