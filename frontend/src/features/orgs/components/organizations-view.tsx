@@ -67,7 +67,7 @@ export function OrganizationsView() {
                   href={`/orgs/${org.id}`}
                   className="group flex items-center gap-4 px-4 py-3.5 outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/50"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted/50 text-sm font-semibold text-muted-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-brand-soft text-sm font-semibold text-primary">
                     {org.name.charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">

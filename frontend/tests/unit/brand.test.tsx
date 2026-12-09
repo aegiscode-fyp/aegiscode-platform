@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { FolderGit2Icon } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
+import * as Illustrations from "@/components/brand/illustrations";
 import { RepoIllustration, SearchIllustration } from "@/components/brand/illustrations";
 import { LogoMark } from "@/components/brand/logo";
 import { MARK } from "@/components/brand/mark";
@@ -35,6 +36,18 @@ describe("brand", () => {
     expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     render(<SearchIllustration code="404" label="Page not found" />);
     expect(screen.getByRole("img", { name: "Page not found" })).toHaveTextContent("404");
+  });
+
+  it("renders every illustration as decoration in the shared 200x140 frame", () => {
+    const all = Object.entries(Illustrations);
+    expect(all.length).toBeGreaterThanOrEqual(14);
+    for (const [name, Art] of all) {
+      const { container, unmount } = render(<Art />);
+      const svg = container.querySelector("svg");
+      expect(svg, name).toHaveAttribute("viewBox", "0 0 200 140");
+      expect(svg, name).toHaveAttribute("aria-hidden", "true");
+      unmount();
+    }
   });
 
   it("shows the illustration in place of the icon in empty states", () => {
