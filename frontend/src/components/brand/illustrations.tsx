@@ -251,3 +251,55 @@ export function ErrorIllustration(props: IllustrationProps) {
     </Frame>
   );
 }
+
+/** Preview, then approve: the anonymized payload with an eye and an approval check. */
+export function ApproveIllustration(props: IllustrationProps) {
+  return (
+    <Frame {...props}>
+      <rect x="54" y="30" width="84" height="80" rx="9" className={cn("fill-card", LINE)} strokeWidth="1.5" />
+      <text x="64" y="47" className="fill-foreground/35 font-mono" fontSize="9">{"{ payload }"}</text>
+      <Lines x={64} y={56} widths={[[44, "fill-brand/60"], [58], [36, "fill-brand-accent/70"], [50]]} />
+      <path d="M64 100c5-7 11-10 17-10s12 3 17 10c-5 7-11 10-17 10s-12-3-17-10Z" className="fill-brand-soft stroke-brand" strokeWidth="1.6" />
+      <circle cx="81" cy="100" r="3.6" className="fill-brand" />
+      <circle cx="138" cy="104" r="14" className="fill-success" />
+      <path d="m131.5 104 4.5 4.5 8-8.5" className="stroke-card" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </Frame>
+  );
+}
+
+/** Standards mapping: a checklist. */
+export function ChecklistIllustration(props: IllustrationProps) {
+  const row = (y: number, done: boolean, w: number) => (
+    <>
+      <rect x="66" y={y - 6} width="12" height="12" rx="3" className={done ? "fill-brand" : cn("fill-card", LINE)} strokeWidth="1.5" />
+      {done ? <path d={`m68.8 ${y}2.4 2.4 4.4-4.6`} className="stroke-primary-foreground" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      <rect x="86" y={y - 2} width={w} height="4" rx="2" className="fill-foreground/20" />
+    </>
+  );
+  return (
+    <Frame {...props}>
+      <rect x="54" y="30" width="92" height="80" rx="9" className={cn("fill-card", LINE)} strokeWidth="1.5" />
+      <rect x="66" y="40" width="30" height="5" rx="2.5" className="fill-brand-accent/80" />
+      {row(60, true, 46)}
+      {row(78, true, 38)}
+      {row(96, false, 42)}
+      <MarkSvg x="128" y="88" width="26" height="26" />
+    </Frame>
+  );
+}
+
+/** The closing call to action: a large shield being scanned. */
+export function ShieldScanIllustration(props: IllustrationProps) {
+  return (
+    <Frame {...props}>
+      <g transform="translate(62 22) scale(2.4)">
+        <path d="M16 5 8 8.1v6.4c0 5.3 3.4 9.3 8 11 4.6-1.7 8-5.7 8-11V8.1L16 5Z" className="fill-card stroke-brand" strokeWidth=".75" strokeLinejoin="round" />
+        <path d="m13.6 12.6-2.6 2.8 2.6 2.8M18.4 12.6l2.6 2.8-2.6 2.8" className="stroke-brand-accent" strokeWidth=".95" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8.6 19.2h14.8" className="stroke-brand-accent/70" strokeWidth=".45" strokeLinecap="round" />
+      </g>
+      <circle cx="56" cy="62" r="3" className="fill-sev-critical/80" />
+      <circle cx="146" cy="84" r="3" className="fill-sev-medium/90" />
+      <circle cx="140" cy="48" r="2.5" className="fill-success/80" />
+    </Frame>
+  );
+}

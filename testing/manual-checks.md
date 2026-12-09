@@ -4,6 +4,17 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 9 Dec 2026: Midnight dark theme redesign, landing illustrations
+
+| Check | Result |
+|---|---|
+| Dark mode: sidebar < page < card < popover clearly separated, borders visible, navy not black | ✅ |
+| Contrast measured from the theme tokens (automated): all text pairs >= 4.5:1 in light and dark; secondary text 7.6:1 on dark cards | ✅ |
+| Organizations, empty projects page and create-project dialog checked in dark mode | ✅ |
+| Landing page, light and dark: illustrations on the 5 feature cards, 3 steps, FAQ and closing section | ✅ |
+| Closing-section glow no longer cut off at the section edge | ✅ |
+| Lint, types, 118 frontend tests, production build | ✅ |
+
 ## 9 Dec 2026: brand identity ("Aegis Midnight"), one icon, illustrations
 
 | Check | Result |

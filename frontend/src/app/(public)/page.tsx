@@ -3,17 +3,21 @@ import {
   BotIcon,
   CheckCircle2Icon,
   CodeIcon,
-  EyeIcon,
   GitBranchIcon,
-  ScanSearchIcon,
   TerminalSquareIcon,
-  UsersIcon,
   WindIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
+import {
+  ApproveIllustration,
+  RadarIllustration,
+  SearchIllustration,
+  ShieldScanIllustration,
+  TeamIllustration,
+} from "@/components/brand/illustrations";
 import { Logo } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -50,17 +54,17 @@ const WORKS_WITH: { icon: React.ComponentType<{ className?: string }>; name: str
 
 const STEPS = [
   {
-    icon: ScanSearchIcon,
+    art: RadarIllustration,
     title: "Scan where the code lives",
     text: "Ask your agent, or run it in CI. Semgrep reads the code offline and OWASP ZAP attacks your local app.",
   },
   {
-    icon: EyeIcon,
+    art: ApproveIllustration,
     title: "Preview, then approve",
     text: "See the exact anonymized payload before anything is sent. Nothing leaves until you say yes.",
   },
   {
-    icon: UsersIcon,
+    art: TeamIllustration,
     title: "Triage as a team",
     text: "Confirm or dismiss, watch fixes land scan after scan, compare scans and export reports.",
   },
@@ -159,7 +163,11 @@ export default async function LandingPage() {
             />
             <div
               aria-hidden="true"
-              className="landing-glow pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+              className="landing-glow pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl dark:bg-primary/18"
+            />
+            <div
+              aria-hidden="true"
+              className="landing-glow pointer-events-none absolute top-24 -right-24 h-[22rem] w-[30rem] rounded-full bg-brand-accent/10 blur-3xl dark:bg-brand-accent/12"
             />
             <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-16 pb-20 sm:pt-24 lg:grid-cols-[1.05fr_1fr]">
               <div>
@@ -221,7 +229,7 @@ export default async function LandingPage() {
                 {WORKS_WITH.map(({ icon: Icon, name, soon }) => (
                   <span
                     key={name}
-                    className="mx-1 inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm whitespace-nowrap"
+                    className="mx-1 inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm whitespace-nowrap shadow-(--elevation-1)"
                   >
                     <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
                     {name}
@@ -274,14 +282,17 @@ export default async function LandingPage() {
                 <SectionHeading eyebrow="How it works" title="Three steps," accent="nothing hidden." />
               </div>
               <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-                <div aria-hidden="true" className="absolute top-6 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-transparent via-border to-transparent md:block" />
-                {STEPS.map(({ icon: Icon, title, text }, index) => (
+                <div aria-hidden="true" className="absolute top-16 right-[22%] left-[22%] hidden border-t border-dashed border-primary/30 md:block" />
+                {STEPS.map(({ art: Art, title, text }, index) => (
                   <div key={title} className={`reveal reveal-d${index + 1}`}>
                     <div className="relative flex flex-col items-center text-center">
-                      <div className="flex size-12 items-center justify-center rounded-full border bg-background text-primary shadow-sm">
-                        <Icon className="size-5" aria-hidden="true" />
-                      </div>
-                      <p className="mt-4 text-xs font-medium text-muted-foreground">Step {index + 1}</p>
+                      <Art className="h-32" />
+                      <p className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-primary">
+                        <span className="flex size-5 items-center justify-center rounded-full bg-primary/12 font-mono text-[0.6875rem]">
+                          {index + 1}
+                        </span>
+                        Step {index + 1}
+                      </p>
                       <h3 className="mt-1 text-lg font-medium">{title}</h3>
                       <p className="mt-2 max-w-xs text-[0.9375rem] leading-relaxed text-muted-foreground">{text}</p>
                     </div>
@@ -328,10 +339,11 @@ export default async function LandingPage() {
                   <Button asChild variant="outline" className="mt-6">
                     <Link href={SCANNER_REPO}>Read the scanner&apos;s code</Link>
                   </Button>
+                  <SearchIllustration className="mt-10 -ml-4 hidden h-36 lg:block" />
                 </div>
               </div>
               <div className="reveal reveal-d1">
-                <Accordion type="single" collapsible defaultValue="q0" className="rounded-2xl border bg-card px-6">
+                <Accordion type="single" collapsible defaultValue="q0" className="rounded-2xl border bg-card px-6 shadow-(--elevation-1)">
                   {FAQ.map((item, index) => (
                     <AccordionItem key={item.q} value={`q${index}`}>
                       <AccordionTrigger className="py-4 text-base hover:no-underline">{item.q}</AccordionTrigger>
@@ -352,8 +364,13 @@ export default async function LandingPage() {
               height={56}
               className="stroke-foreground/[0.06] [mask-image:radial-gradient(ellipse_60%_70%_at_50%_100%,black,transparent)]"
             />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-1/2 h-[20rem] w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/10 blur-3xl dark:bg-brand/14"
+            />
             <div className="relative mx-auto max-w-3xl px-4 py-28 text-center">
               <div className="reveal">
+                <ShieldScanIllustration className="mx-auto mb-8 h-40" />
                 <h2 className="landing-display text-5xl leading-[1] tracking-[-0.02em] text-balance sm:text-6xl">
                   Scan where the code lives.
                   <br />
