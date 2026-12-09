@@ -176,7 +176,7 @@ export default async function LandingPage() {
                     href={`${SCANNER_REPO}/releases/latest`}
                     className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
-                    Scanner v0.1.0 is out <ArrowRightIcon className="size-3.5" />
+                    Scanner v0.2.0 is out <ArrowRightIcon className="size-3.5" />
                   </Link>
                 </div>
                 <div className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-700 motion-reduce:animate-none" style={{ animationDelay: "80ms" }}>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 // The scanner's MCP server, from its GitHub release (the npm package is pending).
 const PACKAGE_URL =
-  "https://github.com/aegiscode-fyp/aegiscode/releases/download/mcp-server-v0.1.0/aegiscode-mcp-server-0.1.0.tgz";
+  "https://github.com/aegiscode-fyp/aegiscode/releases/download/mcp-server-v0.2.0/aegiscode-mcp-server-0.2.0.tgz";
 
 type Tab = {
   id: string;
