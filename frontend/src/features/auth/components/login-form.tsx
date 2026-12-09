@@ -1,16 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { EyeIcon, EyeOffIcon, LoaderCircleIcon } from "lucide-react";
+import { LoaderCircleIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { safeNextPath, useLogin, useProviders } from "@/features/auth/api";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
 import { loginSchema, oauthErrorMessage, type LoginValues } from "@/features/auth/schemas";
@@ -22,7 +22,6 @@ export function LoginForm() {
   const next = safeNextPath(params.get("next"));
   const providers = useProviders();
   const login = useLogin();
-  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -84,24 +83,12 @@ export function LoginForm() {
                 </Link>
               ) : null}
             </div>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                className="pr-10"
-                aria-invalid={!!form.formState.errors.password}
-                {...form.register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-              </button>
-            </div>
+            <PasswordInput
+              id="password"
+              autoComplete="current-password"
+              aria-invalid={!!form.formState.errors.password}
+              {...form.register("password")}
+            />
             <FieldError errors={[form.formState.errors.password]} />
           </Field>
 

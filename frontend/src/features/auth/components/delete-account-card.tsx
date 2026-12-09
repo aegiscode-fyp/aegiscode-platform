@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountDeletionPlan, useDeleteAccount } from "@/features/auth/api";
 import { errorMessage } from "@/lib/api/errors";
@@ -145,9 +146,8 @@ function DeleteAccountDialog({ user, onClose }: { user: User; onClose: () => voi
                   <label htmlFor={passwordId} className="text-sm">
                     Your password
                   </label>
-                  <Input
+                  <PasswordInput
                     id={passwordId}
-                    type="password"
                     autoComplete="current-password"
                     maxLength={128}
                     value={password}

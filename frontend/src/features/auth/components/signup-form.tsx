@@ -10,6 +10,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { safeNextPath, useProviders, useSignup } from "@/features/auth/api";
 import { OAuthButtons } from "@/features/auth/components/oauth-buttons";
 import { PasswordStrength } from "@/features/auth/components/password-strength";
@@ -89,9 +90,8 @@ export function SignupForm() {
 
           <Field data-invalid={!!errors.password}>
             <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               aria-describedby="password-strength"
