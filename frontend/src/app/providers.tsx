@@ -62,7 +62,7 @@ export function Providers({ children, nonce }: { children: ReactNode; nonce?: st
         <TooltipProvider delayDuration={200}>
           <SessionWatcher client={queryClient} />
           {children}
-          <Toaster richColors closeButton position="top-right" />
+          <Toaster />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

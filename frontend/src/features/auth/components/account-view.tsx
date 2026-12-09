@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useChangePassword,
@@ -254,9 +255,8 @@ function PasswordCard({ user }: { user: User }) {
             {user.hasPassword ? (
               <Field data-invalid={!!errors.currentPassword}>
                 <FieldLabel htmlFor="current-password">Current password</FieldLabel>
-                <Input
+                <PasswordInput
                   id="current-password"
-                  type="password"
                   autoComplete="current-password"
                   aria-invalid={!!errors.currentPassword}
                   {...form.register("currentPassword")}
@@ -266,9 +266,8 @@ function PasswordCard({ user }: { user: User }) {
             ) : null}
             <Field data-invalid={!!errors.newPassword}>
               <FieldLabel htmlFor="new-password">New password</FieldLabel>
-              <Input
+              <PasswordInput
                 id="new-password"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.newPassword}
                 {...form.register("newPassword")}
@@ -278,9 +277,8 @@ function PasswordCard({ user }: { user: User }) {
             </Field>
             <Field data-invalid={!!errors.confirm}>
               <FieldLabel htmlFor="confirm-password">Confirm new password</FieldLabel>
-              <Input
+              <PasswordInput
                 id="confirm-password"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.confirm}
                 {...form.register("confirm")}

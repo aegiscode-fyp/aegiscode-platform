@@ -4,6 +4,16 @@ Browser walkthroughs on the local dev stack (Next.js on 127.0.0.1:3000, API on 1
 with throwaway accounts and demo data. Automated tests cover the same logic; these checks
 confirm the real pages, charts and downloads in Chrome.
 
+## 9 Dec 2026: toasts at the top centre, show/hide password
+
+| Check | Result |
+|---|---|
+| Sign-up: eye button switches the password between hidden and shown; label reads "Show password" / "Hide password" | ✅ |
+| Password is hidden again as soon as the form is submitted | ✅ |
+| Same toggle on sign-in, reset password, change password and delete account | ✅ |
+| Creating an organization shows the new toast at the top centre, light and dark theme | ✅ |
+| Lint, types, 94 frontend tests and the production build pass | ✅ |
+
 ## 6 Dec 2026 (evening): sign-up code, unique names, deleting, GitHub-style invitations
 
 | Check | Result |

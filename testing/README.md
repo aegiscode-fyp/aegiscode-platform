@@ -8,7 +8,7 @@ Numbers as of 5 Dec 2026 (re-run the script to refresh them):
 
 | | |
 |---|---|
-| Automated tests | **430**: 336 backend + 3 performance/sample + 91 frontend (all passing) |
+| Automated tests | **433**: 336 backend + 3 performance/sample + 94 frontend (all passing) |
 | Backend coverage | **94%** of `backend/app`, lines and branches |
 | Static checks | ruff, ruff format, mypy `--strict`, ESLint, tsc, pip-audit, npm audit, `next build` |
 | Manual checks | browser walkthroughs, logged in [manual-checks.md](manual-checks.md) |
@@ -84,6 +84,7 @@ frontend/tests/unit/                Vitest + Testing Library (jsdom)
   redesign.test.tsx                 Ctrl+K menu, overview figures, severity bar, project risk list, table keys
   delete-organization-card.test.tsx confirm by typing the name, lists what is lost, back to /orgs
   delete-account-card.test.tsx      what is deleted/left, only-admin block, email + password needed
+  password-input.test.tsx           show/hide password, hidden again on submit, toggle never submits
   signup-code.test.tsx              code dialog after sign-up, paste fills boxes, wrong code message
   invitation-experience.test.tsx    invitation page accept/decline/other-account, pending banner
   member-search.test.tsx            search dropdown, members not selectable, invite by pick or by address

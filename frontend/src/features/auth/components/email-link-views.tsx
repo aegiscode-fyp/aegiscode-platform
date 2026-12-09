@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   useForgotPassword,
   useProviders,
@@ -223,9 +224,8 @@ export function ResetPasswordForm() {
         <FieldGroup>
           <Field data-invalid={!!errors.newPassword}>
             <FieldLabel htmlFor="new-password">New password</FieldLabel>
-            <Input
+            <PasswordInput
               id="new-password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.newPassword}
               {...form.register("newPassword")}
@@ -235,9 +235,8 @@ export function ResetPasswordForm() {
           </Field>
           <Field data-invalid={!!errors.confirm}>
             <FieldLabel htmlFor="confirm-password">Confirm new password</FieldLabel>
-            <Input
+            <PasswordInput
               id="confirm-password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.confirm}
               {...form.register("confirm")}
