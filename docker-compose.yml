@@ -31,7 +31,7 @@ services:
 
   # Development only: catches every email the backend sends and shows it in a web inbox.
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.35
     profiles: [dev]
     restart: unless-stopped
     environment:
